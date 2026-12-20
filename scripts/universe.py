@@ -152,7 +152,7 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 
 ## Credits and license
 
-{row['name_note']} The example uses fictional authors and an illustrative manuscript generated with OpenAI Codex. This project has no venue endorsement.
+{row['name_note']} This project has no venue endorsement.
 
 The files in `template/` use MIT-0. The remaining package files use MIT. See `LICENSE` for both texts.
 """
