@@ -92,4 +92,4 @@ The suite builds 36 paper PDFs in `build/`. The bundled-font run rejects every c
 
 ## License
 
-The original code uses the [MIT License](LICENSE). OpenAI Codex generated both example manuscripts. The authors and affiliations are fictional.
+[MIT License](LICENSE)

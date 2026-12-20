@@ -80,4 +80,4 @@ typst compile --font-path "$otf/tex-gyre" --font-path "$otf/lm" --font-path "$ot
 
 在已安装 Python 3.10 或更高版本、PyMuPDF 和 Typst 的环境中，运行 `python3 scripts/check.py --builtin` 即可生成并复测 36 份 PDF。用 `python3 scripts/check.py --tex` 可复测 TeX Live 字体并核对 PDF 内嵌字体。内置字体模式不允许编译警告，自动模式单独报告缺失的备选字体。每份还会检查纸张尺寸、文字越界、标题位置和作者显示等项目。双栏末页平衡、公式间距、浮动位置、参考文献和出版元数据仍可能与官方输出不同。IJCAI 和 KR 预览不含出版方的专用 PDF 标记。
 
-项目沿用 [MIT 许可证](LICENSE)。两篇示例论文均由 OpenAI Codex 生成，署名及单位均为虚构。
+[MIT License](LICENSE)
