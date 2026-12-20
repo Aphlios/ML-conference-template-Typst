@@ -32,7 +32,7 @@
         </names>
         <choose>
           <if type="book thesis report" match="any"><text variable="title" font-style="italic"/></if>
-          <else><text variable="title"/></else>
+          <else><text variable="title" text-case="sentence"/></else>
         </choose>
         <group delimiter=", ">
           <choose>
@@ -50,6 +50,7 @@
           </choose>
           <text variable="publisher"/>
           <text variable="publisher-place"/>
+          <text variable="edition" suffix=" edition"/>
           <text macro="year"/>
         </group>
         <choose>

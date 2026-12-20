@@ -51,7 +51,7 @@
                 <text variable="container-title" font-style="italic"/>
               </else>
             </choose>
-            <group delimiter=": ">
+            <group delimiter=":">
               <group>
                 <text variable="volume"/>
                 <text variable="issue" prefix="(" suffix=")"/>

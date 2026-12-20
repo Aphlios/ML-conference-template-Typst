@@ -4,18 +4,10 @@ The [Overview in daskol/typst-templates](https://github.com/daskol/typst-templat
 
 ## Citation styles
 
-The following files come from [daskol/typst-templates](https://github.com/daskol/typst-templates). They retain their embedded attribution, source identifiers and [Creative Commons Attribution-ShareAlike 3.0 license](https://creativecommons.org/licenses/by-sa/3.0/). That license applies to the listed files separately from the repository MIT license.
+The local CSL files are part of the project. The ICML, ICLR, NeurIPS, RLJ and TMLR files now use independent styles based on the project's JMLR CSL. Their filenames are unchanged. Typst also provides built-in citation styles.
 
-| Local file | Upstream source |
-| --- | --- |
-| [iclr/iclr.csl](iclr/iclr.csl) | [ICLR](https://github.com/daskol/typst-templates/blob/main/iclr/iclr.csl) |
-| [icml/icml.csl](icml/icml.csl) | [ICML](https://github.com/daskol/typst-templates/blob/main/icml/icml.csl) |
-| [neurips/natbib.csl](neurips/natbib.csl) | [NeurIPS](https://github.com/daskol/typst-templates/blob/main/neurips/natbib.csl) |
-| [rlj/rlj.csl](rlj/rlj.csl) | [RLJ](https://github.com/daskol/typst-templates/blob/main/rlj/rlj.csl) |
-| [tmlr/tmlr.csl](tmlr/tmlr.csl) | [TMLR](https://github.com/daskol/typst-templates/blob/main/tmlr/tmlr.csl) |
-
-Some files share an upstream identifier or an older style name. These are citation rules only. Page layouts and venue years are defined in the local Typst sources.
+Earlier revisions through [fd324a4](https://github.com/Aphlios/ML-conference-template-Typst/blob/fd324a4/THIRD_PARTY.md) included five CSL files from [daskol/typst-templates](https://github.com/daskol/typst-templates). The original attribution and [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) terms remain applicable to those historical files.
 
 ## Fonts and author kits
 
-No standalone font files or official author kits are bundled. The conference names identify the layouts, and no venue endorsement is implied.
+The comparison PDFs contain the output of the fictional manuscript typeset using local installations of the venue kits. See the [reproduction notes](comparison/tex/README.md) for sources and dependencies. No standalone font files or official author kits are bundled. The conference names identify the layouts, and no venue endorsement is implied.

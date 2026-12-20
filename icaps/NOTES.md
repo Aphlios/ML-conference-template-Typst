@@ -6,13 +6,28 @@ The [ICAPS-27 call for papers](https://icaps27.icaps-conference.org/calls/cfp/) 
 
 - Run `typst compile main.typ` for a double-blind draft or `typst compile --input mode=final main.typ final.pdf` for a named preview. Check acknowledgments, links and supplemental files for identifying details.
 - ICAPS allows eight content pages for long papers and four for short papers. The reference pages can include an optional ethical impact statement. The AAAI reproducibility checklist is optional for ICAPS. Upload supplementary appendices separately.
-- Import `run-in` from `lib.typ` to write a third-level heading in the same paragraph, for example `#run-in[Search.][We expand …]`.
+- An ordinary `===` heading runs into the following paragraph. Inside a styled block, import `run-in` from `lib.typ` and use `#run-in[Search.][We expand …]`.
 - The notice at the foot of column one uses preview wording. Set `notice: [Your approved wording]` to replace it or `notice: none` for a preprint. Body footnotes may appear below it.
 
-The sample rights line illustrates the default kit layout. Confirm the rights holder and license with the proceedings team before release. If a different license applies, supply its authorized wording through `notice`.
+The named preview reserves space for a rights statement without claiming a particular license. Before release, confirm the wording with the proceedings team and supply it through `notice`.
 
-## Layout checks
+## Native LaTeX differences
 
-The 2027 kit places the first baselines of the review title and abstract heading at 108.9 and 226.0 PDF points. The example matches both on US Letter with Times New Roman. The body uses 10 TeX points on 11-point lines in two 3.3125-inch columns.
+The same anonymous example produced two US Letter pages in pdfLaTeX with the October `aaai2027.sty` and Typst 0.15.1 with Times New Roman. The 3.3125-inch columns are separated by 0.375 inches. Body baselines are 10.96 PDF points apart. The measured positions below are PDF points from the top of each page, rounded to one decimal.
 
-Keep `references.csl` with the sample. Citation details, line breaks, math and float placement can differ from the official kit. Use the requested official source format for submission.
+| Baseline | Page | LaTeX | Typst |
+| --- | --- | ---: | ---: |
+| Title | 1 | 108.9 | 108.9 |
+| Anonymous byline | 1 | 143.0 | 143.0 |
+| Abstract heading | 1 | 226.0 | 226.0 |
+| Introduction | 1 | 348.4 | 348.4 |
+| First body line | 1 | 362.0 | 361.9 |
+| Table caption | 1 | 544.2 | 544.2 |
+| Figure caption | 2 | 106.3 | 113.6 |
+| References | 2 | 505.1 | 502.6 |
+
+The kit uses newtxtext. Font metrics, justified line endings and TeX's elastic vertical spaces can change page breaks. The example draws its own chart and uses stacked inline fractions. Its figure caption starts 7.3 points lower. Figures usually float to a column top. An early illustration stays in the text to protect the abstract. Supply an explicit `placement` to override that behavior.
+
+The kit's submission notice is paraphrased. Typst places ordinary footnotes below the notice when they share the first column. Explicit links print as text, but automated citation and reference links can still be embedded in the PDF. Keep `references.csl` beside `lib.typ`. It approximates the author–year rules for common entries. Check special reference types and publisher metadata in the official source before submission.
+
+[Side-by-side PDF](../comparison/icaps.pdf) · [LaTeX test source](../comparison/tex/icaps.tex) · [Measurements](../comparison/README.md)

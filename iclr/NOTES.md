@@ -5,3 +5,20 @@ Based on the [author guidelines](https://iclr.cc/Conferences/2027/AuthorGuidelin
 The first header baseline is at 35.4 PDF points, with a thin rule at 39.15. The 5.5 × 9 in body uses Times and simulated small caps for headings. Review places a fixed 54-line gray ruler in the left margin beginning at 000. This ruler runs independently of the text. The named preview removes the ruler and updates the header.
 
 The sample includes unnumbered AI use and reproducibility statements before the references. Replace the disclosure with one that accurately describes the work and consider an ethics statement. Keep `iclr.csl` beside the template. Font metrics, math, bibliography punctuation and page breaks can differ from the conference PDF.
+
+## Native LaTeX differences
+
+The review header and the two levels of small-cap headings use separate size and spacing rules. The test bibliography spells out author names and uses DOI labels. Citation text is black as in the reference PDF. The small caps are simulated and the body word spacing approximates TeX sentence spacing. The gray ruler stays fixed when the text reflows.
+
+The table reports baseline positions in PDF points from the top of each physical sheet for the same review paper.
+
+| Baseline | Sheet | LaTeX | Typst |
+| --- | ---: | ---: | ---: |
+| Title | 1 | 93.31 | 93.31 |
+| Abstract text | 1 | 202.02 | 202.04 |
+| First body line | 1 | 329.52 | 329.53 |
+| Table heading row | 2 | 179.62 | 179.69 |
+| First bar label | 2 | 368.87 | 365.62 |
+| References | 3 | 208.69 | 207.64 |
+
+[Side-by-side PDF](../comparison/iclr.pdf) · [LaTeX test source](../comparison/tex/iclr.tex) · [Measurements](../comparison/README.md)

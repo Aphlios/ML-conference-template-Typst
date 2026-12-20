@@ -5,7 +5,7 @@
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
-  volume: none, font: if builtin { "Libertinus Serif" } else { "Times New Roman" }, corresponding: 0,
+  stretch-abstract: auto, volume: none, font: if builtin { "Libertinus Serif" } else { "Times New Roman" }, corresponding: 0,
   body,
 ) = {
   set document(title: title, keywords: keywords, author: if review { () } else { authors.map(a => a.name) })
@@ -34,10 +34,11 @@
     } },
   )
   set math.equation(numbering: "(1)")
+  show math.equation.where(block: true): set block(above: 15.9pt, below: 14pt)
   set heading(numbering: "1.1.")
   show heading: set text(size: 9.963pt, weight: "bold", hyphenate: false)
   show heading: set par(justify: false)
-  show heading: set block(above: 16pt, below: 11pt, sticky: true)
+  show heading: set block(above: 12.6pt, below: 11.9pt, sticky: true)
   show heading.where(level: 1): set text(size: 11.955pt)
   show heading.where(level: 1): set block(above: 19.7pt, below: 12.6pt)
   show heading.where(level: 3): set text(weight: "regular")
@@ -57,9 +58,15 @@
     }
   }
   set figure(gap: 9pt)
+  show figure: set par(spacing: 2.6pt)
+  show figure.where(kind: image): set figure(gap: 2.5pt)
+  show figure.where(kind: image): it => {
+    if it.placement == none { block(above: 40pt, below: 38pt, it) } else { it }
+  }
   show figure.where(kind: table): set figure.caption(position: top)
-  show cite: set text(fill: rgb("#000080"))
-  show link: set text(fill: rgb("#000080"))
+  show ref: set text(fill: rgb("#001473"))
+  show cite: set text(fill: rgb("#001473"))
+  show link: set text(fill: rgb("#001473"))
 
   let affiliations = authors.map(a => a.affiliation).dedup()
   let marker(aff) = super(str(1 + affiliations.position(a => a == aff)))
@@ -80,11 +87,11 @@
     }
   }))
   // A float reserves space in column one and grows with the list of affiliations.
-  place(bottom + left, float: true, clearance: 10pt, block(width: 100%, {
+  place(bottom + left, float: true, clearance: 8.3pt, block(width: 100%, {
     set text(size: 8.966pt)
-    set par(leading: 3.87pt, spacing: 13.85pt)
+    set par(leading: 3.87pt, spacing: 4.5pt)
     line(length: 57.6pt, stroke: .4pt)
-    v(1.8pt)
+    parbreak()
     h(11.4pt)
     if review {
       [#super[1]Anonymous Institution, Anonymous City, Anonymous Region, Anonymous Country.
@@ -94,7 +101,7 @@
       affiliations.map(a => [#marker(a)#a]).join([. ])
       [. Correspondence to: #contact.name \<#contact.email>.]
     }
-    parbreak()
+    v(9.35pt)
     if review {
       [Preliminary work. Under review by the International Conference on Machine Learning (ICML). Do not distribute.]
     } else {
@@ -102,10 +109,32 @@
         #if volume != none [PMLR #volume, ]2027. Copyright 2027 by the author(s).]
     }
   }))
-  block(width: 100%, below: 29.75pt, inset: (x: 19.93pt), {
-    align(center, text(size: 11.955pt, weight: "bold")[Abstract])
-    v(0.65pt)
-    abstract
-  })
+  // LaTeX can stretch the two skips around the abstract to fill column one.
+  // On a short draft there may be no second column to balance against.
+  align(center, text(size: 11.955pt, weight: "bold")[#metadata(true) <icml-abstract-head>Abstract])
+  context {
+    let stretch = stretch-abstract
+    if stretch == auto {
+      // A forced break or a large float can leave most of the column empty.
+      // In that case keep the compact layout through the next layout pass.
+      let heads = query(<icml-abstract-head>)
+      let marks = query(<icml-abstract-body>)
+      let compact = query(<icml-compact-abstract>).len() > 0
+      if marks.len() > 0 and heads.len() > 0 {
+        let start = heads.first().location().position()
+        let end = marks.first().location().position()
+        compact = compact or end.page != start.page or end.y - start.y > 54pt
+      }
+      if compact { [#metadata(none) <icml-compact-abstract>] }
+      stretch = not compact and counter(page).final().first() > 1
+    }
+    v(if stretch { 11.81pt } else { .65pt })
+    if stretch { v(1fr) }
+    pad(x: 19.93pt)[#metadata(none) <icml-abstract-body>#abstract]
+    v(if stretch { 29.75pt } else { 10.05pt })
+    if stretch { v(1fr) }
+  }
+  // Approximate the kit’s word spacing in justified Times text.
+  set text(spacing: 94%) if font == "Times New Roman"
   body
 }

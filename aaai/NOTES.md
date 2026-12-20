@@ -6,13 +6,28 @@ The [AAAI-27 submission instructions](https://aaai.org/conference/aaai/aaai-27/s
 
 - Run `typst compile main.typ` for an anonymous draft. Use `typst compile --input mode=final main.typ final.pdf` to inspect attribution. Author names are omitted from review PDF metadata. Check the manuscript, links and supplements separately.
 - The technical track allows seven content pages and up to two additional pages for references. Complete the official reproducibility checklist separately.
-- Use `#import "lib.typ": run-in` and `#run-in[Training.][We optimize …]` for an inline third-level heading. Ordinary `===` headings start their own line.
+- Use `#import "lib.typ": run-in` and `#run-in[Training.][We optimize …]` for an inline third-level heading. An ordinary `===` heading also runs into the following paragraph in plain manuscript text.
 - The first-column notice is a preview. Set `notice: [Your approved wording]` or `notice: none` for a preprint. The review text is paraphrased. A body footnote may appear below it in Typst.
 
-The sample rights line illustrates the default kit layout. Confirm the rights holder and license with the proceedings team before release. If a different license applies, supply its authorized wording through `notice`.
+The named preview reserves space for a rights statement without claiming a particular license. Before release, confirm the wording with the proceedings team and supply it through `notice`.
 
-## Layout checks
+## Native LaTeX differences
 
-The kit uses US Letter, two 3.3125-inch columns, a 0.375-inch gutter and a 2.25-inch minimum title area. On a one-line review title the reference PDF places the title, anonymous byline and abstract heading at 108.9, 143.0 and 226.0 PDF points from the top. The supplied draft matches these baselines to within 0.1 point with Times New Roman.
+The same anonymous example produced two US Letter pages in pdfLaTeX with the October `aaai2027.sty` and Typst 0.15.1 with Times New Roman. The 3.3125-inch columns are separated by 0.375 inches. Body baselines are 10.96 PDF points apart. The measured positions below are PDF points from the top of each page, rounded to one decimal.
 
-Use `font: "TeX Gyre Termes"` if installed. Line breaking, math, floats and references can differ from pdfLaTeX. Keep `references.csl` beside the example for its author–year style. This compact CSL covers the common entry types and does not implement every BibTeX rule.
+| Baseline | Page | LaTeX | Typst |
+| --- | --- | ---: | ---: |
+| Title | 1 | 108.9 | 108.9 |
+| Anonymous byline | 1 | 143.0 | 143.0 |
+| Abstract heading | 1 | 226.0 | 226.0 |
+| Introduction | 1 | 348.4 | 348.4 |
+| First body line | 1 | 362.0 | 361.9 |
+| Table caption | 1 | 544.2 | 544.2 |
+| Figure caption | 2 | 106.3 | 113.6 |
+| References | 2 | 505.1 | 502.6 |
+
+The kit uses newtxtext. Font metrics, justified line endings and TeX's elastic vertical spaces can change page breaks. The example draws its own chart and uses stacked inline fractions. Its figure caption starts 7.3 points lower. Figures usually float to a column top. An early illustration stays in the text to protect the abstract. Supply an explicit `placement` to override that behavior.
+
+The kit's submission notice is paraphrased. Typst places ordinary footnotes below the notice when they share the first column. Explicit links print as text, but automated citation and reference links can still be embedded in the PDF. Keep `references.csl` beside `lib.typ`. It approximates the author–year rules for common entries. Check special reference types and publisher metadata in the official source before submission.
+
+[Side-by-side PDF](../comparison/aaai.pdf) · [LaTeX test source](../comparison/tex/aaai.tex) · [Measurements](../comparison/README.md)

@@ -4,7 +4,7 @@
 #let conference = [KDD ’27, August 1–5, 2027, San Jose, CA, USA]
 
 // The bundled serif font keeps this folder usable in a stock Typst install.
-#let tex-fonts = sys.inputs.at("acm-fonts", default: "") == "tex"
+#let tex-fonts = sys.inputs.at("fonts", default: "") != "builtin" and sys.inputs.at("acm-fonts", default: "") == "tex"
 #let serif = if tex-fonts { "Linux Libertine O" } else { "Libertinus Serif" }
 #let display = if tex-fonts { "Linux Biolinum O" } else { serif }
 
@@ -23,11 +23,44 @@
   }
 }
 
+// On a short final page reserve space below both columns. Pin the float
+// to the first heading of the last page, before balancing moves later text.
+#let balance-short-page(it, top-margin, bottom-margin) = context {
+  let end = query(<acm-end>)
+  if end.len() == 0 { return }
+  let pos = end.last().location().position()
+  if pos.page <= 1 { return }
+  let heads = query(heading)
+  let self = heads.position(h => h.location() == it.location())
+  if self == none { return }
+  let saved = query(<acm-break>)
+  let choice = if saved.len() > 0 {
+    let old = saved.first().value
+    // Back out if an indivisible float or bibliography would add a page.
+    if pos.page > old.page { old.reserve = 0pt }
+    old
+  } else if pos.x < 306pt {
+    let height = pos.y - top-margin
+    let goal = height / 2 + 8pt
+    let idx = heads.position(h => h.location().page() == pos.page)
+    // Require room for a few lines on either side of the split.
+    if idx != none and height > 120pt and heads.at(idx).location().position().y < top-margin + goal - 60pt {
+      (page: pos.page, id: idx, reserve: 792pt - bottom-margin - top-margin - goal)
+    }
+  }
+  if choice != none and choice.id == self {
+    [#metadata(choice) <acm-break>]
+    if choice.reserve > 0pt {
+      place(bottom, float: true, scope: "parent", clearance: 0pt, block(height: choice.reserve))
+    }
+  }
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (), review: true,
   paper-id: "0000", running-title: none,
   concepts: none, doi: none,
-  rights: none, print-reference: true, body,
+  rights: none, print-reference: true, balance: true, body,
 ) = {
   let names = authors.map(a => a.name)
   let byline = if review { [Anonymous Author(s)] } else { names.join(", ", last: " and ") }
@@ -75,23 +108,48 @@
   set heading(numbering: "1.1")
   show heading: set par(first-line-indent: 0pt, justify: false)
   show heading: set text(size: 10.91pt, weight: "bold")
-  show heading: it => block(sticky: true, above: 12pt, below: 5.2pt, context {
-    let num = if it.numbering != none {
-      counter(heading).display(it.numbering) + h(1em)
+  show heading: it => context {
+    if balance { balance-short-page(it, 87.3pt, 82.7pt) }
+    // A subsection immediately following a section uses the compact skip.
+    let point = it.location().position()
+    let previous = query(selector(heading).before(it.location(), inclusive: false))
+    let compact = if it.level > 1 and previous.len() > 0 {
+      let p = previous.last().location().position()
+      p.page == point.page and p.x == point.x and point.y - p.y < 25pt
+    } else { false }
+    let space = if compact { 5.9pt } else { 12.4pt }
+    block(sticky: true, above: space, below: 5.2pt, {
+      let num = if it.numbering != none {
+        counter(heading).display(it.numbering) + h(1em)
+      }
+      if it.level < 3 {
+        num
+        it.body
+      } else {
+        text(font: display, size: 8.97pt, weight: "regular", style: "italic")[#num#it.body.]
+      }
+    })
+  }
+  show math.equation.where(block: true): set block(above: 7pt, below: 7pt)
+  // Keep the space around a figure outside its internal grids and plots.
+  show figure: set block(above: 0pt, below: 0pt)
+  show figure: it => {
+    if it.placement == none { v(13.9pt, weak: true) }
+    it
+    if it.placement == none {
+      v(if it.kind == table { 21.2pt } else { 13.9pt }, weak: true)
     }
-    if it.level < 3 {
-      num
-      it.body
-    } else {
-      text(font: display, size: 8.97pt, weight: "regular", style: "italic")[#num#it.body.]
-    }
-  })
-  show figure: set block(above: 9pt, below: 9pt)
+  }
+  show figure.where(kind: table): set figure(gap: 13.5pt)
+  show table: set text(top-edge: .555em, bottom-edge: 0pt)
   show figure.where(kind: table): set figure.caption(position: top)
   show figure.caption: set text(size: 8.97pt, weight: "bold")
-  show figure.caption: set par(first-line-indent: 0pt, justify: false)
-  show bibliography: set text(size: 7.97pt)
-  show bibliography: set par(first-line-indent: 0pt, leading: 1.79pt, spacing: 1.79pt)
+  show figure.caption: set par(first-line-indent: 0pt, justify: true)
+  show figure.caption: it => layout(region => {
+    if measure(it, width: region.width).height > 12pt { align(left, it) } else { it }
+  })
+  show bibliography: set text(size: 6.97pt)
+  show bibliography: set par(first-line-indent: 0pt, leading: 1.70pt, spacing: 1.70pt)
   set math.equation(numbering: "(1)")
   show ref: it => {
     let equation = it.element != none and it.element.func() == math.equation
@@ -142,7 +200,7 @@
   }))
 
   let front-heading(title) = block(
-    sticky: true, above: 11.9pt, below: 5.2pt,
+    sticky: true, above: 12.6pt, below: 5.2pt,
     text(size: 10.91pt, weight: "bold", title),
   )
   front-heading[Abstract]
@@ -156,7 +214,7 @@
     keywords.join(", ")
   }
   if print-reference {
-    block(above: 7pt, {
+    block(above: 8.32pt, below: 15pt, {
       set text(size: 7.97pt)
       set par(leading: 2.79pt, first-line-indent: 0pt)
       let pages = context {
@@ -169,4 +227,11 @@
     })
   }
   body
+  if balance {
+    // Wait until citations and bibliography entries have been laid out.
+    context {
+      if query(heading).len() > 0 { [#metadata(true) <acm-measuring>] }
+      if query(<acm-measuring>).len() > 0 { [#metadata(true) <acm-end>] }
+    }
+  }
 }

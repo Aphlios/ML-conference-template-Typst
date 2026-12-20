@@ -29,3 +29,20 @@ Edit the `answers` array at the end of `main.typ`. Entries are ordered pairs of 
 ## Layout
 
 The US Letter body is 5.5 × 9 in with 10 TeX point Times and approximately 11 TeX point line spacing. For a one-line title the 4 pt top bar starts at 79.2 PDF points and the title baseline is at 113.0. The abstract is inset by half an inch per side. The footer changes after page one. Differences from LaTeX include line numbering around equations, font metrics, float placement and citation details. The example uses numeric citations.
+
+## Native LaTeX differences
+
+The example uses numbered citations in order of first appearance, following the test driver's choice of `unsrtnat`. Names in the bibliography are spelled out. The equation remains on page one and both samples end on line 70. Review numbers skip the interiors of figures and tables. Math glyphs, breaks around equations, capitalized compound titles and DOI wrapping can still differ. The tests omit the submission checklist in both engines.
+
+The table reports baseline positions in PDF points from the top of each physical sheet for the same review paper.
+
+| Baseline | Sheet | LaTeX | Typst |
+| --- | ---: | ---: | ---: |
+| Title | 1 | 113.05 | 113.01 |
+| Abstract text | 1 | 266.40 | 266.35 |
+| First body line | 1 | 388.57 | 388.49 |
+| Table heading row | 2 | 212.76 | 211.72 |
+| First bar label | 2 | 395.97 | 393.59 |
+| References | 3 | 119.42 | 117.84 |
+
+[Side-by-side PDF](../comparison/neurips.pdf) · [LaTeX test source](../comparison/tex/neurips.tex) · [Measurements](../comparison/README.md)

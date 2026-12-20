@@ -7,8 +7,7 @@
   its final version will include the copyright notice and publication details.
 ]
 #let publication-notice = [
-  Copyright © 2027, Association for the Advancement of Artificial
-  Intelligence (www.aaai.org). All rights reserved.
+  Named draft for layout review. Confirm the copyright holder and publication terms before inserting the authorized rights notice.
 ]
 
 #let byline(authors, review) = {
@@ -42,6 +41,50 @@
   #strong(title)#h(1em)#body
 ]
 
+// Match LaTeX's reduced gap for consecutive headings and indentation after
+// displays. Descend only through plain sequences, leaving custom blocks intact.
+#let manuscript(body) = {
+  if body.func() != [].func() { return body }
+  let previous = none
+  let new-par = false
+  for node in body.children {
+    let kind = node.func()
+    if kind == parbreak or kind == [ ].func() {
+      if previous != "run-in" { node }
+      if kind == parbreak { new-par = true }
+      continue
+    }
+    if previous == "display" and new-par and kind in (text, strong, emph, cite, ref) {
+      h(9.963pt)
+    }
+    new-par = false
+    if kind == heading {
+      if previous == "heading" {
+        show heading: set block(above: 7.1pt)
+        node
+      } else {
+        node
+      }
+      previous = if node.at("level", default: auto) == 3 or node.at("depth", default: 1) == 3 {
+        "run-in"
+      } else { "heading" }
+    } else {
+      if kind == [].func() { manuscript(node) }
+      else if kind == figure and node.body.func() != table and not node.has("placement") {
+        // Avoid floating an early illustration above the abstract.
+        context {
+          let pos = here().position()
+          set figure(placement: if pos.page == 1 and pos.x < 306pt { none } else { top })
+          node
+        }
+      } else { node }
+      let table-block = kind == figure and node.body.func() == table and node.at("placement", default: none) == none
+      let equation = kind == math.equation and node.at("block", default: false)
+      previous = if table-block or equation { "display" }
+    }
+  }
+}
+
 // Opt into bundled typefaces on machines without the default system fonts.
 #let builtin = sys.inputs.at("fonts", default: "") == "builtin"
 #let paper(
@@ -61,22 +104,41 @@
   set list(indent: 4pt, body-indent: 5pt, spacing: 4pt)
   set enum(body-indent: 5pt, spacing: 4pt)
   set math.equation(numbering: "(1)")
-  show math.equation.where(block: true): set block(spacing: 9pt)
-  set footnote.entry(separator: line(length: 59.78pt, stroke: 0.4pt), clearance: 8pt)
+  show math.equation.where(block: true): set block(above: 7.8pt, below: 5.68pt)
+  set footnote.entry(separator: line(length: 59.78pt, stroke: 0.4pt), clearance: 8pt, indent: 11.1pt, gap: 3.86pt)
   show footnote.entry: set text(size: 8.966pt)
   show footnote.entry: set par(leading: 3.866pt)
-  set figure(gap: 10pt)
-  show figure: set block(above: 12pt, below: 12pt)
+  set figure(gap: 11.1pt)
+  show table: set text(top-edge: 0.52em)
+  show table: set par(leading: 5.78pt)
+  show figure.where(kind: image): set figure(gap: 7pt)
+  show figure.where(kind: image): set place(clearance: 20pt)
+  show figure: set block(above: 10pt, below: 18pt)
+  show figure.where(kind: table): set block(above: 8.8pt, below: 17.7pt)
+  show figure: set par(spacing: 0pt)
+  show figure: it => {
+    show grid: set block(spacing: 2.05pt)
+    it
+  }
+  show figure.caption: set align(left)
+  show figure.caption: set par(justify: true)
   show figure.caption: set figure.caption(position: bottom, separator: [: ])
   show figure.caption: set text(size: 9.963pt)
   show figure.caption: set par(leading: 4.185pt)
-  show heading: set block(above: 13pt, below: 7.3pt)
-  show heading: set par(justify: false)
+  show link: it => it.body
+  show bibliography: set par(spacing: 6.7pt)
+  show heading: set block(above: 14.4pt, below: 6.72pt)
+  show heading.where(level: 2): set block(above: 13.0pt)
+  show heading.where(level: 1): set par(justify: false)
+  show heading.where(level: 2): set par(justify: false)
   show heading.where(level: 1): set text(size: 11.955pt)
   show heading.where(level: 1): set align(center)
   show heading.where(level: 2): set text(size: 10.909pt)
-  show heading.where(level: 3): set text(size: 9.963pt, style: "normal", weight: "bold")
-  show heading.where(level: 3): set block(above: 10.2pt, below: 4.185pt)
+  show heading.where(level: 3): it => {
+    block(height: 0pt, sticky: true, above: 10.2pt, below: 0pt)[]
+    text(size: 9.963pt, weight: "bold", it.body)
+    h(1em)
+  }
 
   // Reserve the minimum title area, allowing long author lists to expand it.
   place(top + center, scope: "parent", float: true, clearance: 0pt, context {
@@ -88,7 +150,7 @@
     ]
     let names = block(width: 7in, spacing: 0pt, byline(authors, review))
     let free = 162pt - 41.94pt - measure(headline).height - measure(names).height
-    let gap = 12.5pt + calc.max(0pt, free - 28pt) * (0.5 / 2.75)
+    let gap = (if review { 12.5pt } else { 13.62pt }) + calc.max(0pt, free - 28pt) * (0.5 / 2.75)
     block(width: 7in, height: 162pt + calc.max(0pt, 28pt - free), breakable: false)[
       #v(41.94pt)
       #headline
@@ -99,23 +161,23 @@
 
   // A bottom float reserves space in column one, including around other floats.
   if notice != none {
-    place(bottom + left, float: true, clearance: 10pt, block(width: 100%)[
+    place(bottom + left, float: true, clearance: 5pt, block(width: 100%)[
       #set text(size: 8.966pt)
       #set par(leading: 3.866pt, first-line-indent: 0pt)
       #line(length: 59.78pt, stroke: 0.4pt)
-      #v(2.6pt)
+      #v(1.4pt)
       #if notice != auto { notice } else if review { review-notice } else { publication-notice }
     ])
   }
 
   if abstract != [] and abstract != none {
-    block(width: 100%, above: 0pt, below: 20.5pt, inset: (x: 9.963pt))[
+    block(width: 100%, above: 0pt, below: 18.38pt, inset: (x: 9.963pt))[
       #align(center)[*Abstract*]
-      #v(7.45pt)
+      #v(5.92pt)
       #set text(size: 8.966pt)
       #set par(leading: 3.866pt, first-line-indent: 0pt)
       #abstract
     ]
   }
-  body
+  manuscript(body)
 }

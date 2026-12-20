@@ -1,6 +1,6 @@
 # ML Conference Templates for Typst
 
-[中文说明](README.zh-CN.md) · [Preview gallery](previews/README.md) · [NeurIPS 2026 quick start](neurips/main.typ)
+[中文说明](README.zh-CN.md) · [Preview gallery](previews/README.md) · [NeurIPS 2026 quick start](neurips/main.typ) · [LaTeX comparisons and measurements](comparison/README.md)
 
 **15 conference layouts and 3 journal layouts.** Each folder stands alone. The examples use the same short manuscript so you can compare headings, equations, tables, figures, citations and page breaks across venues.
 
@@ -31,24 +31,24 @@ Checked 20 December 2026. Editions refer to the latest published kits located fo
 
 | Template source | Edition | Layout | PDFs | Sources |
 | --- | --- | --- | --- | --- |
-| [NeurIPS](neurips/) | 2026 | Main track and additional tracks | [Review](previews/neurips-review.pdf) · [Final](previews/neurips-final.pdf) | [Notes](neurips/NOTES.md) |
-| [ICML](icml/) | 2027 | Two columns, affiliation footnote | [Review](previews/icml-review.pdf) · [Final](previews/icml-final.pdf) | [Notes](icml/NOTES.md) |
-| [ICLR](iclr/) | 2027 | Small caps and gray ruler | [Review](previews/iclr-review.pdf) · [Final](previews/iclr-final.pdf) | [Notes](iclr/NOTES.md) |
-| [AAAI](aaai/) | 2027 | AAAI Press technical track | [Review](previews/aaai-review.pdf) · [Final](previews/aaai-final.pdf) | [Notes](aaai/NOTES.md) |
-| [ICAPS](icaps/) | 2027 | AAAI-27 kit | [Review](previews/icaps-review.pdf) · [Final](previews/icaps-final.pdf) | [Notes](icaps/NOTES.md) |
-| [IJCAI](ijcai/) | 2027 | Two columns, optional ID | [Review](previews/ijcai-review.pdf) · [Final](previews/ijcai-final.pdf) | [Notes](ijcai/NOTES.md) |
-| [AAMAS](aamas/) | 2027 | Research track, IFAAMAS | [Review](previews/aamas-review.pdf) · [Final](previews/aamas-final.pdf) | [Notes](aamas/NOTES.md) |
-| [KR](kr/) | 2026 | Content areas in blind review | [Review](previews/kr-review.pdf) · [Final](previews/kr-final.pdf) | [Notes](kr/NOTES.md) |
-| [COLT](colt/) | 2026 | PMLR, theorem and proof helpers | [Review](previews/colt-review.pdf) · [Final](previews/colt-final.pdf) | [Notes](colt/NOTES.md) |
-| [CVPR](cvpr/) | 2027 | Review without an ID | [Review](previews/cvpr-review.pdf) · [Final](previews/cvpr-final.pdf) | [Notes](cvpr/NOTES.md) |
-| [ICCV](iccv/) | 2025 | Review with an ID | [Review](previews/iccv-review.pdf) · [Final](previews/iccv-final.pdf) | [Notes](iccv/NOTES.md) |
-| [ECCV](eccv/) | 2026 | Cropped LNCS review format | [Review](previews/eccv-review.pdf) · [Final](previews/eccv-final.pdf) | [Notes](eccv/NOTES.md) |
-| [KDD](kdd/) | 2027 | Research track, ACM sigconf | [Review](previews/kdd-review.pdf) · [Final](previews/kdd-final.pdf) | [Notes](kdd/NOTES.md) |
-| [The Web Conference (WWW)](www/) | 2027 | Research track, ACM sigconf | [Review](previews/www-review.pdf) · [Final](previews/www-final.pdf) | [Notes](www/NOTES.md) |
-| [SIGGRAPH](siggraph/) | 2027 | Technical papers, ACM acmtog | [Review](previews/siggraph-review.pdf) · [Final](previews/siggraph-final.pdf) | [Notes](siggraph/NOTES.md) |
-| [JMLR](jmlr/) | jmlr2e | Named draft by default | [Review](previews/jmlr-review.pdf) · [Final](previews/jmlr-final.pdf) | [Notes](jmlr/NOTES.md) |
-| [RLC / RLJ](rlj/) | 2026.8.11 | Separate cover and contributions | [Review](previews/rlj-review.pdf) · [Final](previews/rlj-final.pdf) | [Notes](rlj/NOTES.md) |
-| [TMLR](tmlr/) | TMLR | Journal review and preprint | [Review](previews/tmlr-review.pdf) · [Final](previews/tmlr-final.pdf) | [Notes](tmlr/NOTES.md) |
+| [NeurIPS](neurips/) | 2026 | Main track and additional tracks | [Review](previews/neurips-review.pdf) · [Final](previews/neurips-final.pdf) | [Notes](neurips/NOTES.md) · [Compare](comparison/neurips.pdf) |
+| [ICML](icml/) | 2027 | Two columns, affiliation footnote | [Review](previews/icml-review.pdf) · [Final](previews/icml-final.pdf) | [Notes](icml/NOTES.md) · [Compare](comparison/icml.pdf) |
+| [ICLR](iclr/) | 2027 | Small caps and gray ruler | [Review](previews/iclr-review.pdf) · [Final](previews/iclr-final.pdf) | [Notes](iclr/NOTES.md) · [Compare](comparison/iclr.pdf) |
+| [AAAI](aaai/) | 2027 | AAAI Press technical track | [Review](previews/aaai-review.pdf) · [Final](previews/aaai-final.pdf) | [Notes](aaai/NOTES.md) · [Compare](comparison/aaai.pdf) |
+| [ICAPS](icaps/) | 2027 | AAAI-27 kit | [Review](previews/icaps-review.pdf) · [Final](previews/icaps-final.pdf) | [Notes](icaps/NOTES.md) · [Compare](comparison/icaps.pdf) |
+| [IJCAI](ijcai/) | 2027 | Two columns, optional ID | [Review](previews/ijcai-review.pdf) · [Final](previews/ijcai-final.pdf) | [Notes](ijcai/NOTES.md) · [Compare](comparison/ijcai.pdf) |
+| [AAMAS](aamas/) | 2027 | Research track, IFAAMAS | [Review](previews/aamas-review.pdf) · [Final](previews/aamas-final.pdf) | [Notes](aamas/NOTES.md) · [Compare](comparison/aamas.pdf) |
+| [KR](kr/) | 2026 | Content areas in blind review | [Review](previews/kr-review.pdf) · [Final](previews/kr-final.pdf) | [Notes](kr/NOTES.md) · [Compare](comparison/kr.pdf) |
+| [COLT](colt/) | 2026 | PMLR, theorem and proof helpers | [Review](previews/colt-review.pdf) · [Final](previews/colt-final.pdf) | [Notes](colt/NOTES.md) · [Compare](comparison/colt.pdf) |
+| [CVPR](cvpr/) | 2027 | Review without an ID | [Review](previews/cvpr-review.pdf) · [Final](previews/cvpr-final.pdf) | [Notes](cvpr/NOTES.md) · [Compare](comparison/cvpr.pdf) |
+| [ICCV](iccv/) | 2025 | Review with an ID | [Review](previews/iccv-review.pdf) · [Final](previews/iccv-final.pdf) | [Notes](iccv/NOTES.md) · [Compare](comparison/iccv.pdf) |
+| [ECCV](eccv/) | 2026 | Cropped LNCS review format | [Review](previews/eccv-review.pdf) · [Final](previews/eccv-final.pdf) | [Notes](eccv/NOTES.md) · [Compare](comparison/eccv.pdf) |
+| [KDD](kdd/) | 2027 | Research track, ACM sigconf | [Review](previews/kdd-review.pdf) · [Final](previews/kdd-final.pdf) | [Notes](kdd/NOTES.md) · [Compare](comparison/kdd.pdf) |
+| [The Web Conference (WWW)](www/) | 2027 | Research track, ACM sigconf | [Review](previews/www-review.pdf) · [Final](previews/www-final.pdf) | [Notes](www/NOTES.md) · [Compare](comparison/www.pdf) |
+| [SIGGRAPH](siggraph/) | 2027 | Technical papers, ACM acmtog | [Review](previews/siggraph-review.pdf) · [Final](previews/siggraph-final.pdf) | [Notes](siggraph/NOTES.md) · [Compare](comparison/siggraph.pdf) |
+| [JMLR](jmlr/) | jmlr2e | Named draft by default | [Review](previews/jmlr-review.pdf) · [Final](previews/jmlr-final.pdf) | [Notes](jmlr/NOTES.md) · [Compare](comparison/jmlr.pdf) |
+| [RLC / RLJ](rlj/) | 2026.8.11 | Separate cover and contributions | [Review](previews/rlj-review.pdf) · [Final](previews/rlj-final.pdf) | [Notes](rlj/NOTES.md) · [Compare](comparison/rlj.pdf) |
+| [TMLR](tmlr/) | TMLR | Journal review and preprint | [Review](previews/tmlr-review.pdf) · [Final](previews/tmlr-final.pdf) | [Notes](tmlr/NOTES.md) · [Compare](comparison/tmlr.pdf) |
 
 Coverage follows the [reference Overview](https://github.com/daskol/typst-templates#overview). Both WWW entries refer to The Web Conference. RLC and RLJ share the journal kit. ACL and [EMNLP](https://2026.emnlp.org/calls/main_conference_papers/) are covered separately by the existing [tracl template](https://typst.app/universe/package/tracl/).
 
@@ -57,6 +57,10 @@ Coverage follows the [reference Overview](https://github.com/daskol/typst-templa
 For the default setup, install Times New Roman, Arial and Courier New. Several templates use Typst's bundled New Computer Modern or Libertinus Serif. For a portable build with only bundled fonts, add `--input fonts=builtin`. The fallback can change line and page breaks.
 
 The checked-in previews use TeX Live's Linux Libertine and Biolinum for the ACM family, and Latin Modern for JMLR and TMLR. See the venue notes for individual font switches. Publisher identifiers, license notices and editorial data require verification. Math spacing, float positions, last-column balancing, references and PDF metadata may differ from the official output. In particular, the IJCAI and KR previews omit publisher-specific PDF tags.
+
+## Comparison with native LaTeX
+
+The [18 side-by-side PDFs](comparison/README.md) show every page of the same review manuscript. The table reports the previous and current deviations from native LaTeX. The [test sources](comparison/tex/README.md) and the [raw coordinates](comparison/measurements.csv) are included. The measurements apply only to this paper with the indicated fonts.
 
 ## Regression checks
 
@@ -70,4 +74,4 @@ The suite builds 36 paper PDFs in `build/`. It rejects compiler warnings and che
 
 ## License
 
-[MIT](LICENSE) for the original code. See [third-party credits](THIRD_PARTY.md) for the separately licensed citation styles. The sample manuscript is fictional and generated for typesetting tests.
+[MIT](LICENSE) for the original code. See [third-party credits](THIRD_PARTY.md) for citation style history and author kit sources. The sample manuscript is fictional and generated for typesetting tests.

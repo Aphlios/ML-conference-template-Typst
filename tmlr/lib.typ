@@ -30,19 +30,29 @@
     footer: context place(top + center, dy: 23.1pt, counter(page).display()),
   )
   set math.equation(numbering: "(1)")
+  show math.equation.where(block: true): set block(above: 4.3pt, below: 12.6pt)
+  show cite: set text(hyphenate: false)
   set heading(numbering: "1.1")
   show heading: set text(font: sans, size: 9.963pt, weight: "bold", hyphenate: false)
   show heading: set par(justify: false)
-  show heading: set block(above: 19pt, below: 14pt, sticky: true)
+  show heading: set block(above: 17.6pt, below: 14.7pt, sticky: true)
   show heading.where(level: 1): set text(size: 11.955pt)
-  show heading.where(level: 1): set block(above: 29.6pt, below: 17.6pt)
+  show heading.where(level: 1): set block(above: 20.5pt, below: 17.6pt)
+  show heading: it => block(sticky: true, {
+    if it.numbering != none {
+      counter(heading).display(it.numbering)
+      h(1em)
+    }
+    it.body
+  })
   set footnote.entry(separator: line(length: 144pt, stroke: .4pt))
   show footnote.entry: set text(size: 8pt)
+  show figure: set par(spacing: 2pt)
   set figure.caption(separator: [: ])
   set figure(gap: 10pt)
+  show figure.where(kind: table): set figure(gap: 2pt)
+  show figure.where(kind: table): set block(above: 21.8pt, below: 13pt)
   show figure.where(kind: table): set figure.caption(position: top)
-  show cite: set text(fill: rgb("#006400"))
-  show link: set text(fill: rgb("#000080"))
 
   block(width: 100%, below: 22.4pt, {
     set par(justify: false, leading: 10.2pt, spacing: 0pt)

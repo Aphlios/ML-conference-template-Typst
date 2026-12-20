@@ -14,8 +14,24 @@ The [COLT 2026 author instructions](https://www.learningtheory.org/colt2026/cfp.
 #proof[Subtract $x$ from both sides.]
 ```
 
-## Layout checks
+## Native LaTeX differences
 
-The sample passes a 12-point option to the outer class, but the included PMLR class produces a 10.91 PDF-point body on 13.55-point lines. This layout matches the compiled sample's 6-inch measure, first header baseline at 48.0 points and title baseline at 101.8 points. The 2026 volume and editors match [PMLR volume 336](https://proceedings.mlr.press/v336/).
+The official sample requests 12pt from `colt2026.cls`. Its PMLR class actually emits a 10.91 PDF-point body on 13.55-point lines. The Typst template uses these measured dimensions and a six-inch text width. The same anonymous example produced three US Letter pages in both pdfLaTeX and Typst 0.15.1 with Times New Roman.
 
-Times New Roman approximates the LaTeX Times face. Small capitals are simulated. Keep the bundled `references.csl` with the sample for a plainnat-like style. Line breaking, pagination, names and bibliography details can differ from the official class.
+| Baseline from page top in PDF points | Page | LaTeX | Typst |
+| --- | --- | ---: | ---: |
+| Proceedings header | 1 | 48.0 | 48.0 |
+| Title | 1 | 101.8 | 101.8 |
+| Anonymous byline | 1 | 123.6 | 123.6 |
+| Abstract heading | 1 | 186.6 | 186.5 |
+| Introduction | 1 | 305.6 | 305.7 |
+| First body line | 1 | 326.4 | 326.4 |
+| Table caption | 2 | 245.3 | 245.1 |
+| Figure caption | 2 | 532.1 | 532.3 |
+| References | 3 | 285.6 | 284.7 |
+
+The kit uses Nimbus Roman. Typst simulates small capitals, shortens overlong running titles and omits a dangling period after the anonymous copyright year. Citation links are blue, but link boundaries and line wrapping can differ. Tables retain their caption above the body. Math glyphs, figure alignment and fixed vertical spacing can shift paragraph starts.
+
+The volume and editors follow [PMLR volume 336](https://proceedings.mlr.press/v336/). The page range is local to the draft. Keep `references.csl` beside `lib.typ` and check special entries against plainnat when preparing publication files.
+
+[Side-by-side PDF](../comparison/colt.pdf) · [LaTeX test source](../comparison/tex/colt.tex) · [Measurements](../comparison/README.md)

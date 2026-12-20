@@ -4,7 +4,7 @@
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
-  editor: none, volume: none, year: none, history: none, article-url: none,
+  editor: auto, volume: none, year: none, history: none, article-url: none,
   short-authors: none, anonymous: false,
   font: if lm { "Latin Modern Roman" } else { "New Computer Modern" },
   body,
@@ -17,9 +17,9 @@
   }
   set document(title: title, keywords: keywords, author: if anonymous { () } else { names })
   set text(font: font, size: 10.91pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
-  set par(justify: true, leading: 6.13pt, spacing: 6.13pt, first-line-indent: 16.9pt)
+  set par(justify: true, leading: 6.13pt, spacing: 9.13pt, first-line-indent: 16.9pt)
   set page(
-    paper: "us-letter", margin: (x: 1.25in, top: 90.8pt, bottom: 89.2pt),
+    paper: "us-letter", margin: (x: 1.25in, top: 90.8pt, bottom: 89pt),
     header-ascent: 0pt, footer-descent: 0pt,
     header: context {
       let p = counter(page).get().first()
@@ -54,19 +54,23 @@
     },
   )
   set math.equation(numbering: "(1)")
-  set heading(numbering: "1.1.")
+  show math.equation.where(block: true): set block(above: 19.2pt, below: 18pt)
+  show figure.where(kind: table): set block(above: 27pt, below: 36pt)
+  show figure.where(kind: image): set figure(placement: top)
+  set heading(numbering: "1.1")
   show heading: set text(size: 10.91pt, weight: "bold", hyphenate: false)
   show heading: set par(justify: false, first-line-indent: 0pt)
-  show heading: set block(above: 19pt, below: 12pt, sticky: true)
+  show heading: set block(above: 16.4pt, below: 14.9pt, sticky: true)
   show heading.where(level: 1): set text(size: 11.955pt)
-  show heading.where(level: 1): set block(above: 23pt, below: 14pt)
+  show heading.where(level: 1): set block(above: 26.2pt, below: 16.4pt)
   show heading.where(level: 3): set text(weight: "regular", style: "italic")
   show footnote.entry: set text(size: 9pt)
+  show figure: set par(spacing: 2pt)
   set figure.caption(separator: [: ])
-  set figure(gap: 10pt)
+  set figure(gap: 16pt)
   show bibliography: set par(first-line-indent: 0pt, spacing: 11pt)
 
-  block(width: 100%, inset: (top: 12.2pt), below: 8.5pt, {
+  block(width: 100%, inset: (top: 12.2pt), below: 11.5pt, {
     set par(justify: false, first-line-indent: 0pt, leading: 8.2pt, spacing: 0pt)
     align(center, text(size: 14.346pt, weight: "bold", hyphenate: false, title))
     v(23.7pt)
@@ -80,19 +84,19 @@
           #text(size: 9.963pt, style: "italic", a.affiliation)]
       }
     }
-    if not review and editor != none {
-      v(28pt)
-      text(size: 9.963pt)[*Editor:* #editor]
+    if not anonymous and editor != none {
+      v(29.9pt)
+      text(size: 9.963pt)[*Editor:* #if review or editor == auto [Unassigned] else [#editor]]
     }
     v(28.9pt)
     align(center, text(size: 11.955pt, weight: "bold")[Abstract])
   })
-  pad(bottom: 17.0pt, x: 19.93pt, {
+  pad(bottom: 17pt, x: 19.93pt, {
     set text(size: 9.963pt)
     set par(leading: 5.18pt, first-line-indent: 0pt)
     abstract
     if keywords.len() > 0 {
-      v(0pt)
+      v(.3pt)
       [*Keywords:* #h(.5em)#keywords.join(", ")]
     }
   })

@@ -14,7 +14,7 @@
   </citation>
   <bibliography second-field-align="flush">
     <sort><key variable="author"/><key variable="issued"/><key variable="title"/></sort>
-    <layout suffix=".">
+    <layout>
       <text variable="citation-number" prefix="[" suffix="]"/>
       <group delimiter=". ">
         <names variable="author">
@@ -23,7 +23,7 @@
         </names>
         <choose>
           <if type="book thesis report" match="any"><text variable="title" font-style="italic"/></if>
-          <else><text variable="title"/></else>
+          <else><text variable="title" text-case="sentence"/></else>
         </choose>
         <group delimiter=", ">
           <choose>
@@ -41,12 +41,14 @@
           </choose>
           <text variable="publisher"/>
           <text variable="publisher-place"/>
+          <text variable="edition" suffix=" edition"/>
           <text macro="year"/>
         </group>
         <choose>
           <if type="webpage software" match="any"><text variable="URL"/></if>
         </choose>
       </group>
+      <text prefix=".⋮" variable="citation-key" suffix="⋮"/>
     </layout>
   </bibliography>
 </style>

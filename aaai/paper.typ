@@ -50,10 +50,10 @@ $D = 8$ in both cases and evaluate the same reader at each window size.
 
 #figure(
   table(
-    columns: (1.25fr, 1fr, 1fr),
+    columns: (1fr, auto, 1fr),
     align: (left, right, right),
     stroke: none,
-    inset: (x: 4pt, y: 3pt),
+    inset: (x, y) => (right: if x == 2 { 6pt } else { 0pt }, y: 3pt),
     table.hline(stroke: 0.8pt),
     table.header([*Window*], [*Uniform*], [*Recent*]),
     table.hline(stroke: 0.45pt),
@@ -80,13 +80,13 @@ percentage points per bit. For recent queries it falls from 25 points for
 the first bit to about 3.57 points for each subsequent bit.
 
 #figure(
-  block(width: 100%, inset: (x: 4pt, y: 3pt))[
+  block(width: 100%, inset: (y: 3pt))[
     #set text(size: 9pt)
     #set par(leading: 4pt)
     #for (name, gain) in (("First bit", 25), ("Second bit", 25 / 7), ("Third bit", 25 / 7)) {
       grid(
-        columns: (4.8em, 1fr, 3.9em), align: (left, left, right),
-        [#name], rect(width: (gain / 25) * 100%, height: 0.76em, fill: rgb("#365673")),
+        columns: (4.8em, 1fr, 4.2em), align: (left, left, right),
+        [#name], rect(width: (gain / 25) * 100%, height: 0.76em, fill: black),
         [#calc.round(gain, digits: 2) pp],
       )
       v(4pt)

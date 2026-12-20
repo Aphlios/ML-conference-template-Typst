@@ -41,26 +41,40 @@
     },
   )
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
-  set par(justify: true, leading: 4.18pt, spacing: 9.66pt)
+  set par(justify: true, leading: 4.16pt, spacing: 9.63pt)
   set math.equation(numbering: "(1)")
+  show math.equation.where(block: true): set block(above: 3.5pt, below: 8pt)
   set heading(numbering: "1.1")
   show heading: set text(size: 9.963pt, hyphenate: false, weight: "bold")
   show heading: set par(justify: false)
-  show heading: set block(above: 16pt, below: 10pt, sticky: true)
+  show heading: set block(above: 16.4pt, below: 13.25pt, sticky: true)
   show heading.where(level: 1): set text(size: 11.955pt)
-  show heading.where(level: 1): set block(above: 20pt, below: 16.7pt)
+  show heading.where(level: 1): set block(above: 20pt, below: 16.4pt)
+  show heading: it => block(sticky: true, {
+    if it.numbering != none {
+      counter(heading).display(it.numbering)
+      h(1em)
+    }
+    it.body
+  })
   set figure(gap: 9pt)
+  show figure.where(kind: image): set figure(gap: 4pt)
+  show table: set text(top-edge: .51em)
+  show figure.where(kind: table): set block(above: 13pt, below: 11pt)
+  // lineno skips the contents of floats, including their captions.
+  show figure: set par.line(numbering: none)
+  show figure: set par(spacing: 2pt)
   set figure.caption(separator: [: ])
   show figure.where(kind: table): set figure.caption(position: top)
   set footnote.entry(separator: line(length: 144pt, stroke: .4pt))
   show footnote.entry: set text(size: 8pt)
   show footnote.entry: set par(leading: 4pt)
   show bibliography: set text(size: 9pt)
-  show bibliography: set par(leading: 3.9pt, spacing: 7pt)
+  show bibliography: set par(leading: 3.9pt, spacing: 11.8pt)
   show par.line: set text(font: sans, size: 6pt, weight: "regular")
 
   // The title rules sit at 79.2 and 132.4 pt for a single-line title.
-  block(width: 100%, inset: (top: 7.2pt), below: 17.2pt, {
+  block(width: 100%, inset: (top: 7.2pt), below: 16.8pt, {
     set align(center)
     set par(justify: false, leading: 8.2pt, spacing: 0pt)
     rect(width: 100%, height: 4pt, fill: black, stroke: none)
@@ -84,7 +98,7 @@
     text(weight: "bold", size: 11.955pt)[Abstract]
   })
   set par.line(numbering: "1", number-margin: left, number-align: right, number-clearance: 10pt) if submission
-  pad(bottom: 16.6pt, x: 36pt, abstract)
+  pad(bottom: 15.6pt, x: 36pt, abstract)
   // Keep first-page floats below the title and abstract. Within this single
   // column a column break has the effect of a physical page break.
   show pagebreak: it => colbreak(weak: it.weak)

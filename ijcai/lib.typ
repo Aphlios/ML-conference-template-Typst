@@ -12,7 +12,7 @@
 ) = {
   // The title and names only belong in the typeset content.
   set document(title: none, author: ())
-  set text(font: serif, size: 10pt, lang: "en", top-edge: .7em, bottom-edge: 0pt, overhang: false)
+  set text(font: serif, size: 9.963pt, lang: "en", top-edge: .7em, bottom-edge: 0pt, overhang: false)
   set par(leading: .4em, spacing: .4em, justify: true, first-line-indent: 1em)
   set page(
     paper: "us-letter", columns: 2,
@@ -27,7 +27,7 @@
   show heading.where(level: 2): set text(size: 11pt)
   show heading.where(level: 3): set text(size: 10pt)
   show heading.where(level: 3): set heading(numbering: none)
-  show heading.where(level: 1): set block(above: 14pt, below: 8pt)
+  show heading.where(level: 1): set block(above: 14pt, below: 9.2pt)
   show heading.where(level: 2): set block(above: 12pt, below: 7pt)
   show heading.where(level: 3): set block(above: 10pt, below: 5pt)
   show heading: it => block(sticky: true)[
@@ -36,11 +36,15 @@
   show heading.where(level: 4): set heading(numbering: none)
   show heading.where(level: 4): set text(size: 10pt)
   show heading.where(level: 4): it => [#v(8pt)#it.body#h(1em)]
-  show figure: set block(above: 18pt, below: 18pt)
-  show figure: set text(size: 9pt)
+  // Keep the outer margins out of charts, legends and other nested blocks.
+  show figure.where(placement: none): it => {
+    v(13pt, weak: true)
+    it
+    v(13pt, weak: true)
+  }
   show figure: set par.line(numbering: none)
   show figure.caption: set text(size: 9pt)
-  show figure.caption: set par(leading: 3.7pt)
+  show figure.caption: set par(first-line-indent: 0pt, leading: 3.7pt)
   // Center single-line captions and justify longer ones.
   show figure.caption: it => layout(size => {
     let caption = it
@@ -51,7 +55,7 @@
       align(center, caption)
     }
   })
-  set figure(gap: 10pt)
+  set figure(gap: 5pt)
   show bibliography: set par(leading: 4pt, spacing: 8pt, first-line-indent: 0pt)
   show footnote.entry: set text(size: 9pt)
   set math.equation(numbering: "(1)")
@@ -61,7 +65,7 @@
     set text(size: 12pt)
     set par(leading: 5.6pt)
     if blind {
-      if paper-id != none and paper-id != "" { [Submission #paper-id] }
+      if paper-id != none and paper-id != "" { [*Submission #paper-id*] }
     } else {
       let places = authors.map(a => a.affiliation).dedup()
       let label(i) = if places.len() > 1 { super(str(i + 1)) }
@@ -93,18 +97,21 @@
     block(width: 100%, height: height)[
       #v(32.85pt)
       #name
-      #v((height - occupied - 32.85pt) / 3)
+      #v((height - occupied - 32.85pt) / 3 + if blind { 4.8pt } else { 0pt })
       #names
     ]
   }))
 
   if abstract != none and abstract != [] {
     align(center, text(size: 12pt, weight: "bold")[Abstract])
-    v(10pt)
+    v(7.4pt)
   }
-  set par.line(numbering: n => text(font: sans, size: 6pt, str(n)), number-clearance: 10pt) if review
+  set par.line(
+    numbering: n => move(dx: 1.65pt, text(font: sans, size: 6pt, str(n))),
+    number-clearance: 11.65pt,
+  ) if review
   if abstract != none and abstract != [] {
-    block(inset: (x: 20pt), below: 16pt, abstract)
+    block(inset: (x: 20pt), below: 22.8pt, abstract)
   }
   body
 }

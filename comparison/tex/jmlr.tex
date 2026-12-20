@@ -1,0 +1,20 @@
+\documentclass[twoside,11pt]{article}
+\usepackage{jmlr2e,lastpage}
+\input{front}
+\newcommand{\SampleCite}[1]{\citep{#1}}
+\jmlrheading{--}{--}{1-\pageref{LastPage}}{--}{--}{--}{Mira Chen and Sam Rivera}
+\ShortHeadings{\SampleShort}{Chen and Rivera}
+\firstpageno{1}
+\begin{document}
+\title{\SampleTitle}
+\author{\name Mira Chen \email mira@example.org \\ \addr Example University
+\AND \name Sam Rivera \email sam@example.org \\ \addr Example Institute}
+\editor{Unassigned}
+\maketitle
+\begin{abstract}
+\SampleAbstract
+\end{abstract}
+\begin{keywords}\SampleKeywords\end{keywords}
+\def\SampleTableBelow{}\input{body}
+\bibliography{references}
+\end{document}

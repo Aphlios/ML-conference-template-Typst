@@ -21,7 +21,7 @@
   set par(justify: true, leading: 4.18pt, spacing: 10.16pt)
   let status = if review [Under review] else [Published]
   set page(
-    paper: "us-letter", margin: (x: 1.5in, top: 81.9pt, bottom: 62.1pt),
+    paper: "us-letter", margin: (x: 1.5in, top: 81.6pt, bottom: 62.4pt),
     header-ascent: 0pt, footer-descent: 0pt,
     header: {
       place(top + left, dy: 28.6pt)[#status as a conference paper at ICLR 2027]
@@ -38,22 +38,32 @@
     } },
   )
   set math.equation(numbering: "(1)")
+  show math.equation.where(block: true): set block(above: 14.3pt, below: 15pt)
+  show cite: set text(hyphenate: false)
   set heading(numbering: "1.1")
   show heading: set text(size: 9.963pt, weight: "regular", hyphenate: false)
   show heading: set par(justify: false)
-  show heading: set block(above: 16pt, below: 12pt, sticky: true)
+  show heading: set block(above: 18pt, below: 14.4pt, sticky: true)
   show heading.where(level: 1): set text(size: 11.955pt)
-  show heading.where(level: 1): set block(above: 24.5pt, below: 16.6pt)
-  show heading: it => caps(it)
+  show heading.where(level: 1): set block(above: 22.1pt, below: 18pt)
+  show heading: it => block(sticky: true, {
+    if it.numbering != none {
+      counter(heading).display(it.numbering)
+      h(1.08em)
+    }
+    caps(it.body)
+  })
   set footnote.entry(separator: line(length: 144pt, stroke: .4pt))
   show footnote.entry: set text(size: 8pt)
+  show figure: set par(spacing: 2pt)
   set figure.caption(separator: [: ])
   set figure(gap: 9pt)
+  show figure.where(kind: table): set block(above: 24pt, below: 12.2pt)
+  show table: set text(top-edge: 0.5em)
+  show figure.where(kind: table): set figure(gap: 3.5pt)
   show figure.where(kind: table): set figure.caption(position: top)
-  show cite: set text(fill: rgb("#006400"))
-  show link: set text(fill: rgb("#000080"))
 
-  block(width: 100%, below: 16.5pt, {
+  block(width: 100%, below: 18.7pt, {
     set par(justify: false, leading: 8.2pt, spacing: 0pt)
     text(size: 17.215pt, hyphenate: false, caps(title))
     v(24.3pt)
@@ -70,9 +80,11 @@
     v(33.1pt)
     align(center, text(size: 11.955pt, caps[Abstract]))
   })
-  pad(bottom: 14.3pt, x: 36pt, abstract)
+  pad(bottom: 18.7pt, x: 36pt, abstract)
   // Keep first-page floats below the title and abstract. Within this single
   // column a column break has the effect of a physical page break.
   show pagebreak: it => colbreak(weak: it.weak)
+  // Allow for the wider sentence spaces in TeX prose.
+  set text(spacing: 110%) if font == "Times New Roman"
   columns(1, body)
 }

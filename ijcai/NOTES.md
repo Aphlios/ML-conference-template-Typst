@@ -10,3 +10,9 @@ Run `typst compile main.typ` for an anonymous draft or `typst compile --input mo
 - The template uses Times New Roman and Arial by default. Two 3.375-inch columns are separated by a quarter-inch gutter. The title area grows beyond 2.25 inches if needed. In the single-line-title sample, the title and abstract heading match the compiled kit at 99.9 and 226.0 PDF points from the top.
 
 The template puts both table and figure captions below their content. Use `placement: top` on a figure to float it, adding `scope: "parent"` for a two-column float. Check the resulting page breaks and the placement of any footnotes manually.
+
+## Native LaTeX differences
+
+The matched review example spanned two pages and had 105 numbered lines in both engines. The abstract text began 245.2 PDF points from the top. The reference heading was about 0.4 points higher on page two in Typst. Paragraph line numbers can diverge around equations and floats, and the CSL can differ in author disambiguation and title capitalization. The PDF lacks the kit-specific version entry described above. Only the official template provides the required submission metadata.
+
+[Side-by-side PDF](../comparison/ijcai.pdf) · [LaTeX test source](../comparison/tex/ijcai.tex) · [Measurements](../comparison/README.md)

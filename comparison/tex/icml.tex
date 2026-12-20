@@ -1,0 +1,38 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,subcaption,booktabs,hyperref}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+\input{front}
+\newcommand{\SampleCite}[1]{\citep{#1}}
+\icmltitlerunning{\SampleShort}
+\begin{document}
+\twocolumn[
+\icmltitle{\SampleTitle}
+\begin{icmlauthorlist}
+\icmlauthor{Mira Chen}{uni}
+\icmlauthor{Sam Rivera}{inst}
+\end{icmlauthorlist}
+\icmlaffiliation{uni}{Example University}
+\icmlaffiliation{inst}{Example Institute}
+\icmlcorrespondingauthor{Mira Chen}{mira@example.org}
+\icmlkeywords{\SampleKeywords}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\begin{abstract}
+\SampleAbstract
+\end{abstract}
+\input{body}
+\section*{AI Disclosure Statement}
+OpenAI Codex generated this example manuscript to test the template.
+The authors and affiliations are fictional.
+
+\section*{Impact Statement}
+This toy calculation assumes independent bits. Using it to choose a retention
+period for real sensor logs could lead to storing unnecessary personal data.
+No personal records were used in this example.
+
+\bibliographystyle{icml2027}
+\bibliography{references}
+\end{document}

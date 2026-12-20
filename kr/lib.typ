@@ -43,6 +43,50 @@
   #strong(title)#h(1em)#body
 ]
 
+// Match LaTeX's reduced gap for consecutive headings and indentation after
+// displays. Descend only through plain sequences, leaving custom blocks intact.
+#let manuscript(body) = {
+  if body.func() != [].func() { return body }
+  let previous = none
+  let new-par = false
+  for node in body.children {
+    let kind = node.func()
+    if kind == parbreak or kind == [ ].func() {
+      if previous != "run-in" { node }
+      if kind == parbreak { new-par = true }
+      continue
+    }
+    if previous == "display" and new-par and kind in (text, strong, emph, cite, ref) {
+      h(9.963pt)
+    }
+    new-par = false
+    if kind == heading {
+      if previous == "heading" {
+        show heading: set block(above: 7.35pt)
+        node
+      } else {
+        node
+      }
+      previous = if node.at("level", default: auto) == 3 or node.at("depth", default: 1) == 3 {
+        "run-in"
+      } else { "heading" }
+    } else {
+      if kind == [].func() { manuscript(node) }
+      else if kind == figure and node.body.func() != table and not node.has("placement") {
+        // Avoid floating an early illustration above the abstract.
+        context {
+          let pos = here().position()
+          set figure(placement: if pos.page == 1 and pos.x < 306pt { none } else { top })
+          node
+        }
+      } else { node }
+      let table-block = kind == figure and node.body.func() == table and node.at("placement", default: none) == none
+      let equation = kind == math.equation and node.at("block", default: false)
+      previous = if table-block or equation { "display" }
+    }
+  }
+}
+
 // Opt into bundled typefaces on machines without the default system fonts.
 #let builtin = sys.inputs.at("fonts", default: "") == "builtin"
 #let paper(
@@ -61,24 +105,46 @@
   set list(indent: 4pt, body-indent: 5pt, spacing: 4pt)
   set enum(body-indent: 5pt, spacing: 4pt)
   set math.equation(numbering: "(1)")
-  show math.equation.where(block: true): set block(spacing: 9pt)
-  set footnote.entry(separator: line(length: 59.78pt, stroke: 0.4pt), clearance: 8pt)
+  show math.equation.where(block: true): set block(spacing: 10pt)
+  set footnote.entry(separator: line(length: 59.78pt, stroke: 0.4pt), clearance: 8pt, indent: 11.1pt, gap: 3.86pt)
   show footnote.entry: set text(size: 8.966pt)
   show footnote.entry: set par(leading: 3.866pt)
-  set figure(gap: 10pt)
-  show figure: set block(above: 12pt, below: 12pt)
+  set figure(gap: 11.1pt)
+  show table: set text(top-edge: 0.52em)
+  show table: set par(leading: 5.78pt)
+  show figure.where(kind: image): set figure(gap: 7pt)
+  show figure.where(kind: image): set place(clearance: 20pt)
+  show figure: set block(above: 13pt, below: 20pt)
+  show figure: set par(spacing: 0pt)
+  show figure: it => {
+    show grid: set block(spacing: 2.05pt)
+    it
+  }
+  show figure.caption: set align(left)
+  show figure.caption: set par(justify: true)
   show figure.caption: set figure.caption(position: bottom, separator: [: ])
   show figure.caption: set text(size: 8.966pt)
   show figure.caption: set par(leading: 3.866pt)
   set heading(numbering: "1.1")
   show heading.where(level: 3): set heading(numbering: none)
-  show heading: set block(above: 13pt, below: 7.3pt)
-  show heading: set par(justify: false)
+  show bibliography: set par(spacing: 6.8pt)
+  show heading: set block(above: 14.6pt, below: 7.1pt)
+  show heading.where(level: 2): set block(above: 13.2pt)
+  show heading.where(level: 1): set par(justify: false)
+  show heading.where(level: 2): set par(justify: false)
+  show heading: it => if it.level <= 2 and it.numbering != none {
+    block(sticky: true, width: 100%)[
+      #text(weight: "bold")[#context counter(heading).display(it.numbering)#h(1em)#it.body]
+    ]
+  } else { it }
   show heading.where(level: 1): set text(size: 11.955pt)
   show heading.where(level: 1): set align(center)
   show heading.where(level: 2): set text(size: 10.909pt)
-  show heading.where(level: 3): set text(size: 9.963pt, style: "normal", weight: "bold")
-  show heading.where(level: 3): set block(above: 10.2pt, below: 4.185pt)
+  show heading.where(level: 3): it => {
+    block(height: 0pt, sticky: true, above: 10.2pt, below: 0pt)[]
+    text(size: 9.963pt, weight: "bold", it.body)
+    h(1em)
+  }
 
   // Reserve the minimum title area, allowing long author lists to expand it.
   place(top + center, scope: "parent", float: true, clearance: 0pt, context {
@@ -90,7 +156,7 @@
     ]
     let names = block(width: 7in, spacing: 0pt, byline(authors, review, keywords))
     let free = 162pt - 32.94pt - measure(headline).height - measure(names).height
-    let gap = 16pt + calc.max(0pt, free - 36pt) / 3
+    let gap = 15.2pt + calc.max(0pt, free - 36pt) / 3
     block(width: 7in, height: 162pt + calc.max(0pt, 36pt - free), breakable: false)[
       #v(32.94pt)
       #headline
@@ -100,13 +166,13 @@
   })
 
   if abstract != [] and abstract != none {
-    block(width: 100%, above: 0pt, below: 20.5pt, inset: (x: 9.963pt))[
+    block(width: 100%, above: 0pt, below: 19.42pt, inset: (x: 9.963pt))[
       #align(center)[*Abstract*]
-      #v(7.45pt)
+      #v(6.55pt)
       #set text(size: 8.966pt)
       #set par(leading: 3.866pt, first-line-indent: 0pt)
       #abstract
     ]
   }
-  body
+  manuscript(body)
 }

@@ -11,10 +11,11 @@
   serif: if builtin { "Libertinus Serif" } else { "Times New Roman" },
   sans: if builtin { "Libertinus Serif" } else { "Arial" },
   mono: if builtin { "DejaVu Sans Mono" } else { "Courier New" },
+  backrefs: true,
   body,
 ) = {
   set document(title: title, author: if review { () } else { authors.map(a => a.name) })
-  set text(font: serif, size: 10pt, lang: "en", top-edge: .7em, bottom-edge: 0pt)
+  set text(font: serif, size: 9.963pt, lang: "en", top-edge: .7em, bottom-edge: 0pt)
   set text(overhang: false)
   set par(leading: .5em, spacing: .5em, justify: true, first-line-indent: 12pt)
   set columns(gutter: .3125in)
@@ -41,7 +42,7 @@
   show heading.where(level: 1): set text(size: 12pt)
   show heading.where(level: 2): set text(size: 11pt)
   show heading.where(level: 3): set text(size: 10pt)
-  show heading.where(level: 1): set block(above: 15pt, below: 12pt)
+  show heading.where(level: 1): set block(above: 15pt, below: 13.45pt)
   show heading.where(level: 2): set block(above: 13pt, below: 10pt)
   show heading.where(level: 3): set block(above: 11pt, below: 8pt)
   show heading: it => block(sticky: true)[
@@ -50,10 +51,15 @@
   show link: set text(fill: link-color)
   show ref: set text(fill: link-color)
   show cite: set text(fill: link-color)
-  show figure: set block(above: 12pt, below: 12pt)
+  // Keep the outer margins out of charts, legends and other nested blocks.
+  show figure.where(placement: none): it => {
+    v(if it.kind == table { 19.3pt } else { 12pt }, weak: true)
+    it
+    v(12pt, weak: true)
+  }
   show figure: set par.line(numbering: none)
   show figure.caption: set text(size: 9pt)
-  show figure.caption: set par(leading: 4.7pt)
+  show figure.caption: set par(first-line-indent: 0pt, leading: 4.7pt)
   set figure.caption(separator: [. ])
   // Center single-line captions and justify longer ones.
   show figure.caption: it => layout(size => {
@@ -66,11 +72,36 @@
     }
   })
   set figure(gap: 10pt)
+  show table: set text(top-edge: 0.6em)
+  show figure.where(kind: table): set figure(gap: 13pt)
   show figure.where(kind: table): set figure.caption(position: top)
-  show bibliography: set text(size: 9pt)
+  // The local CSL appends a key marker to each entry. Both @key and
+  // explicit #cite calls produce cite locations. Link once per printed page.
+  show bibliography: it => {
+    show regex("⋮[^⋮]+⋮"): token => context {
+      let key = label(token.text.trim("⋮"))
+      let citations = query(cite.where(key: key)).filter(c => c.form != none)
+      let pages = (:)
+      for c in citations {
+        let location = c.location()
+        let number = str(counter(page).at(location).first())
+        if number not in pages { pages.insert(number, location) }
+      }
+      if backrefs and pages.len() > 0 {
+        h(.3em)
+        text(fill: link-color, pages.pairs().map(((n, dest)) => link(dest, n)).join([, ]))
+      }
+    }
+    it
+  }
+  show bibliography: set text(size: 8.966pt)
   show bibliography: set par(leading: 4.7pt, spacing: 5.7pt, first-line-indent: 0pt)
   show footnote.entry: set text(size: 8pt)
   set math.equation(numbering: "(1)")
+  show math.equation.where(block: true): set block(above: 12pt, below: 13pt)
+  show figure.where(kind: image): set figure(placement: auto)
+  show figure.where(kind: image): set figure(gap: 6pt)
+  show figure.where(kind: image): set par(spacing: 2.1pt)
 
   place(top + center, scope: "parent", float: true, clearance: 32.6pt, block(width: 100%)[
     #set align(center)
@@ -98,15 +129,17 @@
 
   if abstract != none and abstract != [] {
     align(center, text(size: 12pt, weight: "bold")[Abstract])
-    v(11pt)
+    v(12.5pt)
   }
   set par.line(
-    numbering: n => text(font: sans, size: 8pt, weight: "bold", fill: review-color,
-      "0" * calc.max(0, 3 - str(n).len()) + str(n)),
-    number-clearance: 20pt,
+    // The two outer margins in the kit have slightly different offsets.
+    numbering: n => move(dx: -1.64pt,
+      text(font: sans, size: 8pt, weight: "bold", fill: review-color,
+        "0" * calc.max(0, 3 - str(n).len()) + str(n))),
+    number-clearance: 19.56pt,
   ) if review
   if abstract != none and abstract != [] {
-    block(below: 23pt, text(style: "italic", abstract))
+    block(below: 32pt, text(style: "italic", abstract))
   }
   body
 }

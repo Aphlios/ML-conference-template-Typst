@@ -25,12 +25,38 @@ layout. Optional `journal`, `doi` and `rights` fields accept publication
 details, a bare DOI and a notice. No article number, rights grant or DOI
 is assumed. Use the assigned publisher template for production.
 
-Typst leaves the last columns unbalanced. Math fonts, line breaks and
-third-level headings can differ from LaTeX. The standalone example uses
-the bundled Libertinus Serif. To match the Linux Libertine and Biolinum
-fonts more closely with TeX Live, run
+The standalone example uses the bundled Libertinus Serif. To match the
+Linux Libertine and Biolinum fonts more closely with TeX Live, run
 
 ```sh
 typst compile --input acm-fonts=tex \
   --font-path "$(dirname "$(kpsewhich LinBiolinum_RB.otf)")" main.typ acm.pdf
 ```
+
+## Native LaTeX differences
+
+The same two-page review manuscript was compiled with acmart 2.22 in `acmtog,anonymous,review` mode
+and with Typst 0.15.1 using the TeX fonts above. Values are text
+baselines in PDF points from the top of the respective page.
+
+| Landmark | Page | LaTeX | Typst |
+| --- | ---: | ---: | ---: |
+| Title | 1 | 90.5 | 90.5 |
+| Abstract first line | 1 | 142.4 | 142.4 |
+| Introduction | 1 | 287.1 | 287.1 |
+| Table heading row | 1 | 302.3 | 302.3 |
+| Conclusion | 2 | 88.7 | 89.2 |
+| References | 2 | 166.4 | 167.8 |
+
+The Introduction occupies one extra line in Typst. Table rows are 11.0 pt apart in both samples. The review footer repeats the paper ID in place of provisional
+journal metadata. The final text baselines of the two columns differ
+by 19.9 pt in Typst and 17.7 pt in LaTeX.
+
+Typst uses 6.97 pt references on a 7.97 pt baseline. Equation fonts,
+line breaks and third-level headings can still differ. On a short final
+page with an empty right column and a heading near the top, the template
+tries to balance the columns automatically. For complex floats
+or manual breaks, set
+`balance: false` in `paper.with` and use `#colbreak()` where needed.
+
+[Side-by-side PDF](../comparison/siggraph.pdf) · [LaTeX test source](../comparison/tex/siggraph.tex) · [Measurements](../comparison/README.md)

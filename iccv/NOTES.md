@@ -7,5 +7,12 @@ Run `typst compile main.typ` for a review draft. Replace `paper-id` with your su
 - Keep `cvf.csl` with `lib.typ` for numeric citations and full author names in the alphabetized reference list.
 - The default `serif`, `sans` and `mono` families are Times New Roman, Arial and Courier New.
 - The type area measures 6.875 × 8.875 inches with a 0.3125-inch gutter. The one-line-title review sample reproduces the compiled kit's title, ID and abstract heading baselines at 116.9, 183.7 and 224.7 PDF points from the top.
+- Page links after each entry point to the first citation on each cited page. Set `backrefs: false` in `paper.with` to hide these links. Keep the bundled `cvf.csl` paired with the template, as it supplies citation keys to the page-link code.
 
-This is an unofficial drafting aid. Use the prescribed author kit when submitting. Line wrapping, float placement and reference details can differ from LaTeX. Page back-links are omitted.
+## Native LaTeX differences
+
+The same review manuscript occupies two US Letter pages in both engines using the default fonts. The chart follows subsection 3.1 in both versions. Its caption begins at 214.5 points in Typst and 214.2 in LaTeX. Set `placement: auto` to let a figure float. The line counters end at 99 in Typst and 100 in LaTeX. Typst numbers paragraph lines and uses its own page-breaking rules. Display math, hyphenation and floating figures can shift the rulers. The local CSL approximates the kit's BibTeX output. Capitalization of hyphenated words and formatting of uncommon entry types can differ. The page links assume ordinary, continuously numbered pages.
+
+Use the official kit for submission. This unofficial template is for drafting and visual checks.
+
+[Side-by-side PDF](../comparison/iccv.pdf) · [LaTeX test source](../comparison/tex/iccv.tex) · [Measurements](../comparison/README.md)

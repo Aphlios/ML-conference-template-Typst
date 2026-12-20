@@ -15,8 +15,23 @@ The [KR 2026 submission instructions](https://kr.org/KR2026/submission.html) pro
 #proof[This follows from the definition of a strict order.]
 ```
 
-## Layout checks
+## Native LaTeX differences
 
-The PDF compiled from the kit places a one-line title at 99.9 PDF points and the abstract heading at 226.0 points below the top edge. The example matches both baselines with Times New Roman. Its two 3.3125-inch columns use a 0.375-inch gutter, 10-point body and 9-point captions.
+The same anonymous manuscript produced two US Letter pages in pdfLaTeX with `kr.sty` and Typst 0.15.1 with Times New Roman. Body text uses a 10.96-point baseline interval. Section and subsection numbers use the kit's one-em gap. Third-level headings run into the next paragraph in plain manuscript text. The positions below are PDF points from the top of each page.
 
-Keep `references.csl` with the example. Line wrapping, float placement, citation punctuation and capitalization can differ from LaTeX. The draft omits the publisher-specific PDF template tag. Use the official files for submission.
+| Baseline | Page | LaTeX | Typst |
+| --- | --- | ---: | ---: |
+| Title | 1 | 99.9 | 99.9 |
+| Content areas | 1 | 148.3 | 148.3 |
+| Abstract heading | 1 | 226.0 | 226.0 |
+| Introduction | 1 | 350.0 | 350.0 |
+| First body line | 1 | 363.9 | 363.9 |
+| Table caption | 1 | 518.7 | 518.8 |
+| Figure caption | 2 | 105.6 | 112.9 |
+| References | 2 | 481.2 | 481.2 |
+
+The kit uses Nimbus Roman. Fonts, math and TeX's flexible column spacing affect wrapping. The hand-built chart places its caption 7.3 points lower in the sample. Figures normally float to the top, with early illustrations kept below the abstract. Set `placement` on an individual figure to change that.
+
+The bundled `references.csl` uses all three names in three-author citations, following the supplied `kr.bst`. Check title capitalization and name delimiters for longer bibliographies. Typst does not emit the publisher's custom PDF template tag. Use the required official source format for publication.
+
+[Side-by-side PDF](../comparison/kr.pdf) · [LaTeX test source](../comparison/tex/kr.tex) · [Measurements](../comparison/README.md)

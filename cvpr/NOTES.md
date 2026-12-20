@@ -6,6 +6,13 @@ Use `typst compile main.typ` for the anonymous draft or `typst compile --input m
 
 - The review PDF has blue corner labels, a confidentiality notice, line numbers and centered page numbers. **No paper ID is printed**, even if you set `paper-id`. The author proof drops the review marks.
 - Replace the example LLM Usage Statement with your own disclosure before the references. The review guidelines require this section even when there was no use. Follow the conference instructions on acknowledgments for the final paper.
-- For the reference check, the official kit was compiled locally. In the one-line-title review sample, the title, anonymous byline and abstract heading baselines were 116.9, 154.8 and 195.8 PDF points from the top in both versions. The type area is 6.875 × 8.875 inches, with a 0.3125-inch gutter.
+- For the reference check, the official kit was compiled locally. In the one-line-title review sample, the title, anonymous byline and abstract heading baselines agreed within 0.1 PDF point at approximately 116.9, 154.8 and 195.8 points from the top. The type area is 6.875 × 8.875 inches, with a 0.3125-inch gutter.
+- Page links after each entry point to the first citation on each cited page. Set `backrefs: false` in `paper.with` to hide these links. Keep the bundled `cvf.csl` paired with the template, as it supplies citation keys to the page-link code.
 
-This is an unofficial drafting aid. The conference requires its own submission template. Typst line breaks and float placement differ, and the local numeric citation style approximates the kit's alphabetized full-name bibliography without page back-links.
+## Native LaTeX differences
+
+The same review manuscript occupies two US Letter pages in both engines using the default fonts. The reference heading begins about 5.5 points lower on page two in Typst. The line counters end at 101 in Typst and 103 in LaTeX. Typst numbers paragraph lines and uses its own page-breaking rules. Display math, hyphenation and floating figures can shift the rulers. The local CSL approximates the kit's BibTeX output. Capitalization of hyphenated words and formatting of uncommon entry types can differ. The page links assume ordinary, continuously numbered pages.
+
+Use the official kit for submission. This unofficial template is for drafting and visual checks.
+
+[Side-by-side PDF](../comparison/cvpr.pdf) · [LaTeX test source](../comparison/tex/cvpr.tex) · [Measurements](../comparison/README.md)

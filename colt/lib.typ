@@ -44,6 +44,40 @@
   str(n) + suffix
 }
 
+// Match LaTeX's reduced gap for consecutive headings and indentation after
+// displays. Descend only through plain sequences, leaving custom blocks intact.
+#let manuscript(body) = {
+  if body.func() != [].func() { return body }
+  let previous = none
+  let new-par = false
+  for node in body.children {
+    let kind = node.func()
+    if kind == parbreak or kind == [ ].func() {
+      node
+      if kind == parbreak { new-par = true }
+      continue
+    }
+    if previous == "display" and new-par and kind in (text, strong, emph, cite, ref) {
+      h(16.94pt)
+    }
+    new-par = false
+    if kind == heading {
+      if previous == "heading" {
+        show heading: set block(above: 13.33pt)
+        node
+      } else {
+        node
+      }
+      previous = "heading"
+    } else {
+      if kind == [].func() { manuscript(node) } else { node }
+      let figure-block = kind == figure and node.at("placement", default: none) == none
+      let equation = kind == math.equation and node.at("block", default: false)
+      previous = if figure-block or equation { "display" }
+    }
+  }
+}
+
 // Opt into bundled typefaces on machines without the default system fonts.
 #let builtin = sys.inputs.at("fonts", default: "") == "builtin"
 #let paper(
@@ -71,14 +105,15 @@
   set text(font: font, lang: "en", size: 10.909pt, top-edge: 0.68em, bottom-edge: 0pt, overhang: false)
   set page(
     paper: "us-letter",
-    margin: (x: 1.25in, top: 92.07pt, bottom: 89.14pt),
-    header-ascent: 44.11pt, footer-descent: 24.47pt,
+    margin: (x: 1.25in, top: 94.4pt, bottom: 89.14pt),
+    header-ascent: 46.44pt, footer-descent: 24.47pt,
     header: context {
       let n = counter(page).get().first()
       if n == 1 {
         set text(size: 7.97pt)
         let last = counter(page).final().first()
-        [Proceedings of Machine Learning Research#if vol != none [ vol #vol:] else [ ]#box[1–#last, #year]]
+        let page-link(n) = link((page: n, x: 0pt, y: 0pt), text(fill: rgb("#0000ff"), str(n)))
+        [Proceedings of Machine Learning Research#if vol != none [ vol #vol:] else [ ]#box[#page-link(1)–#page-link(last), #year]]
         h(1fr)
         [#ordinal(year - 1987) Annual Conference on Learning Theory]
       } else {
@@ -118,29 +153,56 @@
   )
   set par(justify: true, first-line-indent: 16.94pt, leading: 6.13pt, spacing: 6.13pt)
   set math.equation(numbering: "(1)")
-  show math.equation.where(block: true): set block(spacing: 11pt)
+  show math.equation.where(block: true): set block(above: 5pt, below: 10pt)
+  show ref: it => {
+    show regex("[0-9]+"): set text(fill: rgb("#0000ff"))
+    it
+  }
+  set footnote.entry(separator: line(length: 2.4in, stroke: 0.4pt), clearance: 9pt, gap: 5pt, indent: 0pt)
+  show footnote.entry: it => {
+    set text(size: 8.966pt)
+    set par(leading: 4.86pt, first-line-indent: 0pt)
+    let loc = it.note.location()
+    grid(columns: (14.94pt, 1fr),
+      link(loc, counter(footnote).display(at: loc, "1.")),
+      it.note.body,
+    )
+  }
+  show cite: it => {
+    set text(fill: rgb("#0000ff"))
+    show regex("[();,]"): set text(fill: black)
+    it
+  }
+  show bibliography: set par(spacing: 15.1pt)
   set heading(numbering: "1.1.")
   show heading: set par(justify: false)
   show heading.where(level: 1): set text(size: 11.955pt)
-  show heading.where(level: 1): set block(above: 23.1pt, below: 13.33pt)
+  show heading.where(level: 1): set block(above: 22.63pt, below: 13.33pt)
   show heading.where(level: 2): set text(size: 10.909pt)
-  show heading.where(level: 2): set block(above: 20.5pt, below: 11.9pt)
+  show heading.where(level: 2): set block(above: 19.98pt, below: 11.9pt)
   show heading.where(level: 3): set text(size: 10.909pt, weight: "regular")
   show heading.where(level: 3): set block(above: 19.1pt, below: 11.9pt)
   show heading.where(level: 3): it => capitals(it)
   set figure(gap: 10pt)
-  show figure: set block(spacing: 14pt)
+  show figure: set block(above: 16pt, below: 23pt)
+  show figure: set par(spacing: 0pt)
+  show figure: it => {
+    show grid: set block(spacing: 2.05pt)
+    it
+  }
+  show figure.where(kind: table): set figure(gap: 2.8pt)
+  show figure.where(kind: table): set block(above: 30.2pt, below: 19.5pt)
   show figure.where(kind: table): set figure.caption(position: top)
   show figure.caption: set figure.caption(separator: [: ])
 
   {
     set par(first-line-indent: 0pt, spacing: 0pt, justify: false)
     align(center)[
-      #set text(size: 14.346pt, weight: "bold")
+      #set text(size: 14.346pt, weight: "bold", top-edge: 7.42pt)
       #set par(leading: 8.175pt)
       #title
     ]
-    v(29pt)
+    v(if review { 14.35pt } else { 29pt })
     if review {
       strong[author names withheld]
     } else {
@@ -157,23 +219,23 @@
       }
     }
     if review or editors != none {
-      v(29.8pt)
+      v(if review { 24.48pt } else { 29.8pt })
       text(size: 9.963pt, if review {
         [*Editor:* Under Review for COLT #year]
       } else { [*Editors:* #editors] })
     }
-    v(29.7pt)
+    v(if review { 23.55pt } else { 29.7pt })
     if abstract != none and abstract != [] {
       align(center, text(size: 11.955pt, weight: "bold")[Abstract])
-      v(8.8pt)
+      v(8.65pt)
     }
     block(inset: (x: 19.93pt), spacing: 0pt)[
       #set text(size: 9.963pt)
-      #set par(justify: true, leading: 5.18pt, spacing: 6.7pt)
+      #set par(justify: true, leading: 5.18pt, spacing: 6.43pt)
       #abstract
 
       #if keywords.len() > 0 [*Keywords:* #keywords.join(", ")]
     ]
   }
-  body
+  manuscript(body)
 }

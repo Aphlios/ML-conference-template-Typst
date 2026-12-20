@@ -1,5 +1,5 @@
 // ECCV 2026, LNCS manuscript with a cropped review edition.
-#let bib-style = "springer-lecture-notes-in-computer-science"
+#let bib-style = read("lncs.csl", encoding: none)
 #let review-blue = rgb("#1f7dd9")
 
 // Opt into bundled typefaces on machines without the default system fonts.
@@ -8,10 +8,12 @@
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   running-authors: none, serif: "New Computer Modern", sans: if builtin { "Libertinus Serif" } else { "Arial" },
+  backrefs: auto, orcid-icon: none,
   body,
 ) = {
+  let backrefs = if backrefs == auto { review } else { backrefs }
   set document(title: title, author: if review { () } else { authors.map(a => a.name) })
-  set text(font: serif, size: 10pt, lang: "en", top-edge: .7em, bottom-edge: 0pt, overhang: false)
+  set text(font: serif, size: 9.963pt, lang: "en", top-edge: .7em, bottom-edge: 0pt, overhang: false)
   set par(leading: .5em, spacing: .5em, justify: true, first-line-indent: 15pt)
   let page-width = if review { 146mm } else { 8.5in }
   let page-height = if review { 217mm } else { 11in }
@@ -68,8 +70,8 @@
   show heading.where(level: 3): set heading(numbering: none)
   show heading.where(level: 4): set heading(numbering: none)
   show heading.where(level: 4): set text(size: 10pt, weight: "regular", style: "italic")
-  show heading.where(level: 1): set block(above: 24pt, below: 17pt)
-  show heading.where(level: 2): set block(above: 23pt, below: 13pt)
+  show heading.where(level: 1): set block(above: 24.2pt, below: 17.7pt)
+  show heading.where(level: 2): set block(above: 18pt, below: 13pt)
   show heading: it => block(sticky: true)[
     #if it.numbering != none { counter(heading).display(it.numbering) + h(1.125em) }#it.body
   ]
@@ -77,14 +79,22 @@
   show heading.where(level: 3): it => [#v(23pt)#it.body#h(.5em)]
   show heading.where(level: 4): it => [#v(17pt)#it.body#h(.5em)]
   show cite: set text(fill: if review { review-blue } else { black })
-  show figure: set block(above: 13pt, below: 13pt)
+  // Keep the outer margins out of charts, legends and other nested blocks.
+  show figure.where(placement: none): it => {
+    v(if it.kind == table { 17.4pt } else { 13pt }, weak: true)
+    it
+    v(13pt, weak: true)
+  }
+  show table: set text(size: 8.966pt)
+  // As in LNCS, let a top float move beyond its callout when space runs out.
+  show figure.where(kind: image): set figure(placement: auto)
   show figure: set par.line(numbering: none)
   show figure.caption: set text(size: 9pt)
   show figure.caption: set par(leading: 4.7pt)
   // Center single-line captions and justify longer ones.
   show figure.caption: it => layout(size => {
     let caption = if it.numbering == none { it.body } else {
-      [*#it.supplement~#it.counter.display(it.numbering).* #it.body]
+      [*#it.supplement~#it.counter.display(it.numbering):* #it.body]
     }
     if measure(caption).width > size.width {
       set par(justify: true, first-line-indent: 0pt)
@@ -94,21 +104,43 @@
     }
   })
   set figure(gap: 10pt)
-  set figure.caption(separator: [. ])
+  set figure.caption(separator: [: ])
   show figure.where(kind: image): set figure(supplement: [Fig.])
+  show table: set text(top-edge: 0.56em)
+  show figure.where(kind: table): set figure(gap: 13.3pt)
   show figure.where(kind: table): set figure.caption(position: top)
-  show bibliography: set text(size: 9pt)
+  // The local CSL appends a key marker to each entry. Both @key and
+  // explicit #cite calls produce cite locations. Link once per printed page.
+  show bibliography: it => {
+    show regex("⋮[^⋮]+⋮"): token => context {
+      let key = label(token.text.trim("⋮"))
+      let citations = query(cite.where(key: key)).filter(c => c.form != none)
+      let pages = (:)
+      for c in citations {
+        let location = c.location()
+        let number = str(counter(page).at(location).first())
+        if number not in pages { pages.insert(number, location) }
+      }
+      if backrefs and pages.len() > 0 {
+        h(.3em)
+        text(fill: review-blue, pages.pairs().map(((n, dest)) => link(dest, n)).join([, ]))
+      }
+    }
+    it
+  }
+  show bibliography: set text(size: 8.966pt)
   show bibliography: set par(leading: 4.7pt, spacing: 5.7pt, first-line-indent: 0pt)
   show footnote.entry: set text(size: 8pt)
   set math.equation(numbering: "(1)")
+  show math.equation.where(block: true): set block(above: 10pt, below: 10pt)
 
   // Both rulers follow the same line counter across the 122 mm type area.
   set par.line(numbering: n => {
     let mark = text(font: sans, size: 7pt, fill: review-blue,
       "0" * calc.max(0, 3 - str(n).len()) + str(n))
-    box(width: 0pt, move(dx: 138mm, mark))
+    box(width: 0pt, move(dx: 138.03mm, mark))
     mark
-  }, number-clearance: 6.25mm) if review
+  }, number-clearance: 6.04mm) if review
 
   v(-3.05pt)
   block(width: 100%)[
@@ -116,7 +148,7 @@
     #set par(justify: false, first-line-indent: 0pt, spacing: 0pt)
     // Narrow a multi-line title only if it costs no additional line.
     #layout(size => {
-      let display-title = text(size: 14.35pt, weight: "bold", hyphenate: false, title)
+      let display-title = text(size: 14.35pt, tracking: -.34pt, weight: "bold", hyphenate: false, title)
       let width = size.width
       let full = measure(display-title, width: width)
       if full.height > 14pt {
@@ -136,7 +168,18 @@
     } else if authors.len() > 0 {
       let places = authors.map(a => a.affiliation).dedup()
       let label(i) = if places.len() > 1 { super(str(i + 1)) }
-      authors.map(a => a.name + label(places.position(p => p == a.affiliation))).join(
+      let identifier(a) = {
+        let id = a.at("orcid", default: none)
+        if id != none and id != "" {
+          let value = id.replace(regex("^https://orcid.org/"), "")
+          assert(value.match(regex("^[0-9]{4}(-[0-9]{4}){2}-[0-9]{3}[0-9X]$")) != none,
+            message: "Use the hyphenated ORCID iD or its https://orcid.org/ URL.")
+          let badge = if orcid-icon != none { orcid-icon } else { super[ORCID] }
+          h(.15em)
+          link("https://orcid.org/" + value, badge)
+        }
+      }
+      authors.map(a => a.name + label(places.position(p => p == a.affiliation)) + identifier(a)).join(
         [, ], last: if authors.len() > 2 { [, and ] } else { [ and ] },
       )
       v(14.6pt)
@@ -156,8 +199,8 @@
   ]
 
   if abstract != none and abstract != [] {
-    v(29.6pt)
-    block(inset: (x: 10mm), below: 25.5pt)[
+    v(30.9pt)
+    block(inset: (x: 10mm), below: 25.8pt)[
       #set text(size: 9pt)
       #set par(leading: 4.7pt, first-line-indent: 0pt)
       *Abstract.*#h(.5em)#abstract
