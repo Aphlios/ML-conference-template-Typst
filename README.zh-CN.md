@@ -29,26 +29,26 @@ typst watch neurips/main.typ draft.pdf
 
 截至 2026 年 12 月 20 日，ICCV 沿用可核实的 2025 版，KR、COLT 沿用 2026 版。这三场会议的 2027 年主会样式包尚未查到。各行的说明链接给出官方依据、参数和已知差异。
 
-| 模板源码 | 样式依据 | 版面 | PDF | 核对说明 |
-| --- | --- | --- | --- | --- |
-| [NeurIPS](neurips/) | 2026 | 主赛道及其他赛道 | [审稿](previews/neurips-review.pdf) · [终稿](previews/neurips-final.pdf) | [说明](neurips/NOTES.md) · [对照](comparison/neurips.pdf) |
-| [ICML](icml/) | 2027 | 双栏，作者单位脚注 | [审稿](previews/icml-review.pdf) · [终稿](previews/icml-final.pdf) | [说明](icml/NOTES.md) · [对照](comparison/icml.pdf) |
-| [ICLR](iclr/) | 2027 | 小型大写，灰色行号 | [审稿](previews/iclr-review.pdf) · [终稿](previews/iclr-final.pdf) | [说明](iclr/NOTES.md) · [对照](comparison/iclr.pdf) |
-| [AAAI](aaai/) | 2027 | AAAI Press 技术赛道 | [审稿](previews/aaai-review.pdf) · [终稿](previews/aaai-final.pdf) | [说明](aaai/NOTES.md) · [对照](comparison/aaai.pdf) |
-| [ICAPS](icaps/) | 2027 | 使用 AAAI-27 样式 | [审稿](previews/icaps-review.pdf) · [终稿](previews/icaps-final.pdf) | [说明](icaps/NOTES.md) · [对照](comparison/icaps.pdf) |
-| [IJCAI](ijcai/) | 2027 | 双栏，可选稿件编号 | [审稿](previews/ijcai-review.pdf) · [终稿](previews/ijcai-final.pdf) | [说明](ijcai/NOTES.md) · [对照](comparison/ijcai.pdf) |
-| [AAMAS](aamas/) | 2027 | 研究赛道，IFAAMAS | [审稿](previews/aamas-review.pdf) · [终稿](previews/aamas-final.pdf) | [说明](aamas/NOTES.md) · [对照](comparison/aamas.pdf) |
-| [KR](kr/) | 2026 | 匿名稿在署名区显示研究方向 | [审稿](previews/kr-review.pdf) · [终稿](previews/kr-final.pdf) | [说明](kr/NOTES.md) · [对照](comparison/kr.pdf) |
-| [COLT](colt/) | 2026 | PMLR，含定理和证明格式 | [审稿](previews/colt-review.pdf) · [终稿](previews/colt-final.pdf) | [说明](colt/NOTES.md) · [对照](comparison/colt.pdf) |
-| [CVPR](cvpr/) | 2027 | 审稿版不显示稿件编号 | [审稿](previews/cvpr-review.pdf) · [终稿](previews/cvpr-final.pdf) | [说明](cvpr/NOTES.md) · [对照](comparison/cvpr.pdf) |
-| [ICCV](iccv/) | 2025 | 审稿版显示稿件编号 | [审稿](previews/iccv-review.pdf) · [终稿](previews/iccv-final.pdf) | [说明](iccv/NOTES.md) · [对照](comparison/iccv.pdf) |
-| [ECCV](eccv/) | 2026 | LNCS，审稿版裁切页面 | [审稿](previews/eccv-review.pdf) · [终稿](previews/eccv-final.pdf) | [说明](eccv/NOTES.md) · [对照](comparison/eccv.pdf) |
-| [KDD](kdd/) | 2027 | 研究赛道，ACM sigconf | [审稿](previews/kdd-review.pdf) · [终稿](previews/kdd-final.pdf) | [说明](kdd/NOTES.md) · [对照](comparison/kdd.pdf) |
-| [The Web Conference (WWW)](www/) | 2027 | 研究赛道，ACM sigconf | [审稿](previews/www-review.pdf) · [终稿](previews/www-final.pdf) | [说明](www/NOTES.md) · [对照](comparison/www.pdf) |
-| [SIGGRAPH](siggraph/) | 2027 | 技术论文，ACM acmtog | [审稿](previews/siggraph-review.pdf) · [终稿](previews/siggraph-final.pdf) | [说明](siggraph/NOTES.md) · [对照](comparison/siggraph.pdf) |
-| [JMLR](jmlr/) | jmlr2e | 默认保留作者姓名 | [审稿](previews/jmlr-review.pdf) · [终稿](previews/jmlr-final.pdf) | [说明](jmlr/NOTES.md) · [对照](comparison/jmlr.pdf) |
-| [RLC / RLJ](rlj/) | 2026.8.11 | 独立封面和贡献说明 | [审稿](previews/rlj-review.pdf) · [终稿](previews/rlj-final.pdf) | [说明](rlj/NOTES.md) · [对照](comparison/rlj.pdf) |
-| [TMLR](tmlr/) | TMLR | 期刊审稿和预印本 | [审稿](previews/tmlr-review.pdf) · [终稿](previews/tmlr-final.pdf) | [说明](tmlr/NOTES.md) · [对照](comparison/tmlr.pdf) |
+| 模板源码 | 样式依据 | PDF | 核对说明 |
+| --- | --- | --- | --- |
+| [NeurIPS](neurips/) | 2026 | [审稿](previews/neurips-review.pdf) · [终稿](previews/neurips-final.pdf) | [说明](neurips/NOTES.md) · [对照](comparison/neurips.pdf) |
+| [ICML](icml/) | 2027 | [审稿](previews/icml-review.pdf) · [终稿](previews/icml-final.pdf) | [说明](icml/NOTES.md) · [对照](comparison/icml.pdf) |
+| [ICLR](iclr/) | 2027 | [审稿](previews/iclr-review.pdf) · [终稿](previews/iclr-final.pdf) | [说明](iclr/NOTES.md) · [对照](comparison/iclr.pdf) |
+| [AAAI](aaai/) | 2027 | [审稿](previews/aaai-review.pdf) · [终稿](previews/aaai-final.pdf) | [说明](aaai/NOTES.md) · [对照](comparison/aaai.pdf) |
+| [ICAPS](icaps/) | 2027 | [审稿](previews/icaps-review.pdf) · [终稿](previews/icaps-final.pdf) | [说明](icaps/NOTES.md) · [对照](comparison/icaps.pdf) |
+| [IJCAI](ijcai/) | 2027 | [审稿](previews/ijcai-review.pdf) · [终稿](previews/ijcai-final.pdf) | [说明](ijcai/NOTES.md) · [对照](comparison/ijcai.pdf) |
+| [AAMAS](aamas/) | 2027 | [审稿](previews/aamas-review.pdf) · [终稿](previews/aamas-final.pdf) | [说明](aamas/NOTES.md) · [对照](comparison/aamas.pdf) |
+| [KR](kr/) | 2026 | [审稿](previews/kr-review.pdf) · [终稿](previews/kr-final.pdf) | [说明](kr/NOTES.md) · [对照](comparison/kr.pdf) |
+| [COLT](colt/) | 2026 | [审稿](previews/colt-review.pdf) · [终稿](previews/colt-final.pdf) | [说明](colt/NOTES.md) · [对照](comparison/colt.pdf) |
+| [CVPR](cvpr/) | 2027 | [审稿](previews/cvpr-review.pdf) · [终稿](previews/cvpr-final.pdf) | [说明](cvpr/NOTES.md) · [对照](comparison/cvpr.pdf) |
+| [ICCV](iccv/) | 2025 | [审稿](previews/iccv-review.pdf) · [终稿](previews/iccv-final.pdf) | [说明](iccv/NOTES.md) · [对照](comparison/iccv.pdf) |
+| [ECCV](eccv/) | 2026 | [审稿](previews/eccv-review.pdf) · [终稿](previews/eccv-final.pdf) | [说明](eccv/NOTES.md) · [对照](comparison/eccv.pdf) |
+| [KDD](kdd/) | 2027 | [审稿](previews/kdd-review.pdf) · [终稿](previews/kdd-final.pdf) | [说明](kdd/NOTES.md) · [对照](comparison/kdd.pdf) |
+| [The Web Conference (WWW)](www/) | 2027 | [审稿](previews/www-review.pdf) · [终稿](previews/www-final.pdf) | [说明](www/NOTES.md) · [对照](comparison/www.pdf) |
+| [SIGGRAPH](siggraph/) | 2027 | [审稿](previews/siggraph-review.pdf) · [终稿](previews/siggraph-final.pdf) | [说明](siggraph/NOTES.md) · [对照](comparison/siggraph.pdf) |
+| [JMLR](jmlr/) | jmlr2e | [审稿](previews/jmlr-review.pdf) · [终稿](previews/jmlr-final.pdf) | [说明](jmlr/NOTES.md) · [对照](comparison/jmlr.pdf) |
+| [RLC / RLJ](rlj/) | 2026.8.11 | [审稿](previews/rlj-review.pdf) · [终稿](previews/rlj-final.pdf) | [说明](rlj/NOTES.md) · [对照](comparison/rlj.pdf) |
+| [TMLR](tmlr/) | TMLR | [审稿](previews/tmlr-review.pdf) · [终稿](previews/tmlr-final.pdf) | [说明](tmlr/NOTES.md) · [对照](comparison/tmlr.pdf) |
 
 范围按[参考仓库的 Overview](https://github.com/daskol/typst-templates#overview)整理。合并了重复列出的 WWW，RLC 与 RLJ 共用一套。ACL 和 [EMNLP](https://2026.emnlp.org/calls/main_conference_papers/) 可使用已有的 [tracl 模板](https://typst.app/universe/package/tracl/)。
 

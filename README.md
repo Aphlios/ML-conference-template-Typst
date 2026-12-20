@@ -29,26 +29,26 @@ typst watch neurips/main.typ draft.pdf
 
 Checked 20 December 2026. Editions refer to the latest published kits located for each venue. ICCV uses 2025, and KR and COLT use 2026 while their next author kits are pending. The journal styles follow their own release schedules. Each **Notes** link identifies the primary references and known differences.
 
-| Template source | Edition | Layout | PDFs | Sources |
-| --- | --- | --- | --- | --- |
-| [NeurIPS](neurips/) | 2026 | Main track and additional tracks | [Review](previews/neurips-review.pdf) · [Final](previews/neurips-final.pdf) | [Notes](neurips/NOTES.md) · [Compare](comparison/neurips.pdf) |
-| [ICML](icml/) | 2027 | Two columns, affiliation footnote | [Review](previews/icml-review.pdf) · [Final](previews/icml-final.pdf) | [Notes](icml/NOTES.md) · [Compare](comparison/icml.pdf) |
-| [ICLR](iclr/) | 2027 | Small caps and gray ruler | [Review](previews/iclr-review.pdf) · [Final](previews/iclr-final.pdf) | [Notes](iclr/NOTES.md) · [Compare](comparison/iclr.pdf) |
-| [AAAI](aaai/) | 2027 | AAAI Press technical track | [Review](previews/aaai-review.pdf) · [Final](previews/aaai-final.pdf) | [Notes](aaai/NOTES.md) · [Compare](comparison/aaai.pdf) |
-| [ICAPS](icaps/) | 2027 | AAAI-27 kit | [Review](previews/icaps-review.pdf) · [Final](previews/icaps-final.pdf) | [Notes](icaps/NOTES.md) · [Compare](comparison/icaps.pdf) |
-| [IJCAI](ijcai/) | 2027 | Two columns, optional ID | [Review](previews/ijcai-review.pdf) · [Final](previews/ijcai-final.pdf) | [Notes](ijcai/NOTES.md) · [Compare](comparison/ijcai.pdf) |
-| [AAMAS](aamas/) | 2027 | Research track, IFAAMAS | [Review](previews/aamas-review.pdf) · [Final](previews/aamas-final.pdf) | [Notes](aamas/NOTES.md) · [Compare](comparison/aamas.pdf) |
-| [KR](kr/) | 2026 | Content areas in blind review | [Review](previews/kr-review.pdf) · [Final](previews/kr-final.pdf) | [Notes](kr/NOTES.md) · [Compare](comparison/kr.pdf) |
-| [COLT](colt/) | 2026 | PMLR, theorem and proof helpers | [Review](previews/colt-review.pdf) · [Final](previews/colt-final.pdf) | [Notes](colt/NOTES.md) · [Compare](comparison/colt.pdf) |
-| [CVPR](cvpr/) | 2027 | Review without an ID | [Review](previews/cvpr-review.pdf) · [Final](previews/cvpr-final.pdf) | [Notes](cvpr/NOTES.md) · [Compare](comparison/cvpr.pdf) |
-| [ICCV](iccv/) | 2025 | Review with an ID | [Review](previews/iccv-review.pdf) · [Final](previews/iccv-final.pdf) | [Notes](iccv/NOTES.md) · [Compare](comparison/iccv.pdf) |
-| [ECCV](eccv/) | 2026 | Cropped LNCS review format | [Review](previews/eccv-review.pdf) · [Final](previews/eccv-final.pdf) | [Notes](eccv/NOTES.md) · [Compare](comparison/eccv.pdf) |
-| [KDD](kdd/) | 2027 | Research track, ACM sigconf | [Review](previews/kdd-review.pdf) · [Final](previews/kdd-final.pdf) | [Notes](kdd/NOTES.md) · [Compare](comparison/kdd.pdf) |
-| [The Web Conference (WWW)](www/) | 2027 | Research track, ACM sigconf | [Review](previews/www-review.pdf) · [Final](previews/www-final.pdf) | [Notes](www/NOTES.md) · [Compare](comparison/www.pdf) |
-| [SIGGRAPH](siggraph/) | 2027 | Technical papers, ACM acmtog | [Review](previews/siggraph-review.pdf) · [Final](previews/siggraph-final.pdf) | [Notes](siggraph/NOTES.md) · [Compare](comparison/siggraph.pdf) |
-| [JMLR](jmlr/) | jmlr2e | Named draft by default | [Review](previews/jmlr-review.pdf) · [Final](previews/jmlr-final.pdf) | [Notes](jmlr/NOTES.md) · [Compare](comparison/jmlr.pdf) |
-| [RLC / RLJ](rlj/) | 2026.8.11 | Separate cover and contributions | [Review](previews/rlj-review.pdf) · [Final](previews/rlj-final.pdf) | [Notes](rlj/NOTES.md) · [Compare](comparison/rlj.pdf) |
-| [TMLR](tmlr/) | TMLR | Journal review and preprint | [Review](previews/tmlr-review.pdf) · [Final](previews/tmlr-final.pdf) | [Notes](tmlr/NOTES.md) · [Compare](comparison/tmlr.pdf) |
+| Template source | Edition | PDFs | Sources |
+| --- | --- | --- | --- |
+| [NeurIPS](neurips/) | 2026 | [Review](previews/neurips-review.pdf) · [Final](previews/neurips-final.pdf) | [Notes](neurips/NOTES.md) · [Compare](comparison/neurips.pdf) |
+| [ICML](icml/) | 2027 | [Review](previews/icml-review.pdf) · [Final](previews/icml-final.pdf) | [Notes](icml/NOTES.md) · [Compare](comparison/icml.pdf) |
+| [ICLR](iclr/) | 2027 | [Review](previews/iclr-review.pdf) · [Final](previews/iclr-final.pdf) | [Notes](iclr/NOTES.md) · [Compare](comparison/iclr.pdf) |
+| [AAAI](aaai/) | 2027 | [Review](previews/aaai-review.pdf) · [Final](previews/aaai-final.pdf) | [Notes](aaai/NOTES.md) · [Compare](comparison/aaai.pdf) |
+| [ICAPS](icaps/) | 2027 | [Review](previews/icaps-review.pdf) · [Final](previews/icaps-final.pdf) | [Notes](icaps/NOTES.md) · [Compare](comparison/icaps.pdf) |
+| [IJCAI](ijcai/) | 2027 | [Review](previews/ijcai-review.pdf) · [Final](previews/ijcai-final.pdf) | [Notes](ijcai/NOTES.md) · [Compare](comparison/ijcai.pdf) |
+| [AAMAS](aamas/) | 2027 | [Review](previews/aamas-review.pdf) · [Final](previews/aamas-final.pdf) | [Notes](aamas/NOTES.md) · [Compare](comparison/aamas.pdf) |
+| [KR](kr/) | 2026 | [Review](previews/kr-review.pdf) · [Final](previews/kr-final.pdf) | [Notes](kr/NOTES.md) · [Compare](comparison/kr.pdf) |
+| [COLT](colt/) | 2026 | [Review](previews/colt-review.pdf) · [Final](previews/colt-final.pdf) | [Notes](colt/NOTES.md) · [Compare](comparison/colt.pdf) |
+| [CVPR](cvpr/) | 2027 | [Review](previews/cvpr-review.pdf) · [Final](previews/cvpr-final.pdf) | [Notes](cvpr/NOTES.md) · [Compare](comparison/cvpr.pdf) |
+| [ICCV](iccv/) | 2025 | [Review](previews/iccv-review.pdf) · [Final](previews/iccv-final.pdf) | [Notes](iccv/NOTES.md) · [Compare](comparison/iccv.pdf) |
+| [ECCV](eccv/) | 2026 | [Review](previews/eccv-review.pdf) · [Final](previews/eccv-final.pdf) | [Notes](eccv/NOTES.md) · [Compare](comparison/eccv.pdf) |
+| [KDD](kdd/) | 2027 | [Review](previews/kdd-review.pdf) · [Final](previews/kdd-final.pdf) | [Notes](kdd/NOTES.md) · [Compare](comparison/kdd.pdf) |
+| [The Web Conference (WWW)](www/) | 2027 | [Review](previews/www-review.pdf) · [Final](previews/www-final.pdf) | [Notes](www/NOTES.md) · [Compare](comparison/www.pdf) |
+| [SIGGRAPH](siggraph/) | 2027 | [Review](previews/siggraph-review.pdf) · [Final](previews/siggraph-final.pdf) | [Notes](siggraph/NOTES.md) · [Compare](comparison/siggraph.pdf) |
+| [JMLR](jmlr/) | jmlr2e | [Review](previews/jmlr-review.pdf) · [Final](previews/jmlr-final.pdf) | [Notes](jmlr/NOTES.md) · [Compare](comparison/jmlr.pdf) |
+| [RLC / RLJ](rlj/) | 2026.8.11 | [Review](previews/rlj-review.pdf) · [Final](previews/rlj-final.pdf) | [Notes](rlj/NOTES.md) · [Compare](comparison/rlj.pdf) |
+| [TMLR](tmlr/) | TMLR | [Review](previews/tmlr-review.pdf) · [Final](previews/tmlr-final.pdf) | [Notes](tmlr/NOTES.md) · [Compare](comparison/tmlr.pdf) |
 
 Coverage follows the [reference Overview](https://github.com/daskol/typst-templates#overview). Both WWW entries refer to The Web Conference. RLC and RLJ share the journal kit. ACL and [EMNLP](https://2026.emnlp.org/calls/main_conference_papers/) are covered separately by the existing [tracl template](https://typst.app/universe/package/tracl/).
 
