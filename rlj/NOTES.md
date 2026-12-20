@@ -11,11 +11,13 @@ In review, the manuscript starts on the next sheet with logical page number 1, a
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
 
 - Body uses Nimbus Roman → TeX Gyre Termes → Times New Roman → Liberation Serif → Libertinus Serif.
-- Sans serif uses Nimbus Sans → TeX Gyre Heros → Arial → Libertinus Serif.
+- Sans serif uses Nimbus Sans → TeX Gyre Heros → Arial → Liberation Sans → DejaVu Sans Mono.
 - Monospace uses TeX Gyre Cursor → Courier New → DejaVu Sans Mono.
 - Math uses Latin Modern Math → New Computer Modern Math.
 
 Inline code uses the surrounding point size. Equation numbers use the body face. In the TeX Live build the review line numbers use regular TeX Gyre Heros at 8.97 pt.
+
+Typst 0.15 bundles DejaVu Sans Mono as its only sans-serif family. Use TeX Gyre Heros for line numbers closer to the LaTeX sample.
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 

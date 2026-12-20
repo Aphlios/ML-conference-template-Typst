@@ -12,7 +12,7 @@ import tomllib
 
 from PIL import Image
 import pymupdf
-from check import BASELINES, compile_checked, font_order, tex_paths, validate, verify_faces
+from check import BASELINES, PROOF_KEYWORDS, compile_checked, font_order, tex_paths, validate, verify_faces
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "universe" / "catalog.json"
@@ -74,8 +74,12 @@ def manifest(row):
 def fonts(v):
     roles = {"serif": "Body", "display": "Display", "caps": "Small caps", "sans": "Sans serif",
              "equation": "Math", "mono": "Monospace"}
+    families = font_order(v)
     items = [f"- {roles[role]} uses " + " → ".join(names) + "."
-             for role, names in font_order(v).items()]
+             for role, names in families.items()]
+    if "sans" in families:
+        items.append("\nThe last sans-serif fallback is monospaced. For closer spacing, "
+                     "install a proportional family earlier in the list.")
     return (
         "The `paper` show rule selects fonts in the following order. "
         "Each list ends with a built-in face.\n\n" + "\n".join(items) + "\n\n"
@@ -103,8 +107,10 @@ def readme(row):
     if v in {"neurips", "iccv", "siggraph"}:
         source = sources[1][1]
     fields = "`title`, `authors`, `keywords`, `abstract`"
-    if v in {"iccv", "eccv", "siggraph", "ijcai"}:
+    if v in {"iccv", "eccv", "siggraph", "ijcai", "aamas"}:
         fields += " and `paper-id`"
+    if v in PROOF_KEYWORDS:
+        extra += "- `keywords` sets PDF metadata in named proofs only. Review drafts omit it.\n"
     title = row["venue"] + (" " + row["edition"] if row["edition"] != "journal" else "")
     return f"""# {title} · {name}
 
@@ -186,7 +192,8 @@ def stage(row, destination):
         shutil.copyfile(source / "checklist.typ", destination / "checklist.typ")
     (destination / "lib.typ").write_text(entry)
     # The registry package uses precisely the same font selection as the standalone copy.
-    shutil.copyfile(source / "lib.typ", destination / "layout.typ")
+    layout = (source / "lib.typ").read_text().replace("NOTES.md", "README.md")
+    (destination / "layout.typ").write_text(layout)
     for style in source.glob("*.csl"):
         shutil.copyfile(style, destination / style.name)
     main = (source / "main.typ").read_text()
@@ -201,6 +208,7 @@ def stage(row, destination):
         main = main.replace('editor: "...", volume: 27, year: 2026, history: [Submitted ...]',
                             'editor: "Assigned name", volume: 27, year: 2026, history: [Submitted May 2026]')
     (tpl / "main.typ").write_text(main)
+    require("NOTES.md" not in main, f"{v} starter refers to an unpackaged file")
     shutil.copyfile(source / "paper.typ", tpl / "paper.typ")
     shutil.copyfile(source / "references.bib", tpl / "references.bib")
 

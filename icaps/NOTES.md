@@ -5,6 +5,7 @@ The [ICAPS-27 call for papers](https://icaps27.icaps-conference.org/calls/cfp/) 
 ## Drafting
 
 - Run `typst compile main.typ` for a double-blind draft or `typst compile --input mode=final main.typ final.pdf` for a named preview. Check acknowledgments, links and supplemental files for identifying details.
+- Only the named proof includes author names and `keywords` in its PDF metadata. The AAAI kit asks authors to clear PDF metadata before anonymous submission.
 - ICAPS allows eight content pages for long papers and four for short papers. The reference pages can include an optional ethical impact statement. The AAAI reproducibility checklist is optional for ICAPS. Upload supplementary appendices separately.
 - An ordinary `===` heading runs into the following paragraph. Inside a styled block, import `run-in` from `lib.typ` and use `#run-in[Search.][We expand …]`.
 - The notice at the foot of column one uses preview wording. Set `notice: [Your approved wording]` to replace it or `notice: none` for a preprint. Body footnotes may appear below it.

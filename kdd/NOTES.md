@@ -2,9 +2,8 @@
 
 The [2027 call](https://kdd2027.kdd.org/research-track-call-for-papers/) recommends
 `sigconf,anonymous,review`. The review PDF has two columns, an anonymous byline,
-page numbers and continuous red rulers with 58 marks per side. The template
-accepts the common `paper-id` argument but omits it from this layout. The
-Research Track permits eight main pages, followed by references and an
+page numbers and continuous red rulers with 58 marks per side.
+The Research Track permits eight main pages, followed by references and an
 optional appendix. The camera-ready limits differ. Other KDD tracks may
 require visible author names.
 
@@ -12,7 +11,12 @@ The layout was measured against a review PDF compiled with
 [acmart 2.22](https://ctan.org/pkg/acmart). It uses US Letter, 53.8 pt
 side margins, a 23.91 pt gutter and 8.97 pt text on a 10.96 pt baseline.
 The title, anonymous byline and abstract heading start on baselines
-95.6, 119.6 and 140.0 pt from the top for a one-line title.
+95.6, 119.6 and 140.0 pt from the top for a one-line title without an ID.
+
+The submission ID defaults to `none`. If your track requests an ID, set
+`paper-id: "R-0042"` in `paper.with` using your assigned value. Like
+`\acmSubmissionID`, it appears below the anonymous byline and in even-page
+review headers. The author copy omits it.
 
 Run `typst compile main.typ` or `typst compile --input mode=final main.typ final.pdf`
 inside this folder. The final preview prints each author's name, affiliation,

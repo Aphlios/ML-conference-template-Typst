@@ -5,6 +5,7 @@ Based on the [2027 author guidelines](https://cvpr.thecvf.com/Conferences/2027/A
 Use `typst compile main.typ` for the anonymous draft or `typst compile --input mode=final main.typ final.pdf` for an author proof. Keep `cvf.csl` with `lib.typ`. Set `serif`, `sans` and `mono` to override the default font lists.
 
 - The review PDF has blue corner labels, a confidentiality notice, line numbers and centered page numbers. **No paper ID is printed**, even if you set `paper-id`. The author proof drops the review marks.
+- Only the named proof includes `keywords` in its PDF metadata. The CVPR layout has no visible keyword list.
 - Replace the example LLM Usage Statement with your own disclosure before the references. The review guidelines require this section even when there was no use. Follow the conference instructions on acknowledgments for the final paper.
 - For the reference check, the official kit was compiled locally. In the one-line-title review sample, the title, anonymous byline and abstract heading baselines agreed within 0.1 PDF point at approximately 116.9, 154.8 and 195.8 points from the top. The type area is 6.875 × 8.875 inches, with a 0.3125-inch gutter.
 - Page links after each entry point to the first citation on each cited page. Set `backrefs: false` in `paper.with` to hide these links. Keep the bundled `cvf.csl` paired with the template, as it supplies citation keys to the page-link code.
@@ -14,11 +15,13 @@ Use `typst compile main.typ` for the anonymous draft or `typst compile --input m
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
 
 - Body uses Nimbus Roman → TeX Gyre Termes → Times New Roman → Liberation Serif → Libertinus Serif.
-- Sans serif uses Nimbus Sans → TeX Gyre Heros → Arial → Libertinus Serif.
+- Sans serif uses Nimbus Sans → TeX Gyre Heros → Arial → Liberation Sans → DejaVu Sans Mono.
 - Monospace uses TeX Gyre Cursor → Courier New → DejaVu Sans Mono.
 - Math uses Latin Modern Math → New Computer Modern Math.
 
 Inline code follows the surrounding text size. Equation numbers use the body face.
+
+Typst 0.15 bundles DejaVu Sans Mono as its only sans-serif family. Use TeX Gyre Heros for line numbers closer to the LaTeX sample.
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 

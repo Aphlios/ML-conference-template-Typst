@@ -9,7 +9,7 @@
     "zh": "给人工神经元加一点噪声，顺便给审稿意见留一点随机性。",
     "name_note": "Noisy nods to noise in neural signals and stochastic training.",
     "options": "The main track starts in anonymous review mode. Change `track` for position papers, workshops or other tracks. Creative AI and Education show names by default. Use `preprint: true` for a named draft without the conference notice.",
-    "caveat": "The short example omits the mandatory checklist. Put the unmodified 2026 `checklist.tex` from the author kit beside `main.typ`. Set the checklist switch in that file or compile with `--input checklist=on`, then supply all 16 answers and justifications. The parser reads text and does not run TeX. Use the official sources for submission."
+    "caveat": "The short example omits the mandatory checklist. Put the unmodified 2026 `checklist.tex` from the author kit beside `main.typ`. Compile with `--input checklist=on`. Unanswered items display red TODO markers. Fill in all 16 answers and justifications in `main.typ`. The parser reads text and does not run TeX. Use the official sources for submission."
   },
   {
     "venue": "ICML",
@@ -152,7 +152,7 @@
     "topic": "data mining",
     "zh": "在海量数据里淘金，目标是挖出有价值的知识。",
     "name_note": "Golden treats knowledge discovery as panning for gold in a dataset.",
-    "options": "The research-track layout uses two columns and outer review rulers. Use `concepts` for CCS content and `balance: false` to turn off short final-page balancing.",
+    "options": "The research-track layout uses two columns and outer review rulers. Use `concepts` for CCS content and `balance: false` to turn off short final-page balancing. Set `paper-id` only if the track requests it. It appears below the anonymous byline and in even-page review headers.",
     "caveat": "Supply a DOI and rights notice only when assigned. Check track-specific page limits, the reference block and any spanning floats."
   },
   {
@@ -164,7 +164,7 @@
     "topic": "web science",
     "zh": "万维网这张网，链接越多就缠得越紧。",
     "name_note": "Tangled plays on both a spider's web and a dense network of hyperlinks.",
-    "options": "The research-track draft uses the two-column ACM conference style. Edit `running-title` for a long title. Set `balance: false` to break the final columns manually.",
+    "options": "The research-track draft uses the two-column ACM conference style. Edit `running-title` for a long title. Set `balance: false` to break the final columns manually. Set `paper-id` only if the track requests it. It appears below the anonymous byline and in even-page review headers.",
     "caveat": "Verify rights and venue information with the publisher. The example omits unassigned publication identifiers."
   },
   {
@@ -212,7 +212,7 @@
     "topic": "machine learning",
     "zh": "全年滚动收稿，投稿窗口从不打烊。",
     "name_note": "Tireless is a nod to year-round rolling submissions.",
-    "options": "The default is an anonymous journal draft. Use `preprint: true` for a named preprint without a publication claim. The named proof accepts `publication-date` and `openreview`.",
+    "options": "The default is an anonymous journal draft. A named proof shows a publication header only when you supply `publication-date`. Set `openreview` to the public forum URL when assigned. Use `preprint: true` to suppress both fields even if a date is set.",
     "caveat": "Use the public forum URL and the assigned publication month only when available. Check line breaks after changing fonts or bibliography data."
   }
 ]

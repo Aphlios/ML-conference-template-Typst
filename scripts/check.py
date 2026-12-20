@@ -17,6 +17,18 @@ BASELINES = {
     "tmlr": 93.8, "www": 95.6,
 }
 
+# Review ruler size in PDF points, TeX Live font, bundled sans-serif font.
+RULERS = {
+    "neurips": (5.978, "TeXGyreHeros-Regular", "DejaVuSansMono"),
+    "ijcai": (5.978, "TeXGyreHeros-Regular", "DejaVuSansMono"),
+    "rlj": (8.966, "TeXGyreHeros-Regular", "DejaVuSansMono"),
+    "iclr": (7.970, "TeXGyreHeros-Bold", "DejaVuSansMono-Bold"),
+    "cvpr": (7.970, "TeXGyreHeros-Bold", "DejaVuSansMono-Bold"),
+    "iccv": (7.970, "TeXGyreHeros-Bold", "DejaVuSansMono-Bold"),
+    "eccv": (6.974, "LMSans8-Regular", "DejaVuSansMono"),
+}
+PROOF_KEYWORDS = {"aaai", "icaps", "ijcai", "cvpr", "iccv"}
+
 
 def require(condition, message):
     if not condition:
@@ -56,6 +68,20 @@ def validate(doc, venue, mode):
         require(not any(i in haystack for i in identities), "review leaked example identity")
     else:
         require(all(i in sample for i in identities[:2]), "author names missing")
+    if venue in PROOF_KEYWORDS:
+        metadata = doc.metadata.get("keywords") or ""
+        if mode == "review":
+            require(not metadata and "token merging" not in doc.get_xml_metadata(),
+                    "review contains proof-only keywords")
+        else:
+            require(metadata == "self-attention, token merging, softmax", "missing proof keywords")
+    if venue in ("kdd", "www"):
+        require("Submission Id:" not in " ".join(text), "unexpected sample submission ID")
+    if venue == "tmlr":
+        require("Published in Transactions on Machine Learning Research" not in " ".join(text),
+                "sample claims publication")
+        require(("Under review as submission to TMLR" in text[0]) == (mode == "review"),
+                "incorrect TMLR review header")
     if mode == "review":
         spans = [s for b in doc[0].get_text("dict")["blocks"] for line in b.get("lines", [])
                  for s in line["spans"] if "ttention" in s["text"].lower()]
@@ -64,6 +90,10 @@ def validate(doc, venue, mode):
         require(abs(y - BASELINES[venue]) < 1, f"title baseline {y:.2f} vs {BASELINES[venue]}")
     if venue == "rlj":
         require("Contribution(s)" in text[0] and "Abstract" in text[1], "cover spilled")
+        for page_no, page in enumerate(doc):
+            footer = page.get_text(clip=pymupdf.Rect(245, 720, 367, 792)).strip()
+            expected = str(page_no) if page_no and mode == "review" else ""
+            require(footer == expected, f"RLJ footer after cover: {footer!r}, expected {expected!r}")
     if venue in ("icml", "iclr"):
         count = 55 if venue == "icml" else 54
         for idx, page_text in enumerate(text):
@@ -131,13 +161,18 @@ def verify_faces(doc, venue, mode, tex):
     require(any(name.startswith(math) for name in fonts), f"{venue} math font missing: {fonts}")
     if tex and acm:
         require("LinBiolinumOB" in fonts or "LinBiolinumO" in fonts, f"{venue} display font")
-    if tex and venue == "tmlr":
-        require("LMSans10-Bold" in fonts, "TMLR title font")
-    if mode == "review" and venue in ("neurips", "rlj"):
-        lines = [s for s in spans if s["origin"][0] < 99 and s["text"].isdigit()]
-        size = 5.978 if venue == "neurips" else 8.966
-        face = "TeXGyreHeros-Regular" if tex else "LibertinusSerif-Regular"
-        require(len(lines) > 10 and all(abs(s["size"] - size) < .01 and s["font"] == face for s in lines),
+    if venue == "tmlr":
+        face = "LMSans10-Bold" if tex else "DejaVuSansMono-Bold"
+        require(any("Attention" in s["text"] and s["font"] == face
+                    and abs(s["size"] - 17.215) < .01 for s in spans), "TMLR title font")
+    if mode == "review" and venue in RULERS:
+        size, native, builtin = RULERS[venue]
+        face = native if tex else builtin
+        # Exclude section numbers and the centered folio.
+        lines = [s for s in spans if s["text"].strip().isdigit()
+                 and (s["origin"][0] < 99 or s["origin"][0] > doc[0].rect.width - 54)
+                 and abs(s["size"] - size) < .01]
+        require(len(lines) > 10 and all(s["font"] == face for s in lines),
                 f"{venue} line numbers must use {face} at {size} pt")
 
 
@@ -177,6 +212,46 @@ def build(job, args):
         return len(doc), missing
 
 
+def check_variants():
+    """Exercise optional branches without editing starter files or downloading a venue kit."""
+    def render(venue, source, mode="review"):
+        result = subprocess.run(
+            ["typst", "compile", "--ignore-system-fonts", "--input", "fonts=builtin",
+             "--input", f"mode={mode}", "-f", "pdf", "-", "-"],
+            cwd=ROOT / venue, input=source.encode(), capture_output=True,
+        )
+        require(result.returncode == 0 and not result.stderr, result.stderr.decode())
+        with pymupdf.open(stream=result.stdout, filetype="pdf") as doc:
+            return [page.get_text() for page in doc]
+
+    def starter(venue, options):
+        source = (ROOT / venue / "main.typ").read_text()
+        return source.replace("#show: paper.with(", f"#show: paper.with({options},", 1)
+
+    for venue in ("kdd", "www"):
+        source = starter(venue, 'paper-id: "R-0815"')
+        for mode in ("review", "final"):
+            pages = render(venue, source, mode)
+            for n, page in enumerate(pages, start=1):
+                expected = mode == "review" and (n == 1 or n % 2 == 0)
+                require(page.count("R-0815") == int(expected), f"{venue} {mode} ID on page {n}")
+
+    fields = 'publication-date: "01/2026", openreview: "https://example.org/forum"'
+    for mode, options, published in (("review", fields, False), ("final", fields, True),
+                                     ("final", fields + ", preprint: true", False)):
+        first = render("tmlr", starter("tmlr", options), mode)[0]
+        require(("Published in Transactions" in first) == published, "TMLR publication status")
+        require(("Reviewed on OpenReview" in first) == published, "TMLR forum link")
+
+    # Both empty-label spellings must yield a single question per entry.
+    snippet = r'''#import "checklist.typ": checklist
+#let item = "\\item {\\bf Example}\n\\item[] Question: Example?\n\\item [] Guidelines:\n\\item Note.\n"
+#checklist((item + item.replace("item[]", "item []")) * 8, answers: (("Yes", [Reason.]),))'''
+    text = "\n".join(render("neurips", snippet))
+    require(text.count("Example?") == 16 and text.count("[TODO]") == 15
+            and text.count("[Yes]") == 1, "NeurIPS checklist fields or placeholders")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "build")
@@ -204,6 +279,9 @@ def main():
                 print("FAILED", *job, error)
     if unavailable:
         print("Unavailable optional font families:", ", ".join(sorted(unavailable)))
+    if args.builtin:
+        check_variants()
+        print("Submission IDs, TMLR publication modes and NeurIPS checklist passed.")
     print(f"{len(jobs) - failures}/{len(jobs)} examples passed, {pages} pages checked")
     raise SystemExit(bool(failures))
 

@@ -3,8 +3,8 @@
 The [WWW 2027 research call](https://www2027.thewebconf.org/research-track-papers/)
 specifies two columns and recommends `sigconf,anonymous,review`. Review
 uses an anonymous byline, page numbers and continuous red rulers with 58
-marks per side. The common `paper-id` argument is unused here. A long
-submission allows eight pages of main text and twelve pages overall.
+marks per side. A long submission allows eight pages of main text and
+twelve pages overall.
 A short submission allows four pages including references and any appendix.
 Explain relevance to the Web and the selected track on page one.
 
@@ -12,7 +12,12 @@ The layout was measured against a review PDF compiled with
 [acmart 2.22](https://ctan.org/pkg/acmart). It uses US Letter, 53.8 pt
 side margins, a 23.91 pt gutter and 8.97 pt text on a 10.96 pt baseline.
 The title, anonymous byline and abstract heading start on baselines
-95.6, 119.6 and 140.0 pt from the top for a one-line title.
+95.6, 119.6 and 140.0 pt from the top for a one-line title without an ID.
+
+The submission ID defaults to `none`. If your track requests an ID, set
+`paper-id: "R-0042"` in `paper.with` using your assigned value. Like
+`\acmSubmissionID`, it appears below the anonymous byline and in even-page
+review headers. The author copy omits it.
 
 Run `typst compile main.typ` or `typst compile --input mode=final main.typ final.pdf`
 inside this folder. The final preview prints each author's name, affiliation,

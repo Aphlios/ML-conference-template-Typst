@@ -4,18 +4,20 @@ Based on the [journal](https://www.jmlr.org/tmlr/) and its [official source, rev
 
 The template uses 6.5 × 9 in of text on US Letter, bold sans-serif headings and a ruled header.
 
-For a named preview set `review: false`. Supply `publication-date` as a month/year string and `openreview` as the public forum URL when assigned. Set `preprint: true` for a named preprint with no journal claim. Keep `tmlr.csl` with the source. Line wrapping, math and some bibliography fields differ from LaTeX.
+`review: false` (or `--input mode=final` in the example) shows a named preprint until you supply `publication-date` as a month/year string. Add the public forum URL with `openreview` when assigned. Explicit `preprint: true` suppresses both the publication header and the forum link even when a date is present. Keep `tmlr.csl` with the source. Line wrapping, math and some bibliography fields differ from LaTeX.
 
 ## Automatic font selection
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
 
 - Body uses Latin Modern Roman → New Computer Modern.
-- Sans serif uses Latin Modern Sans → Arial → Libertinus Serif.
+- Sans serif uses Latin Modern Sans → Arial → Liberation Sans → DejaVu Sans Mono.
 - Monospace uses Latin Modern Mono → Courier New → DejaVu Sans Mono.
 - Math uses Latin Modern Math → New Computer Modern Math.
 
 Inline code uses the surrounding point size. The default equation numbers use the body face. The formula uses the math face, including its script sizes.
+
+Typst 0.15 bundles DejaVu Sans Mono as its only sans-serif family. For proportional titles and headings, make Latin Modern Sans available.
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 

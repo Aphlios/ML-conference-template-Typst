@@ -16,11 +16,13 @@ The `paper` show rule selects fonts in the following order. Each list ends with 
 
 - Body uses Latin Modern Roman → New Computer Modern.
 - Display uses Latin Modern Roman 12 → Latin Modern Roman → New Computer Modern.
-- Sans serif uses Latin Modern Sans 8 → Latin Modern Sans → Arial → Libertinus Serif.
+- Sans serif uses Latin Modern Sans 8 → Latin Modern Sans → Arial → Liberation Sans → DejaVu Sans Mono.
 - Monospace uses Latin Modern Mono 9 → Latin Modern Mono → Courier New → DejaVu Sans Mono.
 - Math uses Latin Modern Math → New Computer Modern Math.
 
 Inline code follows the surrounding text size. Equation numbers use the body face.
+
+Typst 0.15 bundles DejaVu Sans Mono as its only sans-serif family. Use Latin Modern Sans 8 for line numbers closer to the LaTeX sample.
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 

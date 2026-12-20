@@ -5,6 +5,7 @@ The latest ICCV-specific kit located was the [2025 author kit](https://media.eve
 Run `typst compile main.typ` for a review draft. Replace `paper-id` with your submission identifier. It appears in the two corners, the confidentiality notice and the author area. Use `typst compile --input mode=final main.typ final.pdf` for a proof with author details and no review marks.
 
 - Keep `cvf.csl` with `lib.typ` for numeric citations and full author names in the alphabetized reference list.
+- Only the named proof includes `keywords` in its PDF metadata. The ICCV layout has no visible keyword list.
 - Set `serif`, `sans` and `mono` in `paper.with` to override the default font lists.
 - The type area measures 6.875 × 8.875 inches with a 0.3125-inch gutter. The one-line-title review sample reproduces the compiled kit's title, ID and abstract heading baselines at 116.9, 183.7 and 224.7 PDF points from the top.
 - Page links after each entry point to the first citation on each cited page. Set `backrefs: false` in `paper.with` to hide these links. Keep the bundled `cvf.csl` paired with the template, as it supplies citation keys to the page-link code.
@@ -14,11 +15,13 @@ Run `typst compile main.typ` for a review draft. Replace `paper-id` with your su
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
 
 - Body uses Nimbus Roman → TeX Gyre Termes → Times New Roman → Liberation Serif → Libertinus Serif.
-- Sans serif uses Nimbus Sans → TeX Gyre Heros → Arial → Libertinus Serif.
+- Sans serif uses Nimbus Sans → TeX Gyre Heros → Arial → Liberation Sans → DejaVu Sans Mono.
 - Monospace uses TeX Gyre Cursor → Courier New → DejaVu Sans Mono.
 - Math uses Latin Modern Math → New Computer Modern Math.
 
 Inline code follows the surrounding text size. Equation numbers use the body face.
+
+Typst 0.15 bundles DejaVu Sans Mono as its only sans-serif family. Use TeX Gyre Heros for line numbers closer to the LaTeX sample.
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 

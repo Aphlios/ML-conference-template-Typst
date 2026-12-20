@@ -20,7 +20,7 @@
 #show: paper.with(
   review: true,
   ..options,
-  paper-id: "0042",
+  paper-id: if venue not in ("kdd", "www") { "0042" },
   title: [Memory Limits in Delayed Prediction],
   running-title: [Memory for Delayed Prediction],
   authors: (

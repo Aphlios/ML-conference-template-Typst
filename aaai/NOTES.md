@@ -4,7 +4,8 @@ The [AAAI-27 submission instructions](https://aaai.org/conference/aaai/aaai-27/s
 
 ## Drafting
 
-- Run `typst compile main.typ` for an anonymous draft. Use `typst compile --input mode=final main.typ final.pdf` to inspect attribution. Author names are omitted from review PDF metadata. Check the manuscript, links and supplements separately.
+- Run `typst compile main.typ` for an anonymous draft. Use `typst compile --input mode=final main.typ final.pdf` to inspect attribution. Check the manuscript, links and supplements separately.
+- Only the named proof includes author names and `keywords` in its PDF metadata. The AAAI kit asks authors to clear PDF metadata before anonymous submission.
 - The technical track allows seven content pages and up to two additional pages for references. Complete the official reproducibility checklist separately.
 - Use `#import "lib.typ": run-in` and `#run-in[Training.][We optimize …]` for an inline third-level heading. An ordinary `===` heading also runs into the following paragraph in plain manuscript text.
 - The first-column notice is a preview. Set `notice: [Your approved wording]` or `notice: none` for a preprint. The review text is paraphrased. A body footnote may appear below it in Typst.
