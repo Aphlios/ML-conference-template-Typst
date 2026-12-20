@@ -1,35 +1,31 @@
 # 机器学习会议与期刊 Typst 模板
 
-[English](README.md) · [全部首页预览](previews/README.md) · [NeurIPS 2026 示例源码](neurips/main.typ) · [LaTeX 逐页对照与实测差异](comparison/README.zh-CN.md)
+[English](README.md) · [模板列表](#模板与版本) · [全部预览](previews/README.md) · [LaTeX 对照](comparison/README.zh-CN.md)
 
-共 **15 套会议模板和 3 套期刊模板**。每个目录都可以单独复制。18 套预览使用同一篇原创英文教学短稿 *When Attention Sees Double*。文中固定一个查询向量，推导复制图像块后 softmax 注意力权重的变化。Typst 根据计算结果直接生成分段条形图、热力图和数值表。
+收录 **15 套会议模板和 3 套期刊模板**。复制任一模板目录即可开始写作。
 
 | NeurIPS 2026 | ICML 2027 | CVPR 2027 |
 | :---: | :---: | :---: |
 | [![NeurIPS review](previews/neurips.png)](previews/neurips-review.pdf) | [![ICML review](previews/icml.png)](previews/icml-review.pdf) | [![CVPR review](previews/cvpr.png)](previews/cvpr-review.pdf) |
 
-> 这是非官方排版工具。包括 [NeurIPS 2026](https://neurips.cc/Conferences/2026/MainTrackHandbook) 在内的多个会议要求使用官方 LaTeX 文件。请按各会要求准备正式投稿。终稿预览只供检查署名与版面。
+> 这些模板均为非官方版本，投稿前请核对会议或期刊要求。[NeurIPS 2026](https://neurips.cc/Conferences/2026/MainTrackHandbook) 要求使用官方 LaTeX 模板。
 
 ## 快速开始
 
-使用 Typst 0.15.1 验证。复制目标会议的完整目录，或把目录里的所有文件一起上传到 Typst 网页版，打开 `main.typ`。也可以在仓库根目录执行以下命令。
+1. 复制所需模板的完整目录，或将目录内的所有文件上传到 Typst 网页版。
+2. 在 `main.typ` 中修改标题、作者和摘要，用自己的正文和参考文献替换 `paper.typ` 和 `references.bib`。
+3. 在网页版打开 `main.typ`，或在仓库根目录编译。以下用 Typst 0.15.1 生成 [NeurIPS 示例](neurips/main.typ)的审稿版和署名版。
 
 ```sh
-typst compile neurips/main.typ draft.pdf
-typst compile --input mode=final neurips/main.typ named.pdf
-typst watch neurips/main.typ draft.pdf
+typst compile neurips/main.typ review.pdf
+typst compile --input mode=final neurips/main.typ final.pdf
 ```
 
-1. 在 `main.typ` 修改标题、作者、单位、邮箱、摘要、关键词和会议选项。需要稿件编号的会议还要修改 `paper-id`。
-2. 用自己的论文替换 `paper.typ` 和 `references.bib`。保留同目录的 `lib.typ` 和引用样式文件。示例无需在线下载 Typst 包。
-3. 默认生成审稿稿件，`--input mode=final` 切换到署名预览。JMLR 默认保留姓名，可设 `anonymous: true`。匿名审稿还需手动检查致谢、链接、自引、图片和补充材料。
-4. NeurIPS 的简短示例未附检查清单。请按[导入说明](neurips/NOTES.md#required-checklist)把官方 2026 版 `checklist.tex` 放入 `neurips/`，再执行 `typst compile --input checklist=on neurips/main.typ draft.pdf`，逐项填写 16 个答案及理由。RLC/RLJ 的封面贡献说明在 `main.typ` 修改。
+NeurIPS 需另行[添加投稿检查清单](neurips/NOTES.md#required-checklist)。JMLR 默认显示作者姓名。
 
 ## 模板与版本
 
-截至 2026 年 12 月 20 日，ICCV 沿用可核实的 2025 版，KR、COLT 沿用 2026 版。这三场会议的 2027 年主会样式包尚未查到。各行的说明链接给出官方依据、参数和已知差异。
-
-| 模板源码 | 样式依据 | PDF | 核对说明 |
+| 模板 | 版本 | PDF 预览 | 详情 |
 | --- | --- | --- | --- |
 | [NeurIPS](neurips/) | 2026 | [审稿](previews/neurips-review.pdf) · [终稿](previews/neurips-final.pdf) | [说明](neurips/NOTES.md) · [对照](comparison/neurips.pdf) |
 | [ICML](icml/) | 2027 | [审稿](previews/icml-review.pdf) · [终稿](previews/icml-final.pdf) | [说明](icml/NOTES.md) · [对照](comparison/icml.pdf) |
@@ -50,34 +46,13 @@ typst watch neurips/main.typ draft.pdf
 | [RLC / RLJ](rlj/) | 2026.8.11 | [审稿](previews/rlj-review.pdf) · [终稿](previews/rlj-final.pdf) | [说明](rlj/NOTES.md) · [对照](comparison/rlj.pdf) |
 | [TMLR](tmlr/) | TMLR | [审稿](previews/tmlr-review.pdf) · [终稿](previews/tmlr-final.pdf) | [说明](tmlr/NOTES.md) · [对照](comparison/tmlr.pdf) |
 
-范围按[参考仓库的 Overview](https://github.com/daskol/typst-templates#overview)整理。合并了重复列出的 WWW，RLC 与 RLJ 共用一套。ACL 和 [EMNLP](https://2026.emnlp.org/calls/main_conference_papers/) 可使用已有的 [tracl 模板](https://typst.app/universe/package/tracl/)。
+<details>
+<summary>字体与本地检查</summary>
 
-## 和原生 LaTeX 的差异
+模板会自动选择可用字体，优先级见各目录的 `NOTES.md`。若 Typst 提示缺少字体，可用 `--font-path` 指定字体目录，或用 `--input fonts=builtin` 仅使用内置字体。
 
-[18 套逐页对照](comparison/README.zh-CN.md)沿用单独保存在 `comparison/` 的原测试稿 *Memory Limits in Delayed Prediction*，比较 LaTeX 和 Typst 两份审稿版的页数与基线位置。仓库同时提供 [LaTeX 测试源文件](comparison/tex/README.md)和[原始坐标](comparison/measurements.csv)。这些数据只适用于原测试稿和指定字体组合。
+安装 Python 3.10 或更高版本、PyMuPDF 和 Typst 后，运行 `python3 scripts/check.py --builtin` 即可检查全部 36 份 PDF。已安装 TeX Live 时，可将 `--builtin` 换成 `--tex` 核对嵌入字体。
 
-## 字体和复测
+</details>
 
-[字体对照表](comparison/typography.csv)列出原测试稿在两种排版系统中实际使用的正文和标题字体以及标题宽度。公式使用数学字体，默认公式编号沿用正文字体，行内代码保持上下文的字号。JMLR 和 ECCV 的标题优先使用 Latin Modern Roman 12。
-
-`main.typ` 已包含 `#import` 和 `#show: paper.with(...)`。应用模板后，Typst 会按会议分别选择正文、标题、行号、等宽文字和数学字体。每个目录的 `NOTES.md` 都列出了完整的字体顺序。
-
-| 模板 | 本次 TeX Live 对照使用的正文字体 | 数学字体 |
-| --- | --- | --- |
-| AAAI、ICAPS | TeXGyreTermesX | Latin Modern Math |
-| COLT、CVPR、ICCV、ICLR、ICML、IJCAI、KR、NeurIPS、RLJ | TeX Gyre Termes | Latin Modern Math |
-| AAMAS、KDD、SIGGRAPH、WWW | Linux Libertine O，标题用 Linux Biolinum O | Libertinus Math |
-| ECCV、JMLR、TMLR | Latin Modern Roman | Latin Modern Math |
-
-模板只选用编译环境中可见的字体，不会自动下载。可用 `typst fonts` 查看本地字体，或用 `--font-path` 指定字体目录。网页版可使用项目中可见的字体。Typst 0.15 可能提示部分备选字体缺失，即使首选字体已生效。需要完全使用内置字体时，加上 `--input fonts=builtin`。字体变化可能影响断行和页数。
-
-例如，macOS 或 Linux 上安装了 TeX Live 时，可以在仓库根目录执行以下命令，让 NeurIPS 自动选用其中的字体。
-
-```sh
-otf="$(kpsewhich -var-value=TEXMFDIST)/fonts/opentype/public"
-typst compile --font-path "$otf/tex-gyre" --font-path "$otf/lm" --font-path "$otf/lm-math" neurips/main.typ draft.pdf
-```
-
-在已安装 Python 3.10 或更高版本、PyMuPDF 和 Typst 的环境中，运行 `python3 scripts/check.py --builtin` 即可生成并复测 36 份 PDF。用 `python3 scripts/check.py --tex` 可复测 TeX Live 字体并核对 PDF 内嵌字体。内置字体模式不允许编译警告，自动模式单独报告缺失的备选字体。每份还会检查纸张尺寸、文字越界、标题位置和作者显示等项目。双栏末页平衡、公式间距、浮动位置、参考文献和出版元数据仍可能与官方输出不同。IJCAI 和 KR 预览不含出版方的专用 PDF 标记。
-
-[MIT License](LICENSE)
+[参考项目](https://github.com/daskol/typst-templates#overview) · [ACL 和 EMNLP 模板](https://typst.app/universe/package/tracl/) · [MIT License](LICENSE)
