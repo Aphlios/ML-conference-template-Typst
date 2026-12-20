@@ -78,12 +78,28 @@
   }
 }
 
-// Opt into bundled typefaces on machines without the default system fonts.
-#let builtin = sys.inputs.at("fonts", default: "") == "builtin"
+// The last family in each list ships with Typst. The default searches in order.
+#let font-order = (
+  serif: ("Nimbus Roman", "TeX Gyre Termes", "Times New Roman", "Liberation Serif", "Libertinus Serif"),
+  mono: ("TeX Gyre Cursor", "Courier New", "DejaVu Sans Mono"),
+  equation: ("Latin Modern Math", "New Computer Modern Math"),
+)
+#let font-mode = sys.inputs.at("fonts", default: "auto")
+#let builtin = font-mode == "builtin"
+#let families(role, system: none) = {
+  let names = font-order.at(role)
+  if builtin { return names.last() }
+  if font-mode == "system" {
+    if system != none { return system }
+    return names.last()
+  }
+  names
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
-  font: if builtin { "Libertinus Serif" } else { ("Times New Roman", "Libertinus Serif") },
+  font: families("serif", system: "Times New Roman"),
   year: 2026, volume: auto, editors: auto,
   running-authors: auto, copyright-authors: auto,
   body,
@@ -103,6 +119,8 @@
   set bibliography(style: bib-style)
   set document(title: title, author: if review { () } else { names })
   set text(font: font, lang: "en", size: 10.909pt, top-edge: 0.68em, bottom-edge: 0pt, overhang: false)
+  show math.equation: set text(font: families("equation"))
+  show raw: set text(font: families("mono"))
   set page(
     paper: "us-letter",
     margin: (x: 1.25in, top: 94.4pt, bottom: 89.14pt),

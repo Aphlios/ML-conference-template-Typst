@@ -11,19 +11,38 @@
   },
 )
 
-// Opt into bundled typefaces on machines without the default system fonts.
-#let builtin = sys.inputs.at("fonts", default: "") == "builtin"
+// The last family in each list ships with Typst. The default searches in order.
+#let font-order = (
+  serif: ("Nimbus Roman", "TeX Gyre Termes", "Times New Roman", "Liberation Serif", "Libertinus Serif"),
+  sans: ("Nimbus Sans", "TeX Gyre Heros", "Arial", "Libertinus Serif"),
+  mono: ("TeX Gyre Cursor", "Courier New", "DejaVu Sans Mono"),
+  equation: ("Latin Modern Math", "New Computer Modern Math"),
+)
+#let font-mode = sys.inputs.at("fonts", default: "auto")
+#let builtin = font-mode == "builtin"
+#let families(role, system: none) = {
+  let names = font-order.at(role)
+  if builtin { return names.last() }
+  if font-mode == "system" {
+    if system != none { return system }
+    return names.last()
+  }
+  names
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
-  summary: auto, contributions: (), font: if builtin { "Libertinus Serif" } else { "Times New Roman" },
-  sans: if builtin { "Libertinus Serif" } else { "Arial" },
-  mono: if builtin { "DejaVu Sans Mono" } else { "Courier New" },
+  summary: auto, contributions: (), font: families("serif", system: "Times New Roman"),
+  sans: families("sans", system: "Arial"),
+  mono: families("mono", system: "Courier New"),
   body,
 ) = {
   let names = authors.map(a => a.name)
   set document(title: title, keywords: keywords, author: if review { () } else { names })
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
+  show math.equation: set text(font: families("equation"))
+  show raw: set text(font: mono)
   set par(justify: true, leading: 5.18pt, spacing: 11.16pt)
   let short = if running-title == none { title } else { running-title }
   let warning = [In submission – Do not distribute]
@@ -96,7 +115,6 @@
   show table: set text(top-edge: 0.6em)
   show figure.where(kind: table): set figure(gap: 13.3pt)
   show figure.where(kind: table): set figure.caption(position: top)
-  show par.line: set text(font: sans, size: 8.966pt, fill: rgb("#7f7f7f"), weight: "regular")
   block(width: 100%, inset: (top: 16.9pt), below: 16.2pt, {
     set par(justify: false, leading: 8.2pt, spacing: 0pt)
     text(size: 17.215pt, weight: "bold", hyphenate: false, title)
@@ -110,19 +128,22 @@
       let mark(a) = super(str(1 + institutions.position(i => i == a)))
       text(size: 11.955pt, authors.map(a => [*#a.name*#mark(a.affiliation)]).join([, ]))
       v(6pt)
-      text(font: mono, size: 9pt, authors.map(a => a.email).join(", "))
+      text(font: mono, size: 9.963pt, authors.map(a => a.email).join(", "))
       v(12pt)
       institutions.map(a => [#mark(a)#a]).join(linebreak())
     }
     v(41pt)
     align(center, text(size: 11.955pt, weight: "bold")[Abstract])
   })
-  set par.line(numbering: "1", number-margin: left, number-align: right, number-clearance: 11pt) if review
+  set par.line(
+    numbering: n => text(font: sans, size: 8.966pt, fill: rgb("#7f7f7f"), weight: "regular", str(n)),
+    number-margin: left, number-align: right, number-clearance: 10.96pt,
+  ) if review
   pad(bottom: 22.5pt, x: 24.9pt, abstract)
   // Keep first-page floats below the title and abstract. Within this single
   // column a column break has the effect of a physical page break.
   show pagebreak: it => colbreak(weak: it.weak)
   // Allow for the wider sentence spaces in TeX prose.
-  set text(spacing: 110%) if font == "Times New Roman"
+  set text(spacing: 110%, tracking: .0035em) if font == "Times New Roman" or font == font-order.serif
   columns(1, body)
 }

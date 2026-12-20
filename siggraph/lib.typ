@@ -2,10 +2,27 @@
 #let bib-style = read("siggraph.csl", encoding: none)
 #let publication = [ACM Trans. Graph.]
 
-// The bundled serif font keeps this folder usable in a stock Typst install.
-#let tex-fonts = sys.inputs.at("fonts", default: "") != "builtin" and sys.inputs.at("acm-fonts", default: "") == "tex"
-#let serif = if tex-fonts { "Linux Libertine O" } else { "Libertinus Serif" }
-#let display = if tex-fonts { "Linux Biolinum O" } else { serif }
+// The last family in each list ships with Typst. The default searches in order.
+#let font-order = (
+  serif: ("Linux Libertine O", "Libertinus Serif"),
+  display: ("Linux Biolinum O", "Libertinus Sans", "Libertinus Serif"),
+  mono: ("Inconsolatazi4", "Inconsolata", "DejaVu Sans Mono"),
+  equation: ("Libertinus Math", "New Computer Modern Math"),
+)
+#let font-mode = sys.inputs.at("fonts", default: "auto")
+#let builtin = font-mode == "builtin"
+#let tex-fonts = not builtin and sys.inputs.at("acm-fonts", default: "") == "tex"
+#let families(role) = {
+  let names = font-order.at(role)
+  if builtin { return names.last() }
+  if tex-fonts {
+    if role in ("equation", "mono") { return names.last() }
+    return names.first()
+  }
+  names
+}
+#let serif = families("serif")
+#let display = families("display")
 
 // acmart places a continuous ruler in each outer margin, including beside
 // illustrations, the full-width title, and blank space.
@@ -73,6 +90,8 @@
   }
   set document(title: title, author: if review { () } else { names }, keywords: keywords)
   set text(font: serif, size: 8.97pt, spacing: 98%, top-edge: 0.7em, bottom-edge: -0.2em, lang: "en")
+  show math.equation: set text(font: families("equation"))
+  show raw: set text(font: families("mono"))
   set par(
     justify: true, leading: 2.89pt, spacing: 2.89pt,
     first-line-indent: 8.97pt,

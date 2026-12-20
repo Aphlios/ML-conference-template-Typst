@@ -85,12 +85,28 @@
   }
 }
 
-// Opt into bundled typefaces on machines without the default system fonts.
-#let builtin = sys.inputs.at("fonts", default: "") == "builtin"
+// The last family in each list ships with Typst. The default searches in order.
+#let font-order = (
+  serif: ("TeXGyreTermesX", "TeX Gyre Termes", "Times New Roman", "Liberation Serif", "Libertinus Serif"),
+  mono: ("TeX Gyre Cursor", "Courier New", "DejaVu Sans Mono"),
+  equation: ("Latin Modern Math", "New Computer Modern Math"),
+)
+#let font-mode = sys.inputs.at("fonts", default: "auto")
+#let builtin = font-mode == "builtin"
+#let families(role, system: none) = {
+  let names = font-order.at(role)
+  if builtin { return names.last() }
+  if font-mode == "system" {
+    if system != none { return system }
+    return names.last()
+  }
+  names
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
-  font: if builtin { "Libertinus Serif" } else { ("Times New Roman", "Libertinus Serif") },
+  font: families("serif", system: "Times New Roman"),
   notice: auto,
   body,
 ) = {
@@ -100,6 +116,8 @@
   set page(paper: "us-letter", columns: 2, margin: (x: 54pt, top: 57.188pt, bottom: 90pt))
   set columns(gutter: 0.375in)
   set text(font: font, lang: "en", size: 9.963pt, top-edge: 0.68em, bottom-edge: 0pt, overhang: false)
+  show math.equation: set text(font: families("equation"))
+  show raw: set text(font: families("mono"))
   set par(justify: true, leading: 4.185pt, spacing: 4.185pt, first-line-indent: 9.963pt)
   set list(indent: 4pt, body-indent: 5pt, spacing: 4pt)
   set enum(body-indent: 5pt, spacing: 4pt)

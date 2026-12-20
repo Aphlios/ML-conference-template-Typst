@@ -3,19 +3,38 @@
 #let link-color = rgb("#367dbd")
 #let review-color = rgb("#8080ff")
 
-// Opt into bundled typefaces on machines without the default system fonts.
-#let builtin = sys.inputs.at("fonts", default: "") == "builtin"
+// The last family in each list ships with Typst. The default searches in order.
+#let font-order = (
+  serif: ("Nimbus Roman", "TeX Gyre Termes", "Times New Roman", "Liberation Serif", "Libertinus Serif"),
+  sans: ("Nimbus Sans", "TeX Gyre Heros", "Arial", "Libertinus Serif"),
+  mono: ("TeX Gyre Cursor", "Courier New", "DejaVu Sans Mono"),
+  equation: ("Latin Modern Math", "New Computer Modern Math"),
+)
+#let font-mode = sys.inputs.at("fonts", default: "auto")
+#let builtin = font-mode == "builtin"
+#let families(role, system: none) = {
+  let names = font-order.at(role)
+  if builtin { return names.last() }
+  if font-mode == "system" {
+    if system != none { return system }
+    return names.last()
+  }
+  names
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
-  serif: if builtin { "Libertinus Serif" } else { "Times New Roman" },
-  sans: if builtin { "Libertinus Serif" } else { "Arial" },
-  mono: if builtin { "DejaVu Sans Mono" } else { "Courier New" },
+  serif: families("serif", system: "Times New Roman"),
+  sans: families("sans", system: "Arial"),
+  mono: families("mono", system: "Courier New"),
   backrefs: true,
   body,
 ) = {
   set document(title: title, author: if review { () } else { authors.map(a => a.name) })
   set text(font: serif, size: 9.963pt, lang: "en", top-edge: .7em, bottom-edge: 0pt)
+  show math.equation: set text(font: families("equation"))
+  show raw: set text(font: mono)
   set text(overhang: false)
   set par(leading: .5em, spacing: .5em, justify: true, first-line-indent: 12pt)
   set columns(gutter: .3125in)

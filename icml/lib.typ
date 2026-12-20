@@ -1,15 +1,33 @@
 // ICML 2027. The template PDF uses a 0.77 in left margin and a 6.75 in block.
 #let bib-style = read("icml.csl", encoding: none)
-// Opt into bundled typefaces on machines without the default system fonts.
-#let builtin = sys.inputs.at("fonts", default: "") == "builtin"
+// The last family in each list ships with Typst. The default searches in order.
+#let font-order = (
+  serif: ("Nimbus Roman", "TeX Gyre Termes", "Times New Roman", "Liberation Serif", "Libertinus Serif"),
+  mono: ("TeX Gyre Cursor", "Courier New", "DejaVu Sans Mono"),
+  equation: ("Latin Modern Math", "New Computer Modern Math"),
+)
+#let font-mode = sys.inputs.at("fonts", default: "auto")
+#let builtin = font-mode == "builtin"
+#let families(role, system: none) = {
+  let names = font-order.at(role)
+  if builtin { return names.last() }
+  if font-mode == "system" {
+    if system != none { return system }
+    return names.last()
+  }
+  names
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
-  stretch-abstract: auto, volume: none, font: if builtin { "Libertinus Serif" } else { "Times New Roman" }, corresponding: 0,
+  stretch-abstract: auto, volume: none, font: families("serif", system: "Times New Roman"), corresponding: 0,
   body,
 ) = {
   set document(title: title, keywords: keywords, author: if review { () } else { authors.map(a => a.name) })
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
+  show math.equation: set text(font: families("equation"))
+  show raw: set text(font: families("mono"))
   set par(justify: true, leading: 5.18pt, spacing: 11.16pt)
   let short = if running-title == none { title } else { running-title }
   set columns(gutter: .25in)
@@ -135,6 +153,6 @@
     if stretch { v(1fr) }
   }
   // Approximate the kit’s word spacing in justified Times text.
-  set text(spacing: 94%) if font == "Times New Roman"
+  set text(spacing: 94%) if font == "Times New Roman" or font == font-order.serif
   body
 }

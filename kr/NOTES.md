@@ -15,9 +15,19 @@ The [KR 2026 submission instructions](https://kr.org/KR2026/submission.html) pro
 #proof[This follows from the definition of a strict order.]
 ```
 
+## Automatic font selection
+
+The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
+
+- Body uses Nimbus Roman → TeX Gyre Termes → Times New Roman → Liberation Serif → Libertinus Serif.
+- Monospace uses TeX Gyre Cursor → Courier New → DejaVu Sans Mono.
+- Math uses Latin Modern Math → New Computer Modern Math.
+
+No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
+
 ## Native LaTeX differences
 
-The same anonymous manuscript produced two US Letter pages in pdfLaTeX with `kr.sty` and Typst 0.15.1 with Times New Roman. Body text uses a 10.96-point baseline interval. Section and subsection numbers use the kit's one-em gap. Third-level headings run into the next paragraph in plain manuscript text. The positions below are PDF points from the top of each page.
+The same anonymous manuscript produced two US Letter pages in pdfLaTeX with `kr.sty` and Typst 0.15.1 with TeX Gyre Termes. Body text uses a 10.96-point baseline interval. Section and subsection numbers use the kit's one-em gap. Third-level headings run into the next paragraph in plain manuscript text. The positions below are PDF points from the top of each page.
 
 | Baseline | Page | LaTeX | Typst |
 | --- | --- | ---: | ---: |

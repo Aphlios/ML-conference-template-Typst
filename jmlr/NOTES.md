@@ -2,13 +2,19 @@
 
 References include the [journal submission policy](https://www.jmlr.org/author-info.html), [formatting instructions](https://www.jmlr.org/format/format.html), and [jmlr2e class and sample](https://github.com/JmlrOrg/jmlr-style-file). The journal requires its LaTeX style for submission.
 
-The 6 × 8.5 in body is set in Computer Modern. The sample places the first-page header at 48.0 PDF points, title baseline at 112.8 and first author at 143.9. Even running heads show surnames and odd heads show the short title. The example uses New Computer Modern. To use TeX Live Latin Modern, run
-
-```sh
-typst compile --input lm-fonts=tex --font-path "$(dirname "$(kpsewhich lmsans10-bold.otf)")" main.typ lm.pdf
-```
+The 6 × 8.5 in body is set in Computer Modern. The sample places the first-page header at 48.0 PDF points, title baseline at 112.8 and first author at 143.9. Even running heads show surnames and odd heads show the short title.
 
 The journal example retains author names. Use `anonymous: true` separately to hide them. Set `short-authors` for compound surnames. With `review: false`, add the confirmed `editor`, `volume`, `year`, `history` (date line) and `article-url` only after assignment. The footer uses the sample's CC BY 4.0 license when a publication year and authors are supplied. Verify the license for your paper. Font metrics, email capitals and the author–year citation format approximate the published style.
+
+## Automatic font selection
+
+The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
+
+- Body uses Latin Modern Roman → New Computer Modern.
+- Monospace uses Latin Modern Mono → Courier New → DejaVu Sans Mono.
+- Math uses Latin Modern Math → New Computer Modern Math.
+
+No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
 ## Native LaTeX differences
 

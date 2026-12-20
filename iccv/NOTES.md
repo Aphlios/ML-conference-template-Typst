@@ -5,13 +5,24 @@ The latest ICCV-specific kit located was the [2025 author kit](https://media.eve
 Run `typst compile main.typ` for a review draft. Replace `paper-id` with your submission identifier. It appears in the two corners, the confidentiality notice and the author area. Use `typst compile --input mode=final main.typ final.pdf` for a proof with author details and no review marks.
 
 - Keep `cvf.csl` with `lib.typ` for numeric citations and full author names in the alphabetized reference list.
-- The default `serif`, `sans` and `mono` families are Times New Roman, Arial and Courier New.
+- Set `serif`, `sans` and `mono` in `paper.with` to override the default font lists.
 - The type area measures 6.875 × 8.875 inches with a 0.3125-inch gutter. The one-line-title review sample reproduces the compiled kit's title, ID and abstract heading baselines at 116.9, 183.7 and 224.7 PDF points from the top.
 - Page links after each entry point to the first citation on each cited page. Set `backrefs: false` in `paper.with` to hide these links. Keep the bundled `cvf.csl` paired with the template, as it supplies citation keys to the page-link code.
 
+## Automatic font selection
+
+The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
+
+- Body uses Nimbus Roman → TeX Gyre Termes → Times New Roman → Liberation Serif → Libertinus Serif.
+- Sans serif uses Nimbus Sans → TeX Gyre Heros → Arial → Libertinus Serif.
+- Monospace uses TeX Gyre Cursor → Courier New → DejaVu Sans Mono.
+- Math uses Latin Modern Math → New Computer Modern Math.
+
+No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
+
 ## Native LaTeX differences
 
-The same review manuscript occupies two US Letter pages in both engines using the default fonts. The chart follows subsection 3.1 in both versions. Its caption begins at 214.5 points in Typst and 214.2 in LaTeX. Set `placement: auto` to let a figure float. The line counters end at 99 in Typst and 100 in LaTeX. Typst numbers paragraph lines and uses its own page-breaking rules. Display math, hyphenation and floating figures can shift the rulers. The local CSL approximates the kit's BibTeX output. Capitalization of hyphenated words and formatting of uncommon entry types can differ. The page links assume ordinary, continuously numbered pages.
+The same review manuscript occupies two US Letter pages in both engines using the TeX Live fonts listed above. The chart follows subsection 3.1 in both versions. Its caption begins at 214.5 points in Typst and 214.2 in LaTeX. Set `placement: auto` to let a figure float. The line counters end at 99 in Typst and 100 in LaTeX. Typst numbers paragraph lines and uses its own page-breaking rules. Display math, hyphenation and floating figures can shift the rulers. The local CSL approximates the kit's BibTeX output. Capitalization of hyphenated words and formatting of uncommon entry types can differ. The page links assume ordinary, continuously numbered pages.
 
 Use the official kit for submission. This unofficial template is for drafting and visual checks.
 

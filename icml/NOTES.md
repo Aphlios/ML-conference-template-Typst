@@ -8,6 +8,16 @@ The named preview deduplicates affiliation strings. Set `corresponding` to the z
 
 Keep `icml.csl` beside the manuscript. The official kit specifies its own style and Type 1 font workflow. Typst uses embedded OpenType fonts. Check bibliography, float order, line breaks and footnotes when moving the draft to the official source.
 
+## Automatic font selection
+
+The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
+
+- Body uses Nimbus Roman → TeX Gyre Termes → Times New Roman → Liberation Serif → Libertinus Serif.
+- Monospace uses TeX Gyre Cursor → Courier New → DejaVu Sans Mono.
+- Math uses Latin Modern Math → New Computer Modern Math.
+
+No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
+
 ## Native LaTeX differences
 
 The two gaps around the abstract share spare space in the first column. With `stretch-abstract: auto`, a one-page draft or an excessive gap after a forced break uses compact spacing. Set it to `false` to keep compact spacing, or `true` to force stretching. The rule above the affiliations is at 654.6 points in both samples. The affiliation block is a bottom float. Its interaction with other footnotes differs from TeX. Author–year citations use an ampersand and the bibliography uses surname-first initials.

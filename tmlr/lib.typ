@@ -1,20 +1,38 @@
 // TMLR uses Latin Modern with bold sans-serif display type.
 #let bib-style = read("tmlr.csl", encoding: none)
-#let lm = sys.inputs.at("lm-fonts", default: "") == "tex"
+// The last family in each list ships with Typst. The default searches in order.
+#let font-order = (
+  serif: ("Latin Modern Roman", "New Computer Modern"),
+  sans: ("Latin Modern Sans", "Arial", "Libertinus Serif"),
+  mono: ("Latin Modern Mono", "Courier New", "DejaVu Sans Mono"),
+  equation: ("Latin Modern Math", "New Computer Modern Math"),
+)
+#let font-mode = sys.inputs.at("fonts", default: "auto")
+#let builtin = font-mode == "builtin"
+#let lm = not builtin and sys.inputs.at("lm-fonts", default: "") == "tex"
+#let families(role) = {
+  let names = font-order.at(role)
+  if builtin { return names.last() }
+  if lm {
+    if role in ("equation", "mono") { return names.last() }
+    return names.first()
+  }
+  names
+}
 
-// Opt into bundled typefaces on machines without the default system fonts.
-#let builtin = sys.inputs.at("fonts", default: "") == "builtin"
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   publication-date: none, openreview: none, preprint: false,
-  font: if lm { "Latin Modern Roman" } else { "New Computer Modern" },
-  sans: if lm { "Latin Modern Sans" } else if builtin { "Libertinus Serif" } else { "Arial" },
+  font: families("serif"),
+  sans: families("sans"),
   body,
 ) = {
   let anonymous = review and not preprint
   set document(title: title, keywords: keywords, author: if anonymous { () } else { authors.map(a => a.name) })
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
+  show math.equation: set text(font: families("equation"))
+  show raw: set text(font: families("mono"))
   set par(justify: true, leading: 5.18pt, spacing: 11.16pt)
   let status = if anonymous { [Under review as submission to TMLR] } else if not preprint {
     [Published in Transactions on Machine Learning Research]

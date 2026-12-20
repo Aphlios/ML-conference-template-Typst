@@ -43,9 +43,9 @@ can improve the conditional success probability in either case.
 
 = Two query distributions
 
-For the uniform distribution each delay has probability $1/D$. For the
+For the uniform distribution each delay has probability $1\/D$. For the
 second distribution, called recent, the most recent position has probability
-$1/2$ and each of the other seven positions has probability $1/14$. We set
+$1\/2$ and each of the other seven positions has probability $1\/14$. We set
 $D = 8$ in both cases and evaluate the same reader at each window size.
 
 #figure(

@@ -6,18 +6,37 @@
   body
 }
 
-// Opt into bundled typefaces on machines without the default system fonts.
-#let builtin = sys.inputs.at("fonts", default: "") == "builtin"
+// The last family in each list ships with Typst. The default searches in order.
+#let font-order = (
+  serif: ("Nimbus Roman", "TeX Gyre Termes", "Times New Roman", "Liberation Serif", "Libertinus Serif"),
+  sans: ("Nimbus Sans", "TeX Gyre Heros", "Arial", "Libertinus Serif"),
+  mono: ("TeX Gyre Cursor", "Courier New", "DejaVu Sans Mono"),
+  equation: ("Latin Modern Math", "New Computer Modern Math"),
+)
+#let font-mode = sys.inputs.at("fonts", default: "auto")
+#let builtin = font-mode == "builtin"
+#let families(role, system: none) = {
+  let names = font-order.at(role)
+  if builtin { return names.last() }
+  if font-mode == "system" {
+    if system != none { return system }
+    return names.last()
+  }
+  names
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
-  font: if builtin { "Libertinus Serif" } else { "Times New Roman" },
-  sans: if builtin { "Libertinus Serif" } else { "Arial" },
-  mono: if builtin { "DejaVu Sans Mono" } else { "Courier New" },
+  font: families("serif", system: "Times New Roman"),
+  sans: families("sans", system: "Arial"),
+  mono: families("mono", system: "Courier New"),
   body,
 ) = {
   set document(title: title, keywords: keywords, author: if review { () } else { authors.map(a => a.name) })
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
+  show math.equation: set text(font: families("equation"))
+  show raw: set text(font: mono)
   set par(justify: true, leading: 4.18pt, spacing: 10.16pt)
   let status = if review [Under review] else [Published]
   set page(
@@ -54,7 +73,7 @@
     caps(it.body)
   })
   set footnote.entry(separator: line(length: 144pt, stroke: .4pt))
-  show footnote.entry: set text(size: 8pt)
+  show footnote.entry: set text(size: 8.966pt)
   show figure: set par(spacing: 2pt)
   set figure.caption(separator: [: ])
   set figure(gap: 9pt)
@@ -85,6 +104,6 @@
   // column a column break has the effect of a physical page break.
   show pagebreak: it => colbreak(weak: it.weak)
   // Allow for the wider sentence spaces in TeX prose.
-  set text(spacing: 110%) if font == "Times New Roman"
+  set text(spacing: 110%) if font == "Times New Roman" or font == font-order.serif
   columns(1, body)
 }

@@ -2,18 +2,37 @@
 #let bib-style = read("lncs.csl", encoding: none)
 #let review-blue = rgb("#1f7dd9")
 
-// Opt into bundled typefaces on machines without the default system fonts.
-#let builtin = sys.inputs.at("fonts", default: "") == "builtin"
+// The last family in each list ships with Typst. The default searches in order.
+#let font-order = (
+  serif: ("Latin Modern Roman", "New Computer Modern"),
+  sans: ("Latin Modern Sans 8", "Latin Modern Sans", "Arial", "Libertinus Serif"),
+  mono: ("Latin Modern Mono 9", "Latin Modern Mono", "Courier New", "DejaVu Sans Mono"),
+  equation: ("Latin Modern Math", "New Computer Modern Math"),
+)
+#let font-mode = sys.inputs.at("fonts", default: "auto")
+#let builtin = font-mode == "builtin"
+#let families(role, system: none) = {
+  let names = font-order.at(role)
+  if builtin { return names.last() }
+  if font-mode == "system" {
+    if system != none { return system }
+    return names.last()
+  }
+  names
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
-  running-authors: none, serif: "New Computer Modern", sans: if builtin { "Libertinus Serif" } else { "Arial" },
-  backrefs: auto, orcid-icon: none,
+  running-authors: none, serif: families("serif"), sans: families("sans", system: "Arial"),
+  mono: families("mono"), backrefs: auto, orcid-icon: none,
   body,
 ) = {
   let backrefs = if backrefs == auto { review } else { backrefs }
   set document(title: title, author: if review { () } else { authors.map(a => a.name) })
   set text(font: serif, size: 9.963pt, lang: "en", top-edge: .7em, bottom-edge: 0pt, overhang: false)
+  show math.equation: set text(font: families("equation"))
+  show raw: set text(font: mono)
   set par(leading: .5em, spacing: .5em, justify: true, first-line-indent: 15pt)
   let page-width = if review { 146mm } else { 8.5in }
   let page-height = if review { 217mm } else { 11in }
@@ -130,7 +149,7 @@
   }
   show bibliography: set text(size: 8.966pt)
   show bibliography: set par(leading: 4.7pt, spacing: 5.7pt, first-line-indent: 0pt)
-  show footnote.entry: set text(size: 8pt)
+  show footnote.entry: set text(size: 8.966pt)
   set math.equation(numbering: "(1)")
   show math.equation.where(block: true): set block(above: 10pt, below: 10pt)
 
@@ -192,7 +211,7 @@
         let emails = authors.filter(a => a.affiliation == institution and a.email != "")
         if emails.len() > 0 {
           linebreak()
-          text(font: "DejaVu Sans Mono", size: 8pt, emails.map(a => a.email).join(", "))
+          text(font: mono, size: 8.966pt, emails.map(a => a.email).join(", "))
         }
       }
     }

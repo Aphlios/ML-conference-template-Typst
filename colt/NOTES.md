@@ -14,9 +14,19 @@ The [COLT 2026 author instructions](https://www.learningtheory.org/colt2026/cfp.
 #proof[Subtract $x$ from both sides.]
 ```
 
+## Automatic font selection
+
+The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
+
+- Body uses Nimbus Roman → TeX Gyre Termes → Times New Roman → Liberation Serif → Libertinus Serif.
+- Monospace uses TeX Gyre Cursor → Courier New → DejaVu Sans Mono.
+- Math uses Latin Modern Math → New Computer Modern Math.
+
+No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
+
 ## Native LaTeX differences
 
-The official sample requests 12pt from `colt2026.cls`. Its PMLR class actually emits a 10.91 PDF-point body on 13.55-point lines. The Typst template uses these measured dimensions and a six-inch text width. The same anonymous example produced three US Letter pages in both pdfLaTeX and Typst 0.15.1 with Times New Roman.
+The official sample requests 12pt from `colt2026.cls`. Its PMLR class actually emits a 10.91 PDF-point body on 13.55-point lines. The Typst template uses these measured dimensions and a six-inch text width. The same anonymous example produced three US Letter pages in both pdfLaTeX and Typst 0.15.1 with TeX Gyre Termes.
 
 | Baseline from page top in PDF points | Page | LaTeX | Typst |
 | --- | --- | ---: | ---: |

@@ -30,6 +30,17 @@ Edit the `answers` array at the end of `main.typ`. Entries are ordered pairs of 
 
 The US Letter body is 5.5 × 9 in with 10 TeX point Times and approximately 11 TeX point line spacing. For a one-line title the 4 pt top bar starts at 79.2 PDF points and the title baseline is at 113.0. The abstract is inset by half an inch per side. The footer changes after page one. Differences from LaTeX include line numbering around equations, font metrics, float placement and citation details. The example uses numeric citations.
 
+## Automatic font selection
+
+The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
+
+- Body uses Nimbus Roman → TeX Gyre Termes → Times New Roman → Liberation Serif → Libertinus Serif.
+- Sans serif uses Nimbus Sans → TeX Gyre Heros → Arial → Libertinus Serif.
+- Monospace uses Latin Modern Mono → Courier New → DejaVu Sans Mono.
+- Math uses Latin Modern Math → New Computer Modern Math.
+
+No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
+
 ## Native LaTeX differences
 
 The example uses numbered citations in order of first appearance, following the test driver's choice of `unsrtnat`. Names in the bibliography are spelled out. The equation remains on page one and both samples end on line 70. Review numbers skip the interiors of figures and tables. Math glyphs, breaks around equations, capitalized compound titles and DOI wrapping can still differ. The tests omit the submission checklist in both engines.

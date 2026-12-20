@@ -25,13 +25,16 @@ This unofficial preview omits unassigned publication identifiers and legal
 notices. Check the current call and use the publisher's production sources
 when required.
 
-The standalone example uses the bundled Libertinus Serif. To match the ACM
-text and display fonts more closely with a TeX Live installation, run
+## Automatic font selection
 
-```sh
-typst compile --input acm-fonts=tex \
-  --font-path "$(dirname "$(kpsewhich LinBiolinum_RB.otf)")" main.typ acm.pdf
-```
+The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
+
+- Body uses Linux Libertine O → Libertinus Serif.
+- Display uses Linux Biolinum O → Libertinus Sans → Libertinus Serif.
+- Monospace uses Inconsolatazi4 → Inconsolata → DejaVu Sans Mono.
+- Math uses Libertinus Math → New Computer Modern Math.
+
+No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
 ## Native LaTeX differences
 

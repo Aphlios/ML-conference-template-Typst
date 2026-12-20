@@ -6,6 +6,17 @@ The first sheet is a cover with keywords, summary and contextualized contributio
 
 In review, the manuscript starts on the next sheet with logical page number 1, alternating running heads and line numbers. Named mode removes the headers, rules, visible pagination and line numbers, leaving pagination to RLJ. The title baselines in the review reference are 84.8 pt on the cover and 101.6 pt on the first manuscript page. The two panels and the main text use the 5.5 in measure. Math, list spacing, line numbering near figures and citation punctuation can differ from LaTeX.
 
+## Automatic font selection
+
+The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
+
+- Body uses Nimbus Roman → TeX Gyre Termes → Times New Roman → Liberation Serif → Libertinus Serif.
+- Sans serif uses Nimbus Sans → TeX Gyre Heros → Arial → Libertinus Serif.
+- Monospace uses TeX Gyre Cursor → Courier New → DejaVu Sans Mono.
+- Math uses Latin Modern Math → New Computer Modern Math.
+
+No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
+
 ## Native LaTeX differences
 
 The comparison includes the cover. The first text page is physical sheet 2. The sample ends at line 70 in both versions. The Typst panels use local block styling and the equation sits about six points higher in this example. The bibliography uses full names and an uppercase DOI label. Check the cover height and reference wrapping after changing fonts or contributions.

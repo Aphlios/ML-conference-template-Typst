@@ -11,9 +11,19 @@ The [ICAPS-27 call for papers](https://icaps27.icaps-conference.org/calls/cfp/) 
 
 The named preview reserves space for a rights statement without claiming a particular license. Before release, confirm the wording with the proceedings team and supply it through `notice`.
 
+## Automatic font selection
+
+The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
+
+- Body uses TeXGyreTermesX → TeX Gyre Termes → Times New Roman → Liberation Serif → Libertinus Serif.
+- Monospace uses TeX Gyre Cursor → Courier New → DejaVu Sans Mono.
+- Math uses Latin Modern Math → New Computer Modern Math.
+
+No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
+
 ## Native LaTeX differences
 
-The same anonymous example produced two US Letter pages in pdfLaTeX with the October `aaai2027.sty` and Typst 0.15.1 with Times New Roman. The 3.3125-inch columns are separated by 0.375 inches. Body baselines are 10.96 PDF points apart. The measured positions below are PDF points from the top of each page, rounded to one decimal.
+The same anonymous example produced two US Letter pages in pdfLaTeX with the October `aaai2027.sty` and Typst 0.15.1 with TeXGyreTermesX. The 3.3125-inch columns are separated by 0.375 inches. Body baselines are 10.96 PDF points apart. The measured positions below are PDF points from the top of each page, rounded to one decimal.
 
 | Baseline | Page | LaTeX | Typst |
 | --- | --- | ---: | ---: |

@@ -54,9 +54,25 @@ Coverage follows the [reference Overview](https://github.com/daskol/typst-templa
 
 ## Fonts and fidelity
 
-For the default setup, install Times New Roman, Arial and Courier New. Several templates use Typst's bundled New Computer Modern or Libertinus Serif. For a portable build with only bundled fonts, add `--input fonts=builtin`. The fallback can change line and page breaks.
+The `paper` show rule applies each layout's font priorities automatically. For an existing document, import `paper` and call `#show: paper.with(title: [My Paper])`. Both steps are included in `main.typ`. See each folder's `NOTES.md` for all fallback families, including math and monospace.
 
-The checked-in previews use TeX Live's Linux Libertine and Biolinum for the ACM family, and Latin Modern for JMLR and TMLR. See the venue notes for individual font switches. Publisher identifiers, license notices and editorial data require verification. Math spacing, float positions, last-column balancing, references and PDF metadata may differ from the official output. In particular, the IJCAI and KR previews omit publisher-specific PDF tags.
+| Layouts | Text used for the TeX Live comparison | Math |
+| --- | --- | --- |
+| AAAI, ICAPS | TeXGyreTermesX | Latin Modern Math |
+| COLT, CVPR, ICCV, ICLR, ICML, IJCAI, KR, NeurIPS, RLJ | TeX Gyre Termes | Latin Modern Math |
+| AAMAS, KDD, SIGGRAPH, WWW | Linux Libertine O and Linux Biolinum O | Libertinus Math |
+| ECCV, JMLR, TMLR | Latin Modern Roman and, where needed, Latin Modern Sans | Latin Modern Math |
+
+Typst selects available fonts by name. It does not download fonts. Check `typst fonts`, pass a local directory with `--font-path`, or make the fonts available to the web project. Typst 0.15 may warn about absent candidates even when an earlier font is selected. For a build without optional font lookups, use `--input fonts=builtin`. Changing fonts can affect line breaks and page counts.
+
+Publisher identifiers, license notices and editorial data require verification. Math spacing, float positions, last-column balancing, references and PDF metadata may differ from the official output. In particular, the IJCAI and KR previews omit publisher-specific PDF tags.
+
+For example, to make the TeX Live families available to NeurIPS on macOS or Linux, run the following from the repository root. Font choice is still automatic.
+
+```sh
+otf="$(kpsewhich -var-value=TEXMFDIST)/fonts/opentype/public"
+typst compile --font-path "$otf/tex-gyre" --font-path "$otf/lm" --font-path "$otf/lm-math" neurips/main.typ draft.pdf
+```
 
 ## Comparison with native LaTeX
 
@@ -70,7 +86,7 @@ With Python 3.10+, [PyMuPDF](https://pypi.org/project/PyMuPDF/) and Typst instal
 python3 scripts/check.py --builtin
 ```
 
-The suite builds 36 paper PDFs in `build/`. It rejects compiler warnings and checks page dimensions, title baselines, sample author visibility in the PDF and metadata, key content, off-page text, selected review rulers and the RLJ cover. It rasterizes every page. To rebuild the gallery on a machine with the system fonts and TeX Live, run `python3 scripts/check.py --tex --thumbs --out previews`.
+The suite builds 36 paper PDFs in `build/`. The bundled-font run rejects every compiler warning. Automatic runs report missing optional faces and reject other warnings. The suite checks page dimensions, title baselines, sample author visibility in the PDF and metadata, key content, off-page text, selected review rulers and the RLJ cover. It rasterizes every page. To rebuild the gallery with TeX Live and verify the embedded faces, run `python3 scripts/check.py --tex --thumbs --out previews`.
 
 ## License
 

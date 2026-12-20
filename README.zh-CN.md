@@ -58,8 +58,24 @@ typst watch neurips/main.typ draft.pdf
 
 ## 字体和复测
 
-默认字体包括 Times New Roman、Arial 和 Courier New。缺少系统字体时，可在编译命令加上 `--input fonts=builtin`，使用 Typst 内置字体。换字体可能改变断行和页数。仓库里的 ACM 系列和 JMLR、TMLR 预览使用了 TeX Live 中对应的字体，重建方法见各目录的说明。
+`main.typ` 已包含 `#import` 和 `#show: paper.with(...)`。应用模板后，Typst 会按会议分别选择正文、标题、行号、等宽文字和数学字体。每个目录的 `NOTES.md` 都列出了完整的字体顺序。
 
-在已安装 Python 3.10 或更高版本、PyMuPDF 和 Typst 的环境中，运行 `python3 scripts/check.py --builtin` 即可生成并复测 36 份 PDF。每份都会检查编译警告、纸张尺寸、文字越界、标题位置和作者显示等项目。双栏末页平衡、公式间距、浮动位置、参考文献和出版元数据仍可能与官方输出不同。IJCAI 和 KR 预览不含出版方的专用 PDF 标记。
+| 模板 | 本次 TeX Live 对照使用的正文字体 | 数学字体 |
+| --- | --- | --- |
+| AAAI、ICAPS | TeXGyreTermesX | Latin Modern Math |
+| COLT、CVPR、ICCV、ICLR、ICML、IJCAI、KR、NeurIPS、RLJ | TeX Gyre Termes | Latin Modern Math |
+| AAMAS、KDD、SIGGRAPH、WWW | Linux Libertine O，标题用 Linux Biolinum O | Libertinus Math |
+| ECCV、JMLR、TMLR | Latin Modern Roman | Latin Modern Math |
+
+模板只选用编译环境中可见的字体，不会自动下载。可用 `typst fonts` 查看本地字体，或用 `--font-path` 指定字体目录。网页版可使用项目中可见的字体。Typst 0.15 可能提示部分备选字体缺失，即使首选字体已生效。需要完全使用内置字体时，加上 `--input fonts=builtin`。字体变化可能影响断行和页数。
+
+例如，macOS 或 Linux 上安装了 TeX Live 时，可以在仓库根目录执行以下命令，让 NeurIPS 自动选用其中的字体。
+
+```sh
+otf="$(kpsewhich -var-value=TEXMFDIST)/fonts/opentype/public"
+typst compile --font-path "$otf/tex-gyre" --font-path "$otf/lm" --font-path "$otf/lm-math" neurips/main.typ draft.pdf
+```
+
+在已安装 Python 3.10 或更高版本、PyMuPDF 和 Typst 的环境中，运行 `python3 scripts/check.py --builtin` 即可生成并复测 36 份 PDF。用 `python3 scripts/check.py --tex` 可复测 TeX Live 字体并核对 PDF 内嵌字体。内置字体模式不允许编译警告，自动模式单独报告缺失的备选字体。每份还会检查纸张尺寸、文字越界、标题位置和作者显示等项目。双栏末页平衡、公式间距、浮动位置、参考文献和出版元数据仍可能与官方输出不同。IJCAI 和 KR 预览不含出版方的专用 PDF 标记。
 
 项目沿用 [MIT 许可证](LICENSE)。引用样式的来源和许可见[第三方声明](THIRD_PARTY.md)。示例论文由 OpenAI Codex 生成，署名及单位均为虚构。

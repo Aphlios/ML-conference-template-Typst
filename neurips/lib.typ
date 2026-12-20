@@ -1,15 +1,32 @@
 // NeurIPS 2026, using the dimensions of neurips_2026.sty in PDF points.
 #let bib-style = read("natbib.csl", encoding: none)
 
-// Opt into bundled typefaces on machines without the default system fonts.
-#let builtin = sys.inputs.at("fonts", default: "") == "builtin"
+// The last family in each list ships with Typst. The default searches in order.
+#let font-order = (
+  serif: ("Nimbus Roman", "TeX Gyre Termes", "Times New Roman", "Liberation Serif", "Libertinus Serif"),
+  sans: ("Nimbus Sans", "TeX Gyre Heros", "Arial", "Libertinus Serif"),
+  mono: ("Latin Modern Mono", "Courier New", "DejaVu Sans Mono"),
+  equation: ("Latin Modern Math", "New Computer Modern Math"),
+)
+#let font-mode = sys.inputs.at("fonts", default: "auto")
+#let builtin = font-mode == "builtin"
+#let families(role, system: none) = {
+  let names = font-order.at(role)
+  if builtin { return names.last() }
+  if font-mode == "system" {
+    if system != none { return system }
+    return names.last()
+  }
+  names
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   preprint: false, track: "main", workshop-title: none, anonymous: auto,
-  font: if builtin { "Libertinus Serif" } else { "Times New Roman" },
-  sans: if builtin { "Libertinus Serif" } else { "Arial" },
-  mono: if builtin { "DejaVu Sans Mono" } else { "Courier New" },
+  font: families("serif", system: "Times New Roman"),
+  sans: families("sans", system: "Arial"),
+  mono: families("mono", system: "Courier New"),
   body,
 ) = {
   let conference = [40th Conference on Neural Information Processing Systems (NeurIPS 2026).]
@@ -41,6 +58,8 @@
     },
   )
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
+  show math.equation: set text(font: families("equation"))
+  show raw: set text(font: mono)
   set par(justify: true, leading: 4.16pt, spacing: 9.63pt)
   set math.equation(numbering: "(1)")
   show math.equation.where(block: true): set block(above: 3.5pt, below: 8pt)
@@ -71,7 +90,6 @@
   show footnote.entry: set par(leading: 4pt)
   show bibliography: set text(size: 9pt)
   show bibliography: set par(leading: 3.9pt, spacing: 11.8pt)
-  show par.line: set text(font: sans, size: 6pt, weight: "regular")
 
   // The title rules sit at 79.2 and 132.4 pt for a single-line title.
   block(width: 100%, inset: (top: 7.2pt), below: 16.8pt, {
@@ -97,7 +115,10 @@
     v(33pt)
     text(weight: "bold", size: 11.955pt)[Abstract]
   })
-  set par.line(numbering: "1", number-margin: left, number-align: right, number-clearance: 10pt) if submission
+  set par.line(
+    numbering: n => text(font: sans, size: 5.978pt, weight: "regular", str(n)),
+    number-margin: left, number-align: right, number-clearance: 9.96pt,
+  ) if submission
   pad(bottom: 15.6pt, x: 36pt, abstract)
   // Keep first-page floats below the title and abstract. Within this single
   // column a column break has the effect of a physical page break.

@@ -1,12 +1,30 @@
 // Journal of Machine Learning Research. Journal metadata is supplied by the editor.
 #let bib-style = read("references.csl", encoding: none)
-#let lm = sys.inputs.at("lm-fonts", default: "") == "tex"
+// The last family in each list ships with Typst. The default searches in order.
+#let font-order = (
+  serif: ("Latin Modern Roman", "New Computer Modern"),
+  mono: ("Latin Modern Mono", "Courier New", "DejaVu Sans Mono"),
+  equation: ("Latin Modern Math", "New Computer Modern Math"),
+)
+#let font-mode = sys.inputs.at("fonts", default: "auto")
+#let builtin = font-mode == "builtin"
+#let lm = not builtin and sys.inputs.at("lm-fonts", default: "") == "tex"
+#let families(role) = {
+  let names = font-order.at(role)
+  if builtin { return names.last() }
+  if lm {
+    if role in ("equation", "mono") { return names.last() }
+    return names.first()
+  }
+  names
+}
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   editor: auto, volume: none, year: none, history: none, article-url: none,
   short-authors: none, anonymous: false,
-  font: if lm { "Latin Modern Roman" } else { "New Computer Modern" },
+  font: families("serif"),
   body,
 ) = {
   assert(volume == none or year != none, message: "Supply year together with volume.")
@@ -17,6 +35,8 @@
   }
   set document(title: title, keywords: keywords, author: if anonymous { () } else { names })
   set text(font: font, size: 10.91pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
+  show math.equation: set text(font: families("equation"))
+  show raw: set text(font: families("mono"))
   set par(justify: true, leading: 6.13pt, spacing: 9.13pt, first-line-indent: 16.9pt)
   set page(
     paper: "us-letter", margin: (x: 1.25in, top: 90.8pt, bottom: 89pt),
