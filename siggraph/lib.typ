@@ -1,0 +1,167 @@
+// SIGGRAPH 2027 — acmtog layout. See NOTES.md for the official sources.
+#let bib-style = read("siggraph.csl", encoding: none)
+#let publication = [ACM Trans. Graph.]
+
+// The bundled serif font keeps this folder usable in a stock Typst install.
+#let tex-fonts = sys.inputs.at("acm-fonts", default: "") == "tex"
+#let serif = if tex-fonts { "Linux Libertine O" } else { "Libertinus Serif" }
+#let display = if tex-fonts { "Linux Biolinum O" } else { serif }
+
+// acmart places a continuous ruler in each outer margin, including beside
+// illustrations, the full-width title, and blank space.
+#let rulers = context {
+  let page-no = counter(page).get().first()
+  let count = 57
+  let y = 87.1pt + if page-no > 1 { 0.9pt } else { 0pt }
+  set text(fill: rgb("#ff0000"), size: 5.98pt, top-edge: "baseline", bottom-edge: "baseline")
+  for (side, x) in (25.8pt, 580.1pt).enumerate() {
+    let start = (2 * (page-no - 1) + side) * count + 1
+    for i in range(count) {
+      place(top + left, dx: x, dy: y + i * 10.959pt, str(start + i))
+    }
+  }
+}
+
+#let paper(
+  title: [], authors: (), abstract: [], keywords: (), review: true,
+  paper-id: "0000", running-title: none,
+  concepts: none, doi: none,
+  teaser: none, journal: publication,
+  rights: none, print-reference: true, body,
+) = {
+  let names = authors.map(a => a.name)
+  let byline = if review { [Anonymous Author(s)] } else { names.join(", ", last: " and ") }
+  let short-title = if running-title == none { title } else { running-title }
+  let plain-title = if type(title) == str { title } else if title.func() == text { title.text } else { "" }
+  let title-end = if plain-title.ends-with(regex("[.?!]$")) {
+    []
+  } else {
+    [.]
+  }
+  set document(title: title, author: if review { () } else { names }, keywords: keywords)
+  set text(font: serif, size: 8.97pt, top-edge: 0.7em, bottom-edge: -0.2em, lang: "en")
+  set par(
+    justify: true, leading: 2.89pt, spacing: 2.89pt,
+    first-line-indent: 8.97pt,
+  )
+  set columns(gutter: 23.91pt)
+
+  let short-authors = if review { [Anon. Submission Id: #paper-id] }
+    else if names.len() > 2 { [#names.first() et al.] }
+    else { byline }
+  set page(
+    paper: "us-letter", columns: 2,
+    margin: (x: 51.8pt, top: 82.2pt, bottom: 98.7pt),
+    background: if review { rulers },
+    header-ascent: 19.3pt,
+    header: context {
+      set text(font: display, size: 6.97pt)
+      let n = counter(page).get().first()
+      if n > 1 {
+        if calc.even(n) {
+          [#if review [#n #h(0.8em) • #h(0.8em)]#short-authors]
+        } else {
+          align(right)[#short-title#if review [#h(0.8em) • #h(0.8em) #n]]
+        }
+      }
+    },
+    footer-descent: 17.75pt,
+    footer: context {
+      set text(size: 6.97pt)
+      let n = counter(page).get().first()
+      align(if calc.odd(n) { right } else { left })[
+        #journal#if review [ Submission ID: #paper-id • #n]
+      ]
+    },
+  )
+
+  set heading(numbering: "1.1")
+  show heading: set par(first-line-indent: 0pt, justify: false)
+  show heading: set text(font: display, size: 9.96pt, weight: "regular")
+  show heading: it => block(sticky: true, above: 12pt, below: 5.2pt, context {
+    let num = if it.numbering != none {
+      counter(heading).display(it.numbering) + h(1em)
+    }
+    if it.level < 3 {
+      num
+      it.body
+    } else {
+      text(font: display, size: 8.97pt, weight: "regular", style: "italic")[#num#it.body.]
+    }
+  })
+  show figure: set block(above: 9pt, below: 9pt)
+  show figure.where(kind: table): set figure.caption(position: top)
+  show figure.where(kind: image): set figure(supplement: [Fig.])
+  set figure.caption(separator: [. #h(0.25em)])
+  show figure.caption: set text(font: display, size: 7.97pt)
+  show figure.caption: set par(leading: 2.79pt)
+  show figure.caption: set par(first-line-indent: 0pt, justify: false)
+  show bibliography: set text(size: 7.97pt)
+  show bibliography: set par(first-line-indent: 0pt, leading: 1.79pt, spacing: 1.79pt)
+  set math.equation(numbering: "(1)")
+  show ref: it => {
+    let equation = it.element != none and it.element.func() == math.equation
+    if equation and it.form == "normal" and it.supplement == auto and it.element.numbering == "(1)" {
+      link(it.target)[Equation~#numbering("(1)", ..counter(math.equation).at(it.target))]
+    } else {
+      it
+    }
+  }
+
+  place(top + left, float: true, scope: "parent", clearance: 5.9pt, {
+    set text(font: display)
+    set par(justify: false, first-line-indent: 0pt, leading: 8.19pt, spacing: 0pt)
+    text(size: 17.22pt, top-edge: 8.3pt, title)
+    v(9.05pt)
+    set text(size: 11.96pt)
+    set par(leading: 3.19pt, spacing: 3.19pt)
+    if review {
+      [ANONYMOUS AUTHOR(S) #linebreak() SUBMISSION ID: #paper-id]
+    } else {
+      for a in authors {
+        par[#upper(a.name), #text(size: 9.96pt, a.affiliation)]
+      }
+    }
+    if teaser != none {
+      v(9pt)
+      teaser
+    }
+  })
+
+  // Reserve bottom-of-column space for publication details without
+  // assigning a license or a DOI to an unpublished draft.
+  place(bottom + left, float: true, clearance: 7pt, block(width: 100%, {
+    set text(size: 6.97pt)
+    set par(leading: 1.7pt, spacing: 2pt, first-line-indent: 0pt)
+    line(length: 100%, stroke: 0.4pt)
+    if rights != none { rights; parbreak() }
+    [_#journal._]
+    if not review {
+      let emails = authors.map(a => a.at("email", default: "")).filter(e => e != "")
+      if emails.len() > 0 { [ Authors’ addresses: #emails.join(", ").] }
+    }
+    if doi != none { linebreak(); link("https://doi.org/" + doi) }
+  }))
+
+  {
+    set text(size: 7.97pt)
+    set par(leading: 2.79pt, spacing: 7.8pt, first-line-indent: 0pt)
+    abstract
+    if concepts != none { par[*CCS Concepts:* #concepts] }
+    if keywords.len() > 0 { par[Additional Key Words and Phrases: #keywords.join(", ")] }
+  }
+  if print-reference {
+    block(above: 7pt, {
+      set text(size: 7.97pt)
+      set par(leading: 2.79pt, first-line-indent: 0pt)
+      let pages = context {
+        let n = counter(page).final().first()
+        [#n #if n == 1 [page] else [pages].]
+      }
+      [*ACM Reference Format:* #linebreak()
+        #byline. 2027. #title#title-end #emph(journal) #pages]
+      if doi != none { [ #link("https://doi.org/" + doi)] }
+    })
+  }
+  body
+}

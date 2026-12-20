@@ -1,0 +1,130 @@
+// AAMAS 2027 — aamas layout. See NOTES.md for the official sources.
+#let bib-style = "association-for-computing-machinery"
+#let publication = [Proc. of the 26th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2027)]
+#let conference = [AAMAS 2027, 3–7 May 2027, Hanoi, Vietnam]
+
+// The bundled serif font keeps this folder usable in a stock Typst install.
+#let tex-fonts = sys.inputs.at("acm-fonts", default: "") == "tex"
+#let serif = if tex-fonts { "Linux Libertine O" } else { "Libertinus Serif" }
+#let display = if tex-fonts { "Linux Biolinum O" } else { serif }
+
+#let paper(
+  title: [], authors: (), abstract: [], keywords: (), review: true,
+  paper-id: "0000", running-title: none,
+  track: [Research Paper Track],
+  rights: none, print-reference: true, body,
+) = {
+  let names = authors.map(a => a.name)
+  let byline = if review { [Anonymous Author(s)] } else { names.join(", ", last: " and ") }
+  let plain-title = if type(title) == str { title } else if title.func() == text { title.text } else { "" }
+  let title-end = if plain-title.ends-with(regex("[.?!]$")) {
+    []
+  } else {
+    [.]
+  }
+  set document(title: title, author: if review { () } else { names }, keywords: keywords)
+  set text(font: serif, size: 8.97pt, top-edge: 0.7em, bottom-edge: -0.2em, lang: "en")
+  set par(
+    justify: true, leading: 2.89pt, spacing: 2.89pt,
+    first-line-indent: 9.96pt,
+  )
+  set columns(gutter: 23.91pt)
+  set page(
+    paper: "us-letter", columns: 2,
+    margin: (x: 53.8pt, top: 87.3pt, bottom: 82.7pt),
+    header-ascent: 18.6pt,
+    header: text(font: display, size: 6.97pt)[#track #h(1fr) #conference],
+  )
+
+  set heading(numbering: "1.1")
+  show heading: set par(first-line-indent: 0pt, justify: false)
+  show heading: set text(size: 10.91pt, weight: "bold")
+  show heading: it => block(sticky: true, above: 12pt, below: 5.2pt, context {
+    let num = if it.numbering != none {
+      counter(heading).display(it.numbering) + h(1em)
+    }
+    if it.level < 3 {
+      num
+      it.body
+    } else {
+      text(font: display, size: 8.97pt, weight: "regular", style: "italic")[#num#it.body.]
+    }
+  })
+  show figure: set block(above: 9pt, below: 9pt)
+  show figure.where(kind: table): set figure.caption(position: top)
+  show figure.caption: set text(size: 8.97pt, weight: "bold")
+  show figure.caption: set par(first-line-indent: 0pt, justify: false)
+  show bibliography: set text(size: 7.97pt)
+  show bibliography: set par(first-line-indent: 0pt, leading: 1.79pt, spacing: 1.79pt)
+  set math.equation(numbering: "(1)")
+  show ref: it => {
+    let equation = it.element != none and it.element.func() == math.equation
+    if equation and it.form == "normal" and it.supplement == auto and it.element.numbering == "(1)" {
+      link(it.target)[Equation~#numbering("(1)", ..counter(math.equation).at(it.target))]
+    } else {
+      it
+    }
+  }
+
+  place(top + center, float: true, scope: "parent", clearance: 10.4pt, {
+    set align(center)
+    set par(justify: false, first-line-indent: 0pt, leading: 8.19pt, spacing: 0pt)
+    text(font: display, size: 17.22pt, top-edge: 8.3pt, weight: "bold", title)
+    v(12.2pt)
+    set text(size: 11.96pt)
+    set par(leading: 3.19pt)
+    if review {
+      [#byline #linebreak() Submission Id: #paper-id]
+    } else if authors.len() > 0 {
+      // Center a short last row, including the common four-author case.
+      let width = if authors.len() == 4 { 2 } else { calc.min(3, authors.len()) }
+      for (i, row) in authors.chunks(width).enumerate() {
+        block(width: 100% * row.len() / width, above: if i == 0 { 0pt } else { 8pt }, below: 0pt, grid(
+          columns: (1fr,) * row.len(), column-gutter: 8pt,
+          ..row.map(a => {
+            set par(leading: 3pt)
+            a.name
+            set text(size: 9.96pt)
+            for item in (a.affiliation, a.at("location", default: ""), a.at("email", default: "")) {
+              if item != "" { linebreak(); item }
+            }
+          }),
+        ))
+      }
+    }
+  })
+
+  // Reserve bottom-of-column space for publication details without
+  // assigning a license or a DOI to an unpublished draft.
+  place(bottom + left, float: true, clearance: 7pt, block(width: 100%, {
+    set text(size: 6.97pt)
+    set par(leading: 1.7pt, spacing: 2pt, first-line-indent: 0pt)
+    line(length: 100%, stroke: 0.4pt)
+    if rights != none { rights; parbreak() }
+    [_#publication, M. Baldoni, F. Fang, W. Yeoh, N. Yorke-Smith (eds.), 3–7 May 2027, Hanoi, Vietnam._ IFAAMAS (www.ifaamas.org).]
+  }))
+
+  let front-heading(title) = block(
+    sticky: true, above: 11.9pt, below: 5.2pt,
+    text(size: 10.91pt, weight: "bold", title),
+  )
+  front-heading[Abstract]
+  abstract
+  if keywords.len() > 0 {
+    front-heading[Keywords]
+    keywords.join(", ")
+  }
+  if print-reference {
+    block(above: 7pt, {
+      set text(size: 7.97pt)
+      set par(leading: 2.79pt, first-line-indent: 0pt)
+      let pages = context {
+        let n = counter(page).final().first()
+        [#n #if n == 1 [page] else [pages].]
+      }
+      [*ACM Reference Format:* #linebreak()
+        #byline. 2027. #title#title-end In _#publication, Hanoi, Vietnam, 3–7 May 2027_, IFAAMAS, #pages]
+    })
+  }
+  body
+}

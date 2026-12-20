@@ -1,0 +1,31 @@
+# NeurIPS 2026
+
+Measured against the [2026 author kit](https://media.neurips.cc/Conferences/NeurIPS2026/Formatting_Instructions_For_NeurIPS_2026.zip) linked by the [call for papers](https://neurips.cc/Conferences/2026/CallForPapers). The [main track handbook](https://neurips.cc/Conferences/2026/MainTrackHandbook) requires the official LaTeX template. Use these files to draft and inspect a layout.
+
+## Modes
+
+| Setting in `paper.with` | Result |
+| --- | --- |
+| `review: true` | Main-track double-blind layout, continuous margin numbers, submission notice |
+| `review: false` | Named paper with the track notice and no line numbers |
+| `preprint: true` | Named preprint, no line numbers or conference claim |
+
+Select `track` from `"main"`, `"position"`, `"eandd"`, `"creativeai"`, `"education"` or `"workshop"`. Supply `workshop-title` for a workshop. The Creative AI and Education settings show names in review, following the style file. Workshops default to anonymous review. Use `anonymous: false` for single-blind review or `anonymous: true` to withhold names. Preprint mode always shows names. Add an optional `address` to an author. Supply real funding and competing-interest disclosures in the named manuscript.
+
+## Required checklist
+
+The short PDF example omits the checklist. The conference requires all 16 items, their guidelines, answers and justifications after references and any supplemental material. The template can typeset them directly from the unmodified 2026 `checklist.tex`. It reads the file as text without executing TeX.
+
+Put the official file next to `main.typ` and run the last command below. On macOS or Linux, the first two commands retrieve it from the conference if needed.
+
+```sh
+curl -fL https://media.neurips.cc/Conferences/NeurIPS2026/Formatting_Instructions_For_NeurIPS_2026.zip -o neurips-2026.zip
+unzip -n neurips-2026.zip checklist.tex
+typst compile --input checklist=on main.typ with-checklist.pdf
+```
+
+Edit the `answers` array at the end of `main.typ`. Entries are ordered pairs of a string (`"Yes"`, `"No"` or `"N/A"`) and a justification, such as `("Yes", [See Section 2.])`. Unanswered items are marked in red. Inspect the result for remaining TODOs. The importer targets this release only and checks the question count.
+
+## Layout
+
+The US Letter body is 5.5 × 9 in with 10 TeX point Times and approximately 11 TeX point line spacing. For a one-line title the 4 pt top bar starts at 79.2 PDF points and the title baseline is at 113.0. The abstract is inset by half an inch per side. The footer changes after page one. Differences from LaTeX include line numbering around equations, font metrics, float placement and citation details. The example uses numeric citations.

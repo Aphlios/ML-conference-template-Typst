@@ -1,0 +1,110 @@
+// IJCAI 2027. See NOTES.md for the official PDF metadata requirement.
+#let bib-style = read("ijcai.csl", encoding: none)
+
+// Opt into bundled typefaces on machines without the default system fonts.
+#let builtin = sys.inputs.at("fonts", default: "") == "builtin"
+#let paper(
+  title: [], authors: (), abstract: [], keywords: (),
+  review: true, paper-id: "0000", running-title: none,
+  anonymous: auto, serif: if builtin { "Libertinus Serif" } else { "Times New Roman" },
+  sans: if builtin { "Libertinus Serif" } else { "Arial" },
+  body,
+) = {
+  // The title and names only belong in the typeset content.
+  set document(title: none, author: ())
+  set text(font: serif, size: 10pt, lang: "en", top-edge: .7em, bottom-edge: 0pt, overhang: false)
+  set par(leading: .4em, spacing: .4em, justify: true, first-line-indent: 1em)
+  set page(
+    paper: "us-letter", columns: 2,
+    margin: (x: .75in, top: 57pt, bottom: 1.25in),
+  )
+  set columns(gutter: .25in)
+  set heading(numbering: "1.1")
+  show heading.where(level: 1): set par(justify: false, first-line-indent: 0pt)
+  show heading.where(level: 2): set par(justify: false, first-line-indent: 0pt)
+  show heading: set text(weight: "bold", hyphenate: false)
+  show heading.where(level: 1): set text(size: 12pt)
+  show heading.where(level: 2): set text(size: 11pt)
+  show heading.where(level: 3): set text(size: 10pt)
+  show heading.where(level: 3): set heading(numbering: none)
+  show heading.where(level: 1): set block(above: 14pt, below: 8pt)
+  show heading.where(level: 2): set block(above: 12pt, below: 7pt)
+  show heading.where(level: 3): set block(above: 10pt, below: 5pt)
+  show heading: it => block(sticky: true)[
+    #if it.numbering != none { counter(heading).display(it.numbering) + h(1em) }#it.body
+  ]
+  show heading.where(level: 4): set heading(numbering: none)
+  show heading.where(level: 4): set text(size: 10pt)
+  show heading.where(level: 4): it => [#v(8pt)#it.body#h(1em)]
+  show figure: set block(above: 18pt, below: 18pt)
+  show figure: set text(size: 9pt)
+  show figure: set par.line(numbering: none)
+  show figure.caption: set text(size: 9pt)
+  show figure.caption: set par(leading: 3.7pt)
+  // Center single-line captions and justify longer ones.
+  show figure.caption: it => layout(size => {
+    let caption = it
+    if measure(caption).width > size.width {
+      set par(justify: true, first-line-indent: 0pt)
+      align(left, caption)
+    } else {
+      align(center, caption)
+    }
+  })
+  set figure(gap: 10pt)
+  show bibliography: set par(leading: 4pt, spacing: 8pt, first-line-indent: 0pt)
+  show footnote.entry: set text(size: 9pt)
+  set math.equation(numbering: "(1)")
+
+  let blind = if anonymous == auto { review } else { anonymous }
+  let byline = {
+    set text(size: 12pt)
+    set par(leading: 5.6pt)
+    if blind {
+      if paper-id != none and paper-id != "" { [Submission #paper-id] }
+    } else {
+      let places = authors.map(a => a.affiliation).dedup()
+      let label(i) = if places.len() > 1 { super(str(i + 1)) }
+      let names = authors.map(a => strong(a.name) + label(places.position(p => p == a.affiliation)))
+      names.join([, ], last: [ and ])
+      for (i, institution) in places.enumerate() {
+        if institution != "" {
+          linebreak()
+          label(i)
+          institution
+        }
+      }
+      let mail = authors.map(a => a.email).filter(e => e != "")
+      if mail.len() > 0 {
+        linebreak()
+        mail.join([, ])
+      }
+    }
+  }
+
+  // Reserve the kit's 2.25-inch title box, expanding it for long lists.
+  place(top + center, scope: "parent", float: true, clearance: 1.6pt, layout(size => {
+    set align(center)
+    set par(spacing: 0pt, first-line-indent: 0pt, justify: false)
+    let name = block(width: 100%, text(size: 14.35pt, weight: "bold", title))
+    let names = block(width: 100%, byline)
+    let occupied = measure(name, width: size.width).height + measure(names, width: size.width).height
+    let height = calc.max(159pt, occupied + 70pt)
+    block(width: 100%, height: height)[
+      #v(32.85pt)
+      #name
+      #v((height - occupied - 32.85pt) / 3)
+      #names
+    ]
+  }))
+
+  if abstract != none and abstract != [] {
+    align(center, text(size: 12pt, weight: "bold")[Abstract])
+    v(10pt)
+  }
+  set par.line(numbering: n => text(font: sans, size: 6pt, str(n)), number-clearance: 10pt) if review
+  if abstract != none and abstract != [] {
+    block(inset: (x: 20pt), below: 16pt, abstract)
+  }
+  body
+}

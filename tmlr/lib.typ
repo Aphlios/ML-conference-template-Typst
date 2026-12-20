@@ -1,0 +1,73 @@
+// TMLR uses Latin Modern with bold sans-serif display type.
+#let bib-style = read("tmlr.csl", encoding: none)
+#let lm = sys.inputs.at("lm-fonts", default: "") == "tex"
+
+// Opt into bundled typefaces on machines without the default system fonts.
+#let builtin = sys.inputs.at("fonts", default: "") == "builtin"
+#let paper(
+  title: [], authors: (), abstract: [], keywords: (),
+  review: true, paper-id: "0000", running-title: none,
+  publication-date: none, openreview: none, preprint: false,
+  font: if lm { "Latin Modern Roman" } else { "New Computer Modern" },
+  sans: if lm { "Latin Modern Sans" } else if builtin { "Libertinus Serif" } else { "Arial" },
+  body,
+) = {
+  let anonymous = review and not preprint
+  set document(title: title, keywords: keywords, author: if anonymous { () } else { authors.map(a => a.name) })
+  set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
+  set par(justify: true, leading: 5.18pt, spacing: 11.16pt)
+  let status = if anonymous { [Under review as submission to TMLR] } else if not preprint {
+    [Published in Transactions on Machine Learning Research]
+    if publication-date != none { [ (#publication-date)] }
+  }
+  set page(
+    paper: "us-letter", margin: (x: 1in, top: 81.9pt, bottom: 62.1pt),
+    header-ascent: 0pt, footer-descent: 0pt,
+    header: {
+      place(top + left, dy: 28.6pt, status)
+      place(top + left, dy: 39.15pt, line(length: 100%, stroke: .4pt))
+    },
+    footer: context place(top + center, dy: 23.1pt, counter(page).display()),
+  )
+  set math.equation(numbering: "(1)")
+  set heading(numbering: "1.1")
+  show heading: set text(font: sans, size: 9.963pt, weight: "bold", hyphenate: false)
+  show heading: set par(justify: false)
+  show heading: set block(above: 19pt, below: 14pt, sticky: true)
+  show heading.where(level: 1): set text(size: 11.955pt)
+  show heading.where(level: 1): set block(above: 29.6pt, below: 17.6pt)
+  set footnote.entry(separator: line(length: 144pt, stroke: .4pt))
+  show footnote.entry: set text(size: 8pt)
+  set figure.caption(separator: [: ])
+  set figure(gap: 10pt)
+  show figure.where(kind: table): set figure.caption(position: top)
+  show cite: set text(fill: rgb("#006400"))
+  show link: set text(fill: rgb("#000080"))
+
+  block(width: 100%, below: 22.4pt, {
+    set par(justify: false, leading: 10.2pt, spacing: 0pt)
+    text(font: sans, weight: "bold", size: 17.215pt, hyphenate: false, title)
+    v(32.8pt)
+    set par(leading: 5.18pt)
+    if anonymous {
+      [*Anonymous authors \ Paper under double-blind review*]
+    } else {
+      for (i, a) in authors.enumerate() {
+        if i > 0 { v(13.2pt) }
+        [*#a.name*#h(1fr)#text(size: 9pt, style: "italic", a.email)\
+          #text(size: 9pt, style: "italic", a.affiliation)]
+      }
+      if not preprint and openreview != none {
+        v(18pt)
+        [*Reviewed on OpenReview:* #link(openreview)]
+      }
+    }
+    v(32.8pt)
+    align(center, text(font: sans, size: 11.955pt, weight: "bold")[Abstract])
+  })
+  pad(bottom: 18.4pt, x: 36pt, abstract)
+  // Keep first-page floats below the title and abstract. Within this single
+  // column a column break has the effect of a physical page break.
+  show pagebreak: it => colbreak(weak: it.weak)
+  columns(1, body)
+}
