@@ -24,8 +24,7 @@ def require(condition, message):
 
 
 def validate(doc, venue, mode):
-    slides = venue == "skoltech"
-    expected = (960, 540) if slides else (612, 792)
+    expected = (612, 792)
     if venue == "eccv" and mode == "review":
         expected = (146 * 72 / 25.4, 217 * 72 / 25.4)
     require(len(doc) >= 2, "expected a multipage example")
@@ -42,9 +41,6 @@ def validate(doc, venue, mode):
             require(x0 >= -1 and y0 >= -1 and x1 <= w + 1 and y1 <= h + 1,
                     f"page {page.number + 1} has off-page text {word!r}")
         page.get_pixmap(matrix=pymupdf.Matrix(.5, .5))
-    if slides:
-        require(len(doc) == 6 and "Thx" in text[-1], "slide overflow")
-        return
     sample = " ".join(text).lower().replace("\u00ad", "")
     compact = re.sub(r"\s+", "", sample)
     require("references" in compact and "1997" in compact and "elman" in compact, "references missing")
@@ -75,12 +71,9 @@ def validate(doc, venue, mode):
 def build(job, args):
     venue, mode = job
     source = ROOT / venue
-    if venue == "skoltech":
-        source /= "slides"
-    dest = args.out / (f"{venue}-{mode}.pdf" if mode else "skoltech.pdf")
+    dest = args.out / f"{venue}-{mode}.pdf"
     cmd = ["typst", "compile", "--creation-timestamp", "1797724800"]
-    if mode:
-        cmd += ["--input", f"mode={mode}"]
+    cmd += ["--input", f"mode={mode}"]
     if args.builtin:
         cmd += ["--ignore-system-fonts", "--input", "fonts=builtin"]
     if args.tex and venue in ("kdd", "www", "aamas", "siggraph", "tmlr", "jmlr"):
@@ -93,7 +86,7 @@ def build(job, args):
     require(result.returncode == 0 and not result.stderr.strip(), result.stderr)
     with pymupdf.open(dest) as doc:
         validate(doc, venue, mode)
-        if args.thumbs and mode != "final":
+        if args.thumbs and mode == "review":
             scale = 540 / doc[0].rect.width
             pixmap = doc[0].get_pixmap(matrix=pymupdf.Matrix(scale, scale))
             pixmap.save(args.out / (venue + ".png"))
@@ -110,7 +103,7 @@ def main():
     args = parser.parse_args()
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
-    jobs = [(v, m) for v in BASELINES for m in ("review", "final")] + [("skoltech", "")]
+    jobs = [(v, m) for v in BASELINES for m in ("review", "final")]
     failures, pages = 0, 0
     # Run separate processes. PyMuPDF does not support multithreaded document access.
     with ProcessPoolExecutor(max_workers=4) as pool:

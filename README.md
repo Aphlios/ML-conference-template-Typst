@@ -2,7 +2,7 @@
 
 [中文说明](README.zh-CN.md) · [Preview gallery](previews/README.md) · [NeurIPS 2026 quick start](neurips/main.typ)
 
-**15 conference layouts, 3 journal layouts and 1 slide template.** Each folder stands alone. The examples use the same short manuscript so you can compare headings, equations, tables, figures, citations and page breaks across venues.
+**15 conference layouts and 3 journal layouts.** Each folder stands alone. The examples use the same short manuscript so you can compare headings, equations, tables, figures, citations and page breaks across venues.
 
 | NeurIPS 2026 | ICML 2027 | CVPR 2027 |
 | :---: | :---: | :---: |
@@ -50,13 +50,11 @@ Checked 20 December 2026. Editions refer to the latest published kits located fo
 | [RLC / RLJ](rlj/) | 2026.8.11 | Separate cover and contributions | [Review](previews/rlj-review.pdf) · [Final](previews/rlj-final.pdf) | [Notes](rlj/NOTES.md) |
 | [TMLR](tmlr/) | TMLR | Journal review and preprint | [Review](previews/tmlr-review.pdf) · [Final](previews/tmlr-final.pdf) | [Notes](tmlr/NOTES.md) |
 
-[Skoltech slides](skoltech/slides/) · [Six-slide example](previews/skoltech.pdf) · [Notes](skoltech/slides/NOTES.md)
-
 Coverage follows the [reference Overview](https://github.com/daskol/typst-templates#overview). Both WWW entries refer to The Web Conference. RLC and RLJ share the journal kit. ACL and [EMNLP](https://2026.emnlp.org/calls/main_conference_papers/) are covered separately by the existing [tracl template](https://typst.app/universe/package/tracl/).
 
 ## Fonts and fidelity
 
-For the default setup, install Times New Roman, Arial and Courier New. The slides use Futura. Several templates use Typst's bundled New Computer Modern or Libertinus Serif. For a portable build with only bundled fonts, add `--input fonts=builtin`. The fallback can change line and page breaks.
+For the default setup, install Times New Roman, Arial and Courier New. Several templates use Typst's bundled New Computer Modern or Libertinus Serif. For a portable build with only bundled fonts, add `--input fonts=builtin`. The fallback can change line and page breaks.
 
 The checked-in previews use TeX Live's Linux Libertine and Biolinum for the ACM family, and Latin Modern for JMLR and TMLR. See the venue notes for individual font switches. Publisher identifiers, license notices and editorial data require verification. Math spacing, float positions, last-column balancing, references and PDF metadata may differ from the official output. In particular, the IJCAI and KR previews omit publisher-specific PDF tags.
 
@@ -68,8 +66,8 @@ With Python 3.10+, [PyMuPDF](https://pypi.org/project/PyMuPDF/) and Typst instal
 python3 scripts/check.py --builtin
 ```
 
-The suite builds 36 paper PDFs and a slide deck in `build/`. It rejects compiler warnings and checks page dimensions, title baselines, sample author visibility in the PDF and metadata, key content, off-page text, selected review rulers and the RLJ cover. It rasterizes every page. To rebuild the gallery on a machine with the system fonts and TeX Live, run `python3 scripts/check.py --tex --thumbs --out previews`.
+The suite builds 36 paper PDFs in `build/`. It rejects compiler warnings and checks page dimensions, title baselines, sample author visibility in the PDF and metadata, key content, off-page text, selected review rulers and the RLJ cover. It rasterizes every page. To rebuild the gallery on a machine with the system fonts and TeX Live, run `python3 scripts/check.py --tex --thumbs --out previews`.
 
 ## License
 
-[MIT](LICENSE) for the original code. See [third-party credits](THIRD_PARTY.md) for the upstream slides and separately licensed citation styles. The sample manuscript is fictional and generated for typesetting tests.
+[MIT](LICENSE) for the original code. See [third-party credits](THIRD_PARTY.md) for the separately licensed citation styles. The sample manuscript is fictional and generated for typesetting tests.

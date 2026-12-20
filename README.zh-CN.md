@@ -2,7 +2,7 @@
 
 [English](README.md) · [全部首页预览](previews/README.md) · [NeurIPS 2026 示例源码](neurips/main.typ)
 
-共 **15 套会议模板、3 套期刊模板和 1 套幻灯片模板**。每个目录都可以单独复制。所有论文示例使用同一篇原创测试稿，方便比较标题、行号、图表、公式、参考文献和跨页效果。
+共 **15 套会议模板和 3 套期刊模板**。每个目录都可以单独复制。所有论文示例使用同一篇原创测试稿，方便比较标题、行号、图表、公式、参考文献和跨页效果。
 
 | NeurIPS 2026 | ICML 2027 | CVPR 2027 |
 | :---: | :---: | :---: |
@@ -50,14 +50,12 @@ typst watch neurips/main.typ draft.pdf
 | [RLC / RLJ](rlj/) | 2026.8.11 | 独立封面和贡献说明 | [审稿](previews/rlj-review.pdf) · [终稿](previews/rlj-final.pdf) | [说明](rlj/NOTES.md) |
 | [TMLR](tmlr/) | TMLR | 期刊审稿和预印本 | [审稿](previews/tmlr-review.pdf) · [终稿](previews/tmlr-final.pdf) | [说明](tmlr/NOTES.md) |
 
-另有 [Skoltech 幻灯片](skoltech/slides/) 和[六页示例](previews/skoltech.pdf)。
-
 范围按[参考仓库的 Overview](https://github.com/daskol/typst-templates#overview)整理。合并了重复列出的 WWW，RLC 与 RLJ 共用一套。ACL 和 [EMNLP](https://2026.emnlp.org/calls/main_conference_papers/) 可使用已有的 [tracl 模板](https://typst.app/universe/package/tracl/)。
 
 ## 字体和复测
 
-默认字体包括 Times New Roman、Arial 和 Courier New，幻灯片使用 Futura。缺少系统字体时，可在编译命令加上 `--input fonts=builtin`，使用 Typst 内置字体。换字体可能改变断行和页数。仓库里的 ACM 系列和 JMLR、TMLR 预览使用了 TeX Live 中对应的字体，重建方法见各目录的说明。
+默认字体包括 Times New Roman、Arial 和 Courier New。缺少系统字体时，可在编译命令加上 `--input fonts=builtin`，使用 Typst 内置字体。换字体可能改变断行和页数。仓库里的 ACM 系列和 JMLR、TMLR 预览使用了 TeX Live 中对应的字体，重建方法见各目录的说明。
 
-在已安装 Python 3.10 或更高版本、PyMuPDF 和 Typst 的环境中，运行 `python3 scripts/check.py --builtin` 即可生成并复测 37 份 PDF。每份都会检查编译警告、纸张尺寸、文字越界、标题位置和作者显示等项目。双栏末页平衡、公式间距、浮动位置、参考文献和出版元数据仍可能与官方输出不同。IJCAI 和 KR 预览不含出版方的专用 PDF 标记。
+在已安装 Python 3.10 或更高版本、PyMuPDF 和 Typst 的环境中，运行 `python3 scripts/check.py --builtin` 即可生成并复测 36 份 PDF。每份都会检查编译警告、纸张尺寸、文字越界、标题位置和作者显示等项目。双栏末页平衡、公式间距、浮动位置、参考文献和出版元数据仍可能与官方输出不同。IJCAI 和 KR 预览不含出版方的专用 PDF 标记。
 
-项目沿用 [MIT 许可证](LICENSE)。引用样式与幻灯片的来源和许可见[第三方声明](THIRD_PARTY.md)。示例论文由 OpenAI Codex 生成，署名及单位均为虚构。
+项目沿用 [MIT 许可证](LICENSE)。引用样式的来源和许可见[第三方声明](THIRD_PARTY.md)。示例论文由 OpenAI Codex 生成，署名及单位均为虚构。

@@ -16,6 +16,6 @@ The following files come from [daskol/typst-templates](https://github.com/daskol
 
 Some files share an upstream identifier or an older style name. These are citation rules only. Page layouts and venue years are defined in the local Typst sources.
 
-## Slides and fonts
+## Fonts and author kits
 
-The Skoltech palette and motif were adapted from the [upstream slides](https://github.com/daskol/typst-templates/tree/main/skoltech/slides). Their [original MIT notice](skoltech/slides/LICENSE.upstream) is preserved. No standalone font files or official author kits are bundled. The conference names identify the layouts, and no venue endorsement is implied.
+No standalone font files or official author kits are bundled. The conference names identify the layouts, and no venue endorsement is implied.

@@ -25,7 +25,3 @@ Select a page to open its draft PDF. The [template index](../README.md) links to
 | JMLR jmlr2e | RLC / RLJ 2026.8.11 | TMLR TMLR |
 | :---: | :---: | :---: |
 | [![JMLR review](jmlr.png)](jmlr-review.pdf) | [![RLC / RLJ review](rlj.png)](rlj-review.pdf) | [![TMLR review](tmlr.png)](tmlr-review.pdf) |
-
-## Skoltech slides
-
-[![Skoltech talk](skoltech.png)](skoltech.pdf)
