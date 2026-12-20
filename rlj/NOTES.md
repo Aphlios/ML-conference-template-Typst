@@ -15,13 +15,15 @@ The `paper` show rule selects fonts in the following order. Each list ends with 
 - Monospace uses TeX Gyre Cursor → Courier New → DejaVu Sans Mono.
 - Math uses Latin Modern Math → New Computer Modern Math.
 
+Inline code uses the surrounding point size. Equation numbers use the body face. In the TeX Live build the review line numbers use regular TeX Gyre Heros at 8.97 pt.
+
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
 ## Native LaTeX differences
 
-The comparison includes the cover. The first text page is physical sheet 2. The sample ends at line 70 in both versions. The Typst panels use local block styling and the equation sits about six points higher in this example. The bibliography uses full names and an uppercase DOI label. Check the cover height and reference wrapping after changing fonts or contributions.
+The comparison includes the cover. The first text page is physical sheet 2. The comparison manuscript ends at line 70 in both versions. The Typst panels use local block styling and the equation sits about six points higher in this example. The bibliography uses full names and an uppercase DOI label. Check the cover height and reference wrapping after changing fonts or contributions.
 
-The table reports baseline positions in PDF points from the top of each physical sheet for the same review paper.
+The table gives baseline positions for *Memory Limits in Delayed Prediction* in PDF points from the top of each sheet.
 
 | Baseline | Sheet | LaTeX | Typst |
 | --- | ---: | ---: | ---: |

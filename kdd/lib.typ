@@ -92,6 +92,8 @@
   set text(font: serif, size: 8.97pt, top-edge: 0.7em, bottom-edge: -0.2em, lang: "en")
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: families("mono"))
+  // Match inline \texttt at the surrounding size, undoing Typst's 80% scaling.
+  show raw.where(block: false): set text(size: 1.25em)
   set par(
     justify: true, leading: 2.89pt, spacing: 2.89pt,
     first-line-indent: 9.96pt,
@@ -170,19 +172,16 @@
   show bibliography: set text(size: 6.97pt)
   show bibliography: set par(first-line-indent: 0pt, leading: 1.70pt, spacing: 1.70pt)
   set math.equation(numbering: "(1)")
-  show ref: it => {
-    let equation = it.element != none and it.element.func() == math.equation
-    if equation and it.form == "normal" and it.supplement == auto and it.element.numbering == "(1)" {
-      link(it.target)[Equation~#numbering("(1)", ..counter(math.equation).at(it.target))]
-    } else {
-      it
-    }
+  // TeX uses the surrounding text face for the equation tag.
+  show math.equation.where(block: true, numbering: "(1)"): it => {
+    show regex("^\\([0-9]+\\)$"): set text(font: serif)
+    it
   }
 
   place(top + center, float: true, scope: "parent", clearance: 10.4pt, {
     set align(center)
     set par(justify: false, first-line-indent: 0pt, leading: 8.19pt, spacing: 0pt)
-    text(font: display, size: 17.22pt, top-edge: 8.3pt, weight: "bold", title)
+    text(font: display, size: 17.215pt, top-edge: 8.3pt, weight: "bold", title)
     v(12.2pt)
     set text(size: 11.96pt)
     set par(leading: 3.19pt)

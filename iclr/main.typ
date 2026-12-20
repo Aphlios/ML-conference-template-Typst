@@ -6,21 +6,21 @@
 #show: paper.with(
   review: review,
   paper-id: "0042",
-  title: [Memory Limits in Delayed Prediction],
-  running-title: [Memory for Delayed Prediction],
+  title: [When Attention Sees Double],
+  running-title: [When Attention Sees Double],
   authors: (
     (name: "Mira Chen", affiliation: "Example University", email: "mira@example.org"),
     (name: "Sam Rivera", affiliation: "Example Institute", email: "sam@example.org"),
   ),
-  keywords: ("sequence prediction", "memory", "finite windows"),
+  keywords: ("self-attention", "token merging", "softmax"),
   abstract: [
-    We study a binary prediction task in which the answer is a past observation.
-    A predictor receives the delay and a fixed window of recent bits. For
-    independent fair bits and a uniformly sampled delay, each additional
-    observation increases optimal accuracy by the same amount until the window
-    covers every delay. A second distribution with the same maximum delay puts
-    half of its mass on the most recent bit. Comparing the two cases shows why
-    a benchmark should report the delay distribution alongside its maximum.
+    A query assigns 40% of its attention to an image patch containing a red
+    kite. What happens if the model sees the same patch twice? With each
+    key's score held fixed, the two copies together receive 57.1%. Duplicating
+    every patch restores the original 40%. We derive both results from the
+    softmax denominator and use a scalar example to show how one extra copy
+    can reverse the sign of the output. We then examine when a single token
+    can represent several patches exactly.
   ],
 )
 
@@ -28,11 +28,11 @@
 
 #heading(level: 2, numbering: none)[AI use statement]
 OpenAI Codex generated this fictional example, including its text and
-typesetting code. It illustrates a probability calculation without running
-experiments or using private data.
+typesetting code. The illustration uses four hypothetical image patches.
 
 #heading(level: 2, numbering: none)[Reproducibility statement]
-The table and chart can be regenerated from the equations in Section 2
-and the two delay distributions in Section 3.
+The bar chart and table in `paper.typ` use weights of 2, 1, 1 and 1.
+The heatmap evaluates the group share for each starting share and copy
+count. Recompile the document to regenerate all three.
 
 #bibliography("references.bib", style: bib-style, title: [References])

@@ -52,16 +52,24 @@
     paper: "us-letter", margin: (x: 1.5in, y: 1in),
     footer-descent: 0pt,
     footer: context if counter(page).get().first() == 1 {
-      place(top + left, dy: 14.5pt, text(size: 8pt, notice))
+      place(top + left, dy: 14.67pt, text(size: 7.970pt, notice))
     } else {
-      place(top + center, dy: 23pt, counter(page).display())
+      place(top + center, dy: 23.115pt, counter(page).display())
     },
   )
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: mono)
+  // Undo Typst's 0.8 scale for inline code, including code inside footnotes.
+  show raw.where(block: false): set text(size: 1.25em)
   set par(justify: true, leading: 4.16pt, spacing: 9.63pt)
   set math.equation(numbering: "(1)")
+  // LaTeX uses the surrounding text face for the tag. Keep the string
+  // numbering pattern so references still use Typst's standard trimming.
+  show math.equation.where(block: true, numbering: "(1)"): it => {
+    show regex("^\\([0-9]+\\)$"): set text(font: font)
+    it
+  }
   show math.equation.where(block: true): set block(above: 3.5pt, below: 8pt)
   set heading(numbering: "1.1")
   show heading: set text(size: 9.963pt, hyphenate: false, weight: "bold")
@@ -86,10 +94,12 @@
   set figure.caption(separator: [: ])
   show figure.where(kind: table): set figure.caption(position: top)
   set footnote.entry(separator: line(length: 144pt, stroke: .4pt))
-  show footnote.entry: set text(size: 8pt)
-  show footnote.entry: set par(leading: 4pt)
-  show bibliography: set text(size: 9pt)
-  show bibliography: set par(leading: 3.9pt, spacing: 11.8pt)
+  show footnote: set super(typographic: false, size: 6.974pt, baseline: -3.615pt)
+  show footnote.entry: set super(typographic: false, size: 5.978pt, baseline: -2.81pt)
+  show footnote.entry: set text(size: 7.970pt)
+  show footnote.entry: set par(leading: 4.04pt)
+  show bibliography: set text(size: 8.966pt)
+  show bibliography: set par(leading: 3.87pt, spacing: 11.8pt)
 
   // The title rules sit at 79.2 and 132.4 pt for a single-line title.
   block(width: 100%, inset: (top: 7.2pt), below: 16.8pt, {
@@ -109,7 +119,7 @@
         ..authors.map(a => [
           *#a.name* \ #a.affiliation
           #if "address" in a { linebreak() + a.address }
-          #if a.email != "" { linebreak() + text(font: mono, size: 9pt, a.email) }
+          #if a.email != "" { linebreak() + text(font: mono, a.email) }
         ]))
     }
     v(33pt)
@@ -117,7 +127,7 @@
   })
   set par.line(
     numbering: n => text(font: sans, size: 5.978pt, weight: "regular", str(n)),
-    number-margin: left, number-align: right, number-clearance: 9.96pt,
+    number-margin: left, number-align: right, number-clearance: 9.963pt,
   ) if submission
   pad(bottom: 15.6pt, x: 36pt, abstract)
   // Keep first-page floats below the title and abstract. Within this single

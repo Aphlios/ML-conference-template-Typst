@@ -4,6 +4,8 @@
 
 // Simulate small caps when the installed Times face lacks the OpenType feature.
 #let capitals(body) = {
+  // The PMLR small caps have wider letterspacing than scaled capitals.
+  set text(tracking: .07em)
   show regex("[a-z]+"): it => text(size: 0.8em, upper(it.text))
   body
 }
@@ -121,6 +123,8 @@
   set text(font: font, lang: "en", size: 10.909pt, top-edge: 0.68em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: families("mono"))
+  // Match inline \texttt at the surrounding size, undoing Typst's 80% scaling.
+  show raw.where(block: false): set text(size: 1.25em)
   set page(
     paper: "us-letter",
     margin: (x: 1.25in, top: 94.4pt, bottom: 89.14pt),
@@ -171,6 +175,11 @@
   )
   set par(justify: true, first-line-indent: 16.94pt, leading: 6.13pt, spacing: 6.13pt)
   set math.equation(numbering: "(1)")
+  // TeX uses the surrounding text face for the equation tag.
+  show math.equation.where(block: true, numbering: "(1)"): it => {
+    show regex("^\\([0-9]+\\)$"): set text(font: font)
+    it
+  }
   show math.equation.where(block: true): set block(above: 5pt, below: 10pt)
   show ref: it => {
     show regex("[0-9]+"): set text(fill: rgb("#0000ff"))
@@ -208,8 +217,9 @@
     show grid: set block(spacing: 2.05pt)
     it
   }
-  show figure.where(kind: table): set figure(gap: 2.8pt)
-  show figure.where(kind: table): set block(above: 30.2pt, below: 19.5pt)
+  // Give caption descenders room above the first horizontal rule.
+  show figure.where(kind: table): set figure(gap: 4.9pt)
+  show figure.where(kind: table): set block(above: 29.2pt, below: 18.4pt)
   show figure.where(kind: table): set figure.caption(position: top)
   show figure.caption: set figure.caption(separator: [: ])
 

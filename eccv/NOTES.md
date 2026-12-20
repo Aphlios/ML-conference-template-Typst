@@ -15,16 +15,19 @@ Run `typst compile main.typ` for the review draft. Change `paper-id`, supply key
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.
 
 - Body uses Latin Modern Roman → New Computer Modern.
+- Display uses Latin Modern Roman 12 → Latin Modern Roman → New Computer Modern.
 - Sans serif uses Latin Modern Sans 8 → Latin Modern Sans → Arial → Libertinus Serif.
 - Monospace uses Latin Modern Mono 9 → Latin Modern Mono → Courier New → DejaVu Sans Mono.
 - Math uses Latin Modern Math → New Computer Modern Math.
+
+Inline code follows the surrounding text size. Equation numbers use the body face.
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
 ## Native LaTeX differences
 
-The same review sample occupied three pages in both engines. The title baseline was 44.0 PDF points from the top and the abstract began at 141.7 points in both versions. The comparison uses Latin Modern Roman and Latin Modern Sans 8. The original uses Computer Modern with different optical sizes. The line counters ended at 86 in Typst and 87 in LaTeX. The two rulers follow paragraph lines, so display equations and the placement of floats can change subsequent numbers.
+The review draft of *Memory Limits in Delayed Prediction* occupied three pages in both engines. The title baseline was 44.0 PDF points from the top and the abstract began at 141.7 points in both versions. The title and first-level headings use Latin Modern Roman 12. The LNCS title uses the 14.4-point CM-Super design. Specifying a custom `serif` also overrides the display face. The line counters ended at 86 in Typst and 87 in LaTeX. The two rulers follow paragraph lines, so display equations and the placement of floats can change subsequent numbers.
 
-The local CSL approximates LNCS punctuation and ordering. Check conference proceedings, edited volumes, capitalization and DOI wrapping against the kit. The template does not bundle the ORCID logo. Use the official source format for submission.
+Bibliography URLs and DOIs use the monospace face. Page links retain the body face. The local CSL approximates LNCS punctuation and ordering. Check conference proceedings, edited volumes, capitalization and DOI wrapping against the kit. The template does not bundle the ORCID logo. Use the official source format for submission.
 
 [Side-by-side PDF](../comparison/eccv.pdf) · [LaTeX test source](../comparison/tex/eccv.tex) · [Measurements](../comparison/README.md)

@@ -118,10 +118,17 @@
   set text(font: font, lang: "en", size: 9.963pt, top-edge: 0.68em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: families("mono"))
+  // Undo Typst's 0.8 scale for inline code, including code inside footnotes.
+  show raw.where(block: false): set text(size: 1.25em)
   set par(justify: true, leading: 4.185pt, spacing: 4.185pt, first-line-indent: 9.963pt)
   set list(indent: 4pt, body-indent: 5pt, spacing: 4pt)
   set enum(body-indent: 5pt, spacing: 4pt)
   set math.equation(numbering: "(1)")
+  // Keep equation tags in the body face and preserve reference numbering.
+  show math.equation.where(block: true, numbering: "(1)"): it => {
+    show regex("^\\([0-9]+\\)$"): set text(font: font)
+    it
+  }
   show math.equation.where(block: true): set block(above: 7.8pt, below: 5.68pt)
   set footnote.entry(separator: line(length: 59.78pt, stroke: 0.4pt), clearance: 8pt, indent: 11.1pt, gap: 3.86pt)
   show footnote.entry: set text(size: 8.966pt)

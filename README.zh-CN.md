@@ -2,7 +2,7 @@
 
 [English](README.md) · [全部首页预览](previews/README.md) · [NeurIPS 2026 示例源码](neurips/main.typ) · [LaTeX 逐页对照与实测差异](comparison/README.zh-CN.md)
 
-共 **15 套会议模板和 3 套期刊模板**。每个目录都可以单独复制。所有论文示例使用同一篇原创测试稿，方便比较标题、行号、图表、公式、参考文献和跨页效果。
+共 **15 套会议模板和 3 套期刊模板**。每个目录都可以单独复制。18 套预览使用同一篇原创英文教学短稿 *When Attention Sees Double*。文中固定一个查询向量，推导复制图像块后 softmax 注意力权重的变化。Typst 根据计算结果直接生成分段条形图、热力图和数值表。
 
 | NeurIPS 2026 | ICML 2027 | CVPR 2027 |
 | :---: | :---: | :---: |
@@ -54,9 +54,11 @@ typst watch neurips/main.typ draft.pdf
 
 ## 和原生 LaTeX 的差异
 
-[18 套逐页对照](comparison/README.zh-CN.md)列出同稿审稿版的页数、基线偏差、优化前后变化和每套模板的剩余差异。仓库同时提供 [LaTeX 测试源文件](comparison/tex/README.md)和[原始坐标](comparison/measurements.csv)。这些数据只代表本次测试稿与指定字体组合。
+[18 套逐页对照](comparison/README.zh-CN.md)沿用单独保存在 `comparison/` 的原测试稿 *Memory Limits in Delayed Prediction*，比较 LaTeX 和 Typst 两份审稿版的页数与基线位置。仓库同时提供 [LaTeX 测试源文件](comparison/tex/README.md)和[原始坐标](comparison/measurements.csv)。这些数据只适用于原测试稿和指定字体组合。
 
 ## 字体和复测
+
+[字体对照表](comparison/typography.csv)列出原测试稿在两种排版系统中实际使用的正文和标题字体以及标题宽度。公式使用数学字体，默认公式编号沿用正文字体，行内代码保持上下文的字号。JMLR 和 ECCV 的标题优先使用 Latin Modern Roman 12。
 
 `main.typ` 已包含 `#import` 和 `#show: paper.with(...)`。应用模板后，Typst 会按会议分别选择正文、标题、行号、等宽文字和数学字体。每个目录的 `NOTES.md` 都列出了完整的字体顺序。
 
@@ -78,4 +80,4 @@ typst compile --font-path "$otf/tex-gyre" --font-path "$otf/lm" --font-path "$ot
 
 在已安装 Python 3.10 或更高版本、PyMuPDF 和 Typst 的环境中，运行 `python3 scripts/check.py --builtin` 即可生成并复测 36 份 PDF。用 `python3 scripts/check.py --tex` 可复测 TeX Live 字体并核对 PDF 内嵌字体。内置字体模式不允许编译警告，自动模式单独报告缺失的备选字体。每份还会检查纸张尺寸、文字越界、标题位置和作者显示等项目。双栏末页平衡、公式间距、浮动位置、参考文献和出版元数据仍可能与官方输出不同。IJCAI 和 KR 预览不含出版方的专用 PDF 标记。
 
-项目沿用 [MIT 许可证](LICENSE)。引用样式的来源和许可见[第三方声明](THIRD_PARTY.md)。示例论文由 OpenAI Codex 生成，署名及单位均为虚构。
+项目沿用 [MIT 许可证](LICENSE)。两篇示例论文均由 OpenAI Codex 生成，署名及单位均为虚构。

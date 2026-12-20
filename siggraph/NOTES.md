@@ -9,7 +9,8 @@ references are eligible for the Conference Paper outcome.
 The template follows `acmtog,anonymous,review` as measured in
 [acmart 2.22](https://ctan.org/pkg/acmart). It uses a left-aligned title,
 uppercase authors, an uncaptioned abstract, 51.8 pt side margins, 23.91 pt
-column gap and 57 red ruler marks on each side. The one-line title baseline
+column gap and 57 red ruler marks on each side. The first ruler mark sits
+at 87.1 pt from the top on every sheet. The one-line title baseline
 is at 90.5 pt. The anonymous author and ID lines sit at 114.6 and 128.5 pt.
 
 Run `typst compile main.typ` here. Replace `paper-id` with the assigned ID.
@@ -34,11 +35,13 @@ The `paper` show rule selects fonts in the following order. Each list ends with 
 - Monospace uses Inconsolatazi4 → Inconsolata → DejaVu Sans Mono.
 - Math uses Libertinus Math → New Computer Modern Math.
 
+Inline code uses the surrounding point size. The default equation tag uses the body face and appears as `(1)`. A cross-reference such as `@score` prints “Equation 1” in English.
+
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
 ## Native LaTeX differences
 
-The same two-page review manuscript was compiled with acmart 2.22 in `acmtog,anonymous,review` mode
+The two-page review draft of *Memory Limits in Delayed Prediction* was compiled with acmart 2.22 in `acmtog,anonymous,review` mode
 and with Typst 0.15.1 using the TeX fonts above. Values are text
 baselines in PDF points from the top of the respective page.
 
@@ -55,8 +58,10 @@ The Introduction occupies one extra line in Typst. Table rows are 11.0 pt apart 
 journal metadata. The final text baselines of the two columns differ
 by 19.9 pt in Typst and 17.7 pt in LaTeX.
 
-Typst uses 6.97 pt references on a 7.97 pt baseline. Equation fonts,
-line breaks and third-level headings can still differ. On a short final
+Typst uses 6.97 pt references on a 7.97 pt baseline. The pdfLaTeX kit uses
+Libertine with newtx math. In the TeX Live comparison, Typst uses Libertinus
+Math and sets first-level subscripts at 7.18 pt versus 7.27 pt in pdfLaTeX.
+Line breaks and third-level headings can still differ. On a short final
 page with an empty right column and a heading near the top, the template
 tries to balance the columns automatically. For complex floats
 or manual breaks, set

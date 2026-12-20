@@ -33,6 +33,8 @@
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: families("mono"))
+  // Match inline \texttt at the surrounding size, undoing Typst's 80% scaling.
+  show raw.where(block: false): set text(size: 1.25em)
   set par(justify: true, leading: 5.18pt, spacing: 11.16pt)
   let status = if anonymous { [Under review as submission to TMLR] } else if not preprint {
     [Published in Transactions on Machine Learning Research]
@@ -48,6 +50,11 @@
     footer: context place(top + center, dy: 23.1pt, counter(page).display()),
   )
   set math.equation(numbering: "(1)")
+  // TeX uses the surrounding text face for the equation tag.
+  show math.equation.where(block: true, numbering: "(1)"): it => {
+    show regex("^\\([0-9]+\\)$"): set text(font: font)
+    it
+  }
   show math.equation.where(block: true): set block(above: 4.3pt, below: 12.6pt)
   show cite: set text(hyphenate: false)
   set heading(numbering: "1.1")
@@ -68,14 +75,15 @@
   show figure: set par(spacing: 2pt)
   set figure.caption(separator: [: ])
   set figure(gap: 10pt)
-  show figure.where(kind: table): set figure(gap: 2pt)
-  show figure.where(kind: table): set block(above: 21.8pt, below: 13pt)
+  // Give caption descenders room above the first horizontal rule.
+  show figure.where(kind: table): set figure(gap: 4.5pt)
+  show figure.where(kind: table): set block(above: 20.7pt, below: 11.6pt)
   show figure.where(kind: table): set figure.caption(position: top)
 
-  block(width: 100%, below: 22.4pt, {
+  block(width: 100%, below: 22.32pt, {
     set par(justify: false, leading: 10.2pt, spacing: 0pt)
-    text(font: sans, weight: "bold", size: 17.215pt, hyphenate: false, title)
-    v(32.8pt)
+    text(font: sans, weight: "bold", size: 17.215pt, top-edge: .692em, hyphenate: false, title)
+    v(32.76pt)
     set par(leading: 5.18pt)
     if anonymous {
       [*Anonymous authors \ Paper under double-blind review*]
@@ -90,7 +98,7 @@
         [*Reviewed on OpenReview:* #link(openreview)]
       }
     }
-    v(32.8pt)
+    v(32.76pt)
     align(center, text(font: sans, size: 11.955pt, weight: "bold")[Abstract])
   })
   pad(bottom: 18.4pt, x: 36pt, abstract)

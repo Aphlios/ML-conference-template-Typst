@@ -1,6 +1,6 @@
 # Reproduce the review comparisons
 
-The small LaTeX entry files here are test drivers for the fictional example. Obtain the official class, style and bibliography files separately from the sources in the venue notes. The kits and their submission metadata, boilerplate, checklists and publication workflows remain authoritative.
+These LaTeX entry files reproduce the fictional manuscript *Memory Limits in Delayed Prediction*. The [Typst version](../typst/main.typ) shares `references.bib` with these files. The [preview gallery](../../previews/README.md) now uses a different manuscript, *When Attention Sees Double*. Obtain the official class, style and bibliography files separately from the sources in the venue notes. The kits and their submission metadata, boilerplate, checklists and publication workflows remain authoritative.
 
 Use a clean directory for each venue. Some author kits ship different versions of files with the same name. The original builds used pdfLaTeX and BibTeX from TeX Live 2024. These groups have additional instructions.
 
@@ -33,13 +33,13 @@ The 18 test drivers were rebuilt with the shared files. Their 44 pages matched t
 
 ## Render and measure
 
-Collect the 18 LaTeX PDFs in `build/native/` at the repository root, named `neurips.pdf`, `icml.pdf` and so on. See the [font notes](../../README.md) before rebuilding the Typst previews. These commands require Python 3.10+, PyMuPDF, Typst 0.15.1 and TeX Live. Run them at the repository root.
+Collect the 18 LaTeX PDFs in `build/native/` at the repository root, named `neurips.pdf`, `icml.pdf` and so on. See the [font notes](../../README.md) before rebuilding the original manuscript with the current Typst layouts. These commands require Python 3.10+, PyMuPDF, Typst 0.15.1 and TeX Live. Run them at the repository root.
 
 ```sh
-python3 scripts/check.py --tex --out build/typst
+python3 comparison/render.py --out build/typst
 python3 scripts/compare.py build/native --typst build/typst --out build/comparison --check
 ```
 
-To include the older Typst measurements, add `--previous path/to/previous/previews` to the second command. The tracked CSV uses the previews from commit `fd324a4`. PDF artwork is placed at its original scale, without copying annotations, links or document metadata into the comparison pages.
+Always pass `--typst build/typst` so the comparison reads the original manuscript. The gallery examples produced by `scripts/check.py` have different text and anchors. The two commands work without Git and reproduce the `latex` and `typst` rows with the baseline fonts and layouts. To include the optional `previous` rows, add `--previous path/to/previous/previews` to the second command using the [previews from fd324a4](https://github.com/Aphlios/ML-conference-template-Typst/tree/fd324a4/previews). PDF artwork is placed at its original scale, without copying annotations, links or document metadata into the comparison pages.
 
-Coordinates are first-span origins measured from the upper-left corner of each physical sheet. The abstract anchor is the line containing “We study” and the body anchor starts with “A sensor records”. The table and chart anchors are “Uniform” and “First bit”. The check requires matching page counts and sheet numbers for all six anchors. Vertical tolerances are 0.5 PDF points for the title, abstract and body, 10 for References and 12 for the table and chart. Horizontal tolerances are 3 points for the table and chart, 20 elsewhere to allow for font widths and indentation. These are regression tolerances chosen for this fixture. They have no role in conference submission checks.
+Coordinates are first-span origins measured from the upper-left corner of each physical sheet. The abstract anchor is the line containing “We study” and the body anchor starts with “A sensor records”. The table and chart anchors are “Uniform” and “First bit”. The check requires matching page counts and sheet numbers for all six anchors. Vertical tolerances are 0.5 PDF points for the title, abstract and body, 10 for References and 12 for the table and chart. Horizontal tolerances are 3 points for the table and chart, 20 elsewhere to allow for font widths and indentation. The generated `typography.csv` records text faces and the width of the full title line across spans. The relative difference in title width must remain within 1%. These are regression tolerances chosen for this fixture. They have no role in conference submission checks.

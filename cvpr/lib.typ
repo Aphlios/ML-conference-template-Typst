@@ -35,16 +35,18 @@
   set text(font: serif, size: 9.963pt, lang: "en", top-edge: .7em, bottom-edge: 0pt)
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: mono)
+  // Undo Typst's 0.8 scale for inline code, including code inside footnotes.
+  show raw.where(block: false): set text(size: 1.25em)
   set text(overhang: false)
   set par(leading: .5em, spacing: .5em, justify: true, first-line-indent: 12pt)
   set columns(gutter: .3125in)
   let marks = {
-    set text(font: sans, fill: review-color, size: 9pt)
+    set text(font: sans, fill: review-color, size: 8.966pt)
     set par(justify: false)
     for x in (29.75pt, 577.5pt) {
       place(top + left, dx: x - 27pt, dy: 21.6pt, block(width: 54pt, align(center)[CVPR]))
     }
-    place(top + center, dy: 38.4pt, text(size: 8pt, weight: "bold")[
+    place(top + center, dy: 38.4pt, text(size: 7.970pt, weight: "bold")[
       CVPR 2027 Submission. CONFIDENTIAL REVIEW COPY. DO NOT DISTRIBUTE.
     ])
   }
@@ -58,9 +60,9 @@
   set heading(numbering: "1.1.")
   show heading: set par(justify: false, first-line-indent: 0pt)
   show heading: set text(weight: "bold", hyphenate: false)
-  show heading.where(level: 1): set text(size: 12pt)
-  show heading.where(level: 2): set text(size: 11pt)
-  show heading.where(level: 3): set text(size: 10pt)
+  show heading.where(level: 1): set text(size: 11.955pt)
+  show heading.where(level: 2): set text(size: 10.959pt)
+  show heading.where(level: 3): set text(size: 9.963pt)
   show heading.where(level: 1): set block(above: 15pt, below: 13.45pt)
   show heading.where(level: 2): set block(above: 13pt, below: 10pt)
   show heading.where(level: 3): set block(above: 11pt, below: 8pt)
@@ -77,7 +79,7 @@
     v(12pt, weak: true)
   }
   show figure: set par.line(numbering: none)
-  show figure.caption: set text(size: 9pt)
+  show figure.caption: set text(size: 8.966pt)
   show figure.caption: set par(first-line-indent: 0pt, leading: 4.7pt)
   set figure.caption(separator: [. ])
   // Center single-line captions and justify longer ones.
@@ -115,20 +117,25 @@
   }
   show bibliography: set text(size: 8.966pt)
   show bibliography: set par(leading: 4.7pt, spacing: 5.7pt, first-line-indent: 0pt)
-  show footnote.entry: set text(size: 8pt)
+  show footnote.entry: set text(size: 7.970pt)
   set math.equation(numbering: "(1)")
+  // Keep equation tags in the body face and preserve reference numbering.
+  show math.equation.where(block: true, numbering: "(1)"): it => {
+    show regex("^\\([0-9]+\\)$"): set text(font: serif)
+    it
+  }
   show math.equation.where(block: true): set block(above: 12pt, below: 13pt)
   show figure.where(kind: image): set figure(placement: auto)
   show figure.where(kind: image): set figure(gap: 6pt)
   show figure.where(kind: image): set par(spacing: 2.1pt)
 
-  place(top + center, scope: "parent", float: true, clearance: 32.6pt, block(width: 100%)[
+  place(top + center, scope: "parent", float: true, clearance: 32.73pt, block(width: 100%)[
     #set align(center)
     #set par(justify: false, first-line-indent: 0pt, leading: 6.9pt)
     #v(31.85pt)
-    #text(size: 14.35pt, weight: "bold", title)
+    #text(size: 14.346pt, weight: "bold", title)
     #v(22.3pt)
-    #set text(size: 12pt)
+    #set text(size: 11.955pt)
     #if review {
       [Anonymous CVPR submission]
     } else if authors.len() > 0 {
@@ -139,7 +146,7 @@
           ..row.map(a => [
             #a.name
             #if a.affiliation != "" { linebreak() + a.affiliation }
-            #if a.email != "" { linebreak() + text(font: mono, size: 9pt, a.email) }
+            #if a.email != "" { linebreak() + text(font: mono, size: 8.966pt, a.email) }
           ]),
         )
       }
@@ -147,13 +154,13 @@
   ])
 
   if abstract != none and abstract != [] {
-    align(center, text(size: 12pt, weight: "bold")[Abstract])
-    v(12.5pt)
+    align(center, text(size: 11.955pt, weight: "bold")[Abstract])
+    v(12.46pt)
   }
   set par.line(
     // The two outer margins in the kit have slightly different offsets.
     numbering: n => move(dx: -1.64pt,
-      text(font: sans, size: 8pt, weight: "bold", fill: review-color,
+      text(font: sans, size: 7.970pt, weight: "bold", fill: review-color,
         "0" * calc.max(0, 3 - str(n).len()) + str(n))),
     number-clearance: 19.56pt,
   ) if review

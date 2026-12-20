@@ -19,16 +19,16 @@ No fonts are downloaded. Use `typst fonts` to check available families and `--fo
 
 ## Native LaTeX differences
 
-The review header and the two levels of small-cap headings use separate size and spacing rules. The test bibliography spells out author names and uses DOI labels. Citation text is black as in the reference PDF. The small caps are simulated and the body word spacing approximates TeX sentence spacing. The gray ruler stays fixed when the text reflows.
+The review header and the two levels of small-cap headings use separate size and spacing rules. The test bibliography spells out author names and uses DOI labels. Citation text is black as in the reference PDF. Headings use 80% capitals with 0.025 em of space on either side of each letter, matching the Times virtual font. Kerning across a change of case is approximate. Inline code retains the surrounding point size and default equation tags use the body face. Word spacing approximates TeX sentence spacing. The gray ruler stays fixed when the text reflows.
 
-The table reports baseline positions in PDF points from the top of each physical sheet for the same review paper.
+The table gives baseline positions for *Memory Limits in Delayed Prediction* in PDF points from the top of each sheet.
 
 | Baseline | Sheet | LaTeX | Typst |
 | --- | ---: | ---: | ---: |
 | Title | 1 | 93.31 | 93.31 |
 | Abstract text | 1 | 202.02 | 202.04 |
-| First body line | 1 | 329.52 | 329.53 |
-| Table heading row | 2 | 179.62 | 179.69 |
+| First body line | 1 | 329.53 | 329.53 |
+| Table heading row | 2 | 179.63 | 179.69 |
 | First bar label | 2 | 368.87 | 365.62 |
 | References | 3 | 208.69 | 207.64 |
 

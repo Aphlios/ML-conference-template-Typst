@@ -29,10 +29,12 @@ def validate(doc, venue, mode):
         expected = (146 * 72 / 25.4, 217 * 72 / 25.4)
     require(len(doc) >= 2, "expected a multipage example")
     text = []
+    font_refs = set()
     for page in doc:
         w, h = page.rect.width, page.rect.height
         require(abs(w - expected[0]) < .2 and abs(h - expected[1]) < .2, f"size {w} × {h}")
         page_text = page.get_text()
+        font_refs.update(font[0] for font in page.get_fonts())
         text.append(page_text)
         require(len(page_text.strip()) >= 3, f"blank page {page.number + 1}")
         require("\ufffd" not in page_text and "\x00" not in page_text, "missing glyph")
@@ -41,10 +43,12 @@ def validate(doc, venue, mode):
             require(x0 >= -1 and y0 >= -1 and x1 <= w + 1 and y1 <= h + 1,
                     f"page {page.number + 1} has off-page text {word!r}")
         page.get_pixmap(matrix=pymupdf.Matrix(.5, .5))
+    require(font_refs and all(doc.extract_font(i)[-1] for i in font_refs), "unembedded font")
     sample = " ".join(text).lower().replace("\u00ad", "")
     compact = re.sub(r"\s+", "", sample)
-    require("references" in compact and "1997" in compact and "elman" in compact, "references missing")
-    require("uniform" in compact and "firstbit" in compact and "conclusion" in compact,
+    require(all(t in compact for t in ("references", "2017", "vaswani", "bolya", "zhang")),
+            "references missing")
+    require(all(t in compact for t in ("copyall", "start2×3×4×8×", "copieseachgroupoutput", "conclusion")),
             "missing table, figure or conclusion")
     identities = ("mira chen", "sam rivera", "example university", "example institute", "@example.org")
     if mode == "review" and venue != "jmlr":
@@ -54,7 +58,7 @@ def validate(doc, venue, mode):
         require(all(i in sample for i in identities[:2]), "author names missing")
     if mode == "review":
         spans = [s for b in doc[0].get_text("dict")["blocks"] for line in b.get("lines", [])
-                 for s in line["spans"] if "emory" in s["text"].lower()]
+                 for s in line["spans"] if "ttention" in s["text"].lower()]
         require(spans, "title missing")
         y = spans[0]["origin"][1]
         require(abs(y - BASELINES[venue]) < 1, f"title baseline {y:.2f} vs {BASELINES[venue]}")
@@ -108,8 +112,22 @@ def verify_faces(doc, venue, mode, tex):
     spans = [span for page in doc for block in page.get_text("dict")["blocks"]
              for line in block.get("lines", []) for span in line["spans"]]
     fonts = {span["font"] for span in spans}
-    actual = {s["font"] for s in spans if "sensor records" in s["text"].lower()}
+    actual = {s["font"] for s in spans if "camera sees" in s["text"].lower()}
     require(actual == {body}, f"{venue} body font {actual}, expected {body}")
+    size = next(s["size"] for s in spans if "camera sees" in s["text"].lower())
+    for tag in ("(1)", "(2)"):
+        labels = [s for s in spans if s["text"].strip() == tag]
+        require(labels and all(s["font"] == body and abs(s["size"] - size) < .01 for s in labels),
+                f"{venue} equation tag {tag} must match the body face and size")
+    if venue == "iclr":
+        require(any(s["text"] == "paper.typ" and abs(s["size"] - size) < .01 for s in spans),
+                "ICLR inline code does not match the body size")
+    if tex and venue in {"jmlr", "eccv"}:
+        require(any("Attention" in s["text"] and s["font"] == "LMRoman12-Bold"
+                    and abs(s["size"] - 14.346) < .01 for s in spans),
+                f"{venue} missing 12-point optical cut in the title")
+    if tex and venue == "jmlr":
+        require("LMRomanCaps10-Regular" in fonts, "JMLR small capitals missing")
     require(any(name.startswith(math) for name in fonts), f"{venue} math font missing: {fonts}")
     if tex and acm:
         require("LinBiolinumOB" in fonts or "LinBiolinumO" in fonts, f"{venue} display font")

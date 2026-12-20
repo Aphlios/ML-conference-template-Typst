@@ -28,6 +28,8 @@
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: families("mono"))
+  // Undo Typst's 0.8 scale for inline code, including code inside footnotes.
+  show raw.where(block: false): set text(size: 1.25em)
   set par(justify: true, leading: 5.18pt, spacing: 11.16pt)
   let short = if running-title == none { title } else { running-title }
   set columns(gutter: .25in)
@@ -44,14 +46,20 @@
     footer: context place(top + center, dy: 18.15pt, counter(page).display()),
     background: if review { context {
       let start = 55 * (counter(page).get().first() - 1)
-      set text(fill: rgb("#b3b3b3"))
+      // The review ruler uses normal Times at a pitch of 12 TeX points.
+      set text(size: 9.963pt, weight: "regular", fill: rgb("#b3b3b3"))
       for i in range(55) {
         let n = str(start + i)
-        place(top + left, dx: 25.55pt, dy: 69.95pt + 11.955pt * i, "0" * calc.max(0, 3 - n.len()) + n)
+        place(top + left, dx: 25.55pt, dy: 69.95pt + (12pt * 72 / 72.27) * i, "0" * calc.max(0, 3 - n.len()) + n)
       }
     } },
   )
   set math.equation(numbering: "(1)")
+  // The kit's equation tags use Times. Preserve string numbering for refs.
+  show math.equation.where(block: true, numbering: "(1)"): it => {
+    show regex("^\\([0-9]+\\)$"): set text(font: font)
+    it
+  }
   show math.equation.where(block: true): set block(above: 15.9pt, below: 14pt)
   set heading(numbering: "1.1.")
   show heading: set text(size: 9.963pt, weight: "bold", hyphenate: false)
@@ -59,13 +67,17 @@
   show heading: set block(above: 12.6pt, below: 11.9pt, sticky: true)
   show heading.where(level: 1): set text(size: 11.955pt)
   show heading.where(level: 1): set block(above: 19.7pt, below: 12.6pt)
-  show heading.where(level: 3): set text(weight: "regular")
+  // The Times small capitals in the kit use half a TeX point of tracking.
+  show heading.where(level: 3): set text(weight: "regular", tracking: .498pt)
   show heading.where(level: 3): it => {
     show regex("[a-z]+"): w => text(size: .8em, upper(w.text))
     it
   }
   set footnote.entry(separator: line(length: 57.6pt, stroke: .4pt))
+  show footnote: set super(typographic: false, size: 6.974pt, baseline: -3.615pt)
+  show footnote.entry: set super(typographic: false, size: 5.978pt, baseline: -3.81pt)
   show footnote.entry: set text(size: 8.966pt)
+  show footnote.entry: set par(leading: 3.87pt)
   set figure.caption(separator: [. ])
   show figure.caption: set text(size: 8.966pt)
   show figure.caption: it => {
@@ -98,15 +110,17 @@
     v(18.75pt)
     rect(width: 100%, height: 1pt, fill: black, stroke: none)
     v(23.2pt)
+    set super(typographic: false, size: 6.974pt, baseline: -3.615pt)
     if review {
       [*Anonymous Authors*#super[1]]
     } else {
-      authors.map(a => [*#a.name*#marker(a.affiliation)]).join(h(10pt))
+      authors.map(a => [*#a.name*#h(1em / 6)#marker(a.affiliation)]).join(h(10pt))
     }
   }))
   // A float reserves space in column one and grows with the list of affiliations.
   place(bottom + left, float: true, clearance: 8.3pt, block(width: 100%, {
     set text(size: 8.966pt)
+    set super(typographic: false, size: 5.978pt, baseline: -3.81pt)
     set par(leading: 3.87pt, spacing: 4.5pt)
     line(length: 57.6pt, stroke: .4pt)
     parbreak()

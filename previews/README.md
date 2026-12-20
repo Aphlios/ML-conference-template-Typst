@@ -1,6 +1,6 @@
 # First-page gallery
 
-Select a page to open its draft PDF. The [template index](../README.md) links to the named versions and source folders.
+Select a page to open *When Attention Sees Double* in that venue’s review layout. The [template index](../README.md) links to named versions and source folders. The [LaTeX comparisons](../comparison/README.md) use the earlier manuscript *Memory Limits in Delayed Prediction*.
 
 | NeurIPS 2026 | ICML 2027 | ICLR 2027 |
 | :---: | :---: | :---: |

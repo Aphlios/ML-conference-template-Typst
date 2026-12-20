@@ -1,127 +1,184 @@
-// A self-contained mathematical example. The numbers below are exact, not runs.
+// A worked example for one attention head. The bar chart and table share the
+// same unnormalized weights. If you change them, also update the prose.
+#let weights = (2, 1, 1, 1)
+#let labels = ("A", "B", "C", "D")
+#let share(m, others: 1) = {
+  let a = m * weights.first()
+  a / (a + others * weights.slice(1).sum())
+}
+#let mass(p, m) = m * p / (1 + (m - 1) * p)
+#let fixed(x, digits) = {
+  let parts = str(calc.round(calc.abs(x), digits: digits)).split(".")
+  let fraction = parts.at(1, default: "")
+  (if x < 0 { "−" } else { "" }) + parts.first() + "." + fraction + "0" * (digits - fraction.len())
+}
+#let percent(x) = [#fixed(100 * x, 1)%]
+
 = Introduction
 
-A sensor records one bit per second. When an operator asks what the sensor
-reported four seconds ago, a buffer holding the last eight readings can
-supply the answer. A buffer holding only the last two readings must rely on
-a guess. How much does the longer buffer help if the operator usually asks
-about the most recent reading?
+A camera sees a red kite against a blue sky. Suppose a vision model divides
+the scene into four patches. Patch A contains the kite. The other three
+patches contain sky. A query assigns the kite 40% of its attention. Now
+imagine that a tiling error sends the kite patch through the model twice.
+Will the two copies split the original 40%?
 
-Recurrent networks can carry information from earlier observations into
-later predictions @elman @lstm. Evaluating such a model on a delayed query
-mixes two questions. How often is the requested information still available?
-How reliably can the model retrieve it when it is available? A simple buffer
-separates these effects because its contents are known exactly.
+We can answer this question at the level of one attention head. We hold the
+query fixed and copy the key and value of A after the model has encoded
+position. This leaves every individual score unchanged. The extra copy
+still contributes to the sum that normalizes those scores.
 
-We derive a reference score for an ideal reader of a finite buffer. The
-score depends on the probability that the requested position lies inside
-the buffer. We then compare two query distributions over the same eight
-positions. All values in this example follow from the probability model.
+#figure(
+  block(width: 100%, inset: (y: 2pt))[
+    #set text(size: 9pt)
+    #let bar(m, others) = {
+      let ids = range(weights.len()).map(i => (i,) * (if i == 0 { m } else { others })).flatten()
+      grid(
+        columns: ids.map(i => weights.at(i) * 1fr),
+        ..ids.map(i => block(
+          width: 100%, height: 1.85em,
+          fill: if i == 0 { rgb("#af421c") } else { rgb("#146574") },
+          stroke: (x: 0.35pt + white),
+          align(center + horizon, text(fill: white, weight: "bold", labels.at(i))),
+        )),
+      )
+    }
+    #grid(
+      columns: (5.2em, 1fr, 3.6em),
+      align: (left + horizon, left + horizon, right + horizon),
+      row-gutter: 0.42em,
+      ..(("Original", 1, 1), ("Copy A", 2, 1), ("Copy all", 2, 2)).map(
+        ((label, m, n)) => ([#label], bar(m, n), percent(share(m, others: n))),
+      ).flatten(),
+    )
+  ],
+  caption: [Attention to the kite (A) and sky (B, C, D). Each segment spans
+    one key's share. The percentages sum the segments labeled A in each row.],
+) <patches>
 
-= Task and decision rule
+In @patches, each copy of A receives less attention than the original,
+yet the pair receives a majority. Copying every patch restores the original
+balance. The difference matters when a model combines several tokens into
+one and must decide how much weight to give the result.
 
-== Observations
+= Counting repeated keys
 
-Let $X_1, dots, X_T$ be independent fair bits. At time $t > D$, a query
-supplies a delay $d$ drawn independently of the sequence from the integers
-$1, dots, D$. The target is $X_(t-d)$. The predictor can inspect the $w$
-observations immediately preceding the query. It has no other state. In
-particular, the newest available reading corresponds to $d = 1$.
+== One extra patch
 
-== Optimal accuracy
+Scaled dot-product attention converts a score $s_i$ into a positive weight
+#box[$w_i = exp(s_i)$] and divides by the sum of all weights @transformer.
+Choose a score of $ln 2$ for the kite and zero for each patch of sky.
+The resulting weights are #box[$2, 1, 1, 1$]. With a second kite patch, the sum
+rises from five to seven. Each copy receives two sevenths of the total.
+Together they receive four sevenths, or about 57.1%.
 
-Write $F(w) = Pr(d <= w)$ for the probability of a hit. On a hit, the
-reader returns the stored bit. On a miss, independence leaves the target
-uniform even after conditioning on every visible bit @cover. Either answer
-therefore succeeds with probability one half. Combining the two cases gives
-the optimal accuracy
-$ A(w) = F(w) + (1 - F(w)) / 2. $ <score>
+== Any number of copies
 
-A reader can attain @score by returning zero on every miss. Random guessing
-achieves the same expectation. No other rule operating on the same window
-can improve the conditional success probability in either case.
+Let $p$ be the original share of A. Measure all weights in units of the
+original total, so the other keys together weigh #box[$1 - p$]. With $m$ instances
+of A, including the original, the group weighs $m p$. Its new share is
+$ P_m = (m p) / (1 + (m - 1) p). $ <mass>
 
-= Two query distributions
+For #box[$0 < p < 1$], the group gains attention with each additional copy.
+The gain shrinks as the group approaches the entire budget. To find when
+the kite first receives a majority, compare $m p$ with #box[$1 - p$]. A patch
+with a 40% share needs only two instances to cross this threshold.
 
-For the uniform distribution each delay has probability $1\/D$. For the
-second distribution, called recent, the most recent position has probability
-$1\/2$ and each of the other seven positions has probability $1\/14$. We set
-$D = 8$ in both cases and evaluate the same reader at each window size.
+#figure(
+  block(width: 100%, inset: (y: 2pt))[
+    #set text(size: 9pt)
+    #let copies = (2, 3, 4, 8)
+    #let cell(p, m) = {
+      let total = mass(p, m)
+      let tone = if total > 0.5 { rgb("#af421c") } else { rgb("#146574") }
+      let distance = calc.abs(2 * total - 1)
+      let shade = if distance < 0.0001 { rgb("#e8e8e8") }
+        else if distance > 0.6 { tone.darken((distance - 0.6) * 60%) }
+        else { tone.lighten((1 - distance) * 90%) }
+      block(width: 100%, height: 1.85em, fill: shade, align(center + horizon)[
+        #text(fill: if distance > 0.6 { white } else { black })[#calc.round(100 * total)%]
+      ])
+    }
+    #grid(
+      columns: (5.2em, 1fr, 1fr, 1fr, 1fr),
+      align: (left + horizon, center + horizon, center + horizon, center + horizon, center + horizon),
+      gutter: 1.5pt,
+      [*Start*], ..copies.map(m => [*#m×*]),
+      ..(0.1, 0.2, 0.4, 0.6).map(p => ([#calc.round(100 * p)%], ..copies.map(m => cell(p, m)))).flatten(),
+    )
+  ],
+  caption: [Group share by copy count, rounded to whole percentages. Gray marks a tie.],
+) <thresholds>
+
+In @thresholds, a patch starting at 20% ties the background with four
+copies and claims two thirds with eight. A patch starting at 10% still
+falls short of a majority with eight copies.
+
+= From weights to outputs
+
+Let $v$ be the kite's value and $u$ the weighted average of sky values,
+normalized over sky patches alone. Because their relative weights stay
+fixed, $u$ is the same in every row of @outputs. The attention head returns
+$ y_m = P_m v + (1 - P_m) u. $ <output>
 
 #figure(
   table(
-    columns: (1fr, auto, 1fr),
-    align: (left, right, right),
+    columns: (auto, 1fr, 1fr, 1fr),
+    align: (left, right, right, right),
     stroke: none,
-    inset: (x, y) => (right: if x == 2 { 6pt } else { 0pt }, y: 3pt),
+    inset: (x: 2pt, y: 3pt),
     table.hline(stroke: 0.8pt),
-    table.header([*Window*], [*Uniform*], [*Recent*]),
+    table.header([*Copies*], [*Each*], [*Group*], [*Output*]),
     table.hline(stroke: 0.45pt),
-    ..(0, 1, 2, 4, 8).map(w => (
-      [#w #if w == 1 [bit] else [bits]],
-      [#(50 + 6.25 * w)%],
-      [#(if w == 0 { 50 } else { calc.round(75 + 25 * (w - 1) / 7, digits: 2) })%],
-    )).flatten(),
+    ..(1, 2, 4, 8).map(m => {
+      let p = share(m)
+      ([#m], percent(p / m), percent(p), [#fixed(2 * p - 1, 3)])
+    }).flatten(),
     table.hline(stroke: 0.8pt),
   ),
-  caption: [Optimal accuracy for eight possible delays. Values are rounded to two decimal places.],
-) <scores>
+  caption: [Attention per copy, group share and output for #box[$v = 1$] and #box[$u = -1$].],
+) <outputs>
 
-The one-bit reader in @scores answers three quarters of recent queries
-correctly. To reach the same score under uniform queries, it would have to
-store four bits. Both readers reach perfect accuracy at eight bits, so a
-test at the maximum window alone cannot distinguish these workloads.
+The sign of the output flips after just one duplication. A decision rule
+that predicts a kite whenever the output is positive would change its
+answer without seeing another pixel. This example also explains why
+inspecting only the largest individual attention weight can be misleading.
+That weight falls from 40% to about 28.6% as the output moves toward the kite.
 
-== Marginal value of a bit
+= When can we merge the copies?
 
-Subtracting the score at width $w$ from the score at width $w + 1$ leaves
-half the mass at delay $w+1$. For uniform queries this gain is 6.25
-percentage points per bit. For recent queries it falls from 25 points for
-the first bit to about 3.57 points for each subsequent bit.
+== Equal keys
 
-#figure(
-  block(width: 100%, inset: (y: 3pt))[
-    #set text(size: 9pt)
-    #set par(leading: 4pt)
-    #for (name, gain) in (("First bit", 25), ("Second bit", 25 / 7), ("Third bit", 25 / 7)) {
-      grid(
-        columns: (4.8em, 1fr, 4.2em), align: (left, left, right),
-        [#name], rect(width: (gain / 25) * 100%, height: 0.76em, fill: black),
-        [#calc.round(gain, digits: 2) pp],
-      )
-      v(4pt)
-    }
-  ],
-  caption: [Gain in percentage points (pp) from extending the window under recent queries.],
-) <gains>
+A group of $m$ identical keys with score $s$ contributes $m exp(s)$ to
+the denominator. A single key with score #box[$s + ln m$] contributes exactly
+the same amount. Give this key the arithmetic mean of the group's values
+and its contribution to the numerator also matches. This is the equal-key
+case of proportional attention in Token Merging @tome.
 
-The largest bar in @gains comes from a single frequently requested delay.
-The remaining observations each cost one more bit to store and yield the
-same smaller gain. A system with a storage cost above four percentage points
-per bit would stop after the first bit for recent queries.
+The application determines which count to keep. If a tile was read twice
+by mistake, retaining one instance with its original score recovers the
+intended input. If two distinct tiles happen to have identical keys, a
+merged token needs the count to preserve both contributions. When all
+counts increase by the same factor, the common multiplier cancels, as in
+the last row of @patches. A related invariance arises in graph attention
+when every neighbor is repeated equally often @cardinality.
 
-= Checks and limitations
+== Unequal keys
 
-== Boundary cases
+Consider two patches with scores zero and $ln 3$ and scalar values zero
+and one, respectively. Within this pair the second patch receives three
+times the weight of the first. Their weighted mean is 0.75. A merged
+value of 0.5 loses this preference even if the group keeps exactly the
+right total weight. For a different query the preference can reverse.
 
-With an empty window, every query misses and accuracy is exactly one half.
-A window of length $D$ contains every possible target. These endpoints also
-give a quick check on indexing. If a reader stores the current bit in place
-of the oldest required bit, it will miss the longest delay even when its
-nominal capacity equals $D$.
-
-== Dependent observations
-
-Independence is essential to the calculation on misses. Consider a sensor
-that repeats its first reading forever. A one-bit buffer then suffices for
-every query. The delay distribution is unchanged, yet the reader can infer
-any missing observation from the newest one. For a real sensor, estimating
-success on misses would require a model of temporal dependence.
+The calculation assumes that the query, mask and remaining scores stay
+fixed. Inserting a patch before positional encoding can change several
+scores at once. Predicting how a full network responds to a repeated
+region would require tracing those changes through later layers.
 
 = Conclusion
 
-A finite buffer gives an exact baseline when the sequence consists of
-independent fair bits. The entire accuracy curve can be computed by summing
-the probabilities of the delays that fit. Reporting these probabilities and
-scores by delay makes it possible to distinguish changes in the workload
-from changes in retrieval quality.
+Two copies of a kite patch can turn a 40% minority into a 57.1% majority.
+The useful check when merging tokens is to compare both the total weight
+of the group and the value it contributes. For equal keys, a count and an
+average preserve both quantities. For unequal keys, even the average can
+depend on which query is looking at the scene.

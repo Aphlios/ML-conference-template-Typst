@@ -43,6 +43,8 @@
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: mono)
+  // Match inline \texttt at the surrounding size, undoing Typst's 80% scaling.
+  show raw.where(block: false): set text(size: 1.25em)
   set par(justify: true, leading: 5.18pt, spacing: 11.16pt)
   let short = if running-title == none { title } else { running-title }
   let warning = [In submission – Do not distribute]
@@ -89,6 +91,11 @@
   show ref: set text(fill: rgb("#0000b3"))
   show link: set text(fill: rgb("#0000b3"))
   set math.equation(numbering: "(1)")
+  // TeX uses the surrounding text face for the equation tag.
+  show math.equation.where(block: true, numbering: "(1)"): it => {
+    show regex("^\\([0-9]+\\)$"): set text(font: font)
+    it
+  }
   show math.equation.where(block: true): set block(above: 10pt, below: 13pt)
   show cite: set text(hyphenate: false)
   set heading(numbering: "1.1")

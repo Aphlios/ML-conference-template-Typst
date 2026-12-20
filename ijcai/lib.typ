@@ -32,6 +32,8 @@
   set text(font: serif, size: 9.963pt, lang: "en", top-edge: .7em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: families("mono"))
+  // Undo Typst's 0.8 scale for inline code, including code inside footnotes.
+  show raw.where(block: false): set text(size: 1.25em)
   set par(leading: .4em, spacing: .4em, justify: true, first-line-indent: 1em)
   set page(
     paper: "us-letter", columns: 2,
@@ -42,9 +44,9 @@
   show heading.where(level: 1): set par(justify: false, first-line-indent: 0pt)
   show heading.where(level: 2): set par(justify: false, first-line-indent: 0pt)
   show heading: set text(weight: "bold", hyphenate: false)
-  show heading.where(level: 1): set text(size: 12pt)
-  show heading.where(level: 2): set text(size: 11pt)
-  show heading.where(level: 3): set text(size: 10pt)
+  show heading.where(level: 1): set text(size: 11.955pt)
+  show heading.where(level: 2): set text(size: 10.909pt)
+  show heading.where(level: 3): set text(size: 9.963pt)
   show heading.where(level: 3): set heading(numbering: none)
   show heading.where(level: 1): set block(above: 14pt, below: 9.2pt)
   show heading.where(level: 2): set block(above: 12pt, below: 7pt)
@@ -53,7 +55,7 @@
     #if it.numbering != none { counter(heading).display(it.numbering) + h(1em) }#it.body
   ]
   show heading.where(level: 4): set heading(numbering: none)
-  show heading.where(level: 4): set text(size: 10pt)
+  show heading.where(level: 4): set text(size: 9.963pt)
   show heading.where(level: 4): it => [#v(8pt)#it.body#h(1em)]
   // Keep the outer margins out of charts, legends and other nested blocks.
   show figure.where(placement: none): it => {
@@ -62,7 +64,7 @@
     v(13pt, weak: true)
   }
   show figure: set par.line(numbering: none)
-  show figure.caption: set text(size: 9pt)
+  show figure.caption: set text(size: 8.966pt)
   show figure.caption: set par(first-line-indent: 0pt, leading: 3.7pt)
   // Center single-line captions and justify longer ones.
   show figure.caption: it => layout(size => {
@@ -76,12 +78,17 @@
   })
   set figure(gap: 5pt)
   show bibliography: set par(leading: 4pt, spacing: 8pt, first-line-indent: 0pt)
-  show footnote.entry: set text(size: 9pt)
+  show footnote.entry: set text(size: 8.966pt)
   set math.equation(numbering: "(1)")
+  // Keep equation tags in the body face and preserve reference numbering.
+  show math.equation.where(block: true, numbering: "(1)"): it => {
+    show regex("^\\([0-9]+\\)$"): set text(font: serif)
+    it
+  }
 
   let blind = if anonymous == auto { review } else { anonymous }
   let byline = {
-    set text(size: 12pt)
+    set text(size: 11.955pt)
     set par(leading: 5.6pt)
     if blind {
       if paper-id != none and paper-id != "" { [*Submission #paper-id*] }
@@ -109,7 +116,7 @@
   place(top + center, scope: "parent", float: true, clearance: 1.6pt, layout(size => {
     set align(center)
     set par(spacing: 0pt, first-line-indent: 0pt, justify: false)
-    let name = block(width: 100%, text(size: 14.35pt, weight: "bold", title))
+    let name = block(width: 100%, text(size: 14.346pt, weight: "bold", title))
     let names = block(width: 100%, byline)
     let occupied = measure(name, width: size.width).height + measure(names, width: size.width).height
     let height = calc.max(159pt, occupied + 70pt)
@@ -122,11 +129,11 @@
   }))
 
   if abstract != none and abstract != [] {
-    align(center, text(size: 12pt, weight: "bold")[Abstract])
-    v(7.4pt)
+    align(center, text(size: 11.955pt, weight: "bold")[Abstract])
+    v(7.46pt)
   }
   set par.line(
-    numbering: n => move(dx: 1.65pt, text(font: sans, size: 6pt, str(n))),
+    numbering: n => move(dx: 1.65pt, text(font: sans, size: 5.978pt, str(n))),
     number-clearance: 11.65pt,
   ) if review
   if abstract != none and abstract != [] {

@@ -72,7 +72,7 @@ def manifest(row):
 
 
 def fonts(v):
-    roles = {"serif": "Body", "display": "Display", "sans": "Sans serif",
+    roles = {"serif": "Body", "display": "Display", "caps": "Small caps", "sans": "Sans serif",
              "equation": "Math", "mono": "Monospace"}
     items = [f"- {roles[role]} uses " + " → ".join(names) + "."
              for role, names in font_order(v).items()]
@@ -91,9 +91,9 @@ def readme(row):
     v, name, spec = row["key"], row["name"], row["spec"]
     extra = "".join(f"- {HELPERS[item]}\n" for item in EXTRAS.get(v, []))
     if v == "rlj":
-        params = '\n  contributions: ((claim: [We give a bound.], contextualization: [It applies to finite windows.]),),'
+        params = '\n  contributions: ((claim: [Repeated keys change the attention distribution.], contextualization: [The query stays fixed.]),),'
     elif v == "kr":
-        params = '\n  keywords: ("reasoning", "probability"),'
+        params = '\n  keywords: ("self-attention", "softmax"),'
     else:
         params = ""
     notes = (ROOT / v / "NOTES.md").read_text()
@@ -127,14 +127,14 @@ Edit {fields} in `main.typ`. Replace `paper.typ` and `references.bib` with your 
 #import "{spec}": paper, bib-style
 
 #show: paper.with(
-  title: [Memory and delayed observations],
+  title: [When Attention Sees Double],
   authors: ((name: "Mira Chen", affiliation: "Example University", email: "mira@example.org"),),
-  abstract: [We study prediction with a finite memory window.],{params}
+  abstract: [We examine how repeated keys affect softmax attention.],{params}
   review: true,
 )
 
 = Introduction
-An observer can remember only a finite number of past events.
+A camera sees a red kite against a blue sky. What happens if the model sees the kite patch twice?
 ```
 
 - `paper` formats the document. Each author record contains a name, affiliation and email. Use `running-title` to shorten long headers where supported.
@@ -201,18 +201,7 @@ def stage(row, destination):
         main = main.replace('editor: "...", volume: 27, year: 2026, history: [Submitted ...]',
                             'editor: "Assigned name", volume: 27, year: 2026, history: [Submitted May 2026]')
     (tpl / "main.typ").write_text(main)
-    # Avoid stacked inline fractions and isolated one-character lines in narrow columns.
-    paper = (source / "paper.typ").read_text()
-    paper = re.sub(r"\$1/(D|2|14)\$", r"$1 \\/ \1$", paper)
-    paper = paper.replace("to $d = 1$.", "to~#box[$d = 1$].").replace("equals $D$.", "equals~$D$.")
-    # A concise conclusion keeps a single bibliography entry off a trailing sheet.
-    closing = """A one-bit buffer answers 75% of recent queries correctly. Uniform
-queries require four bits for the same result. Reporting scores by delay
-helps separate the workload from the reader's ability to retrieve a bit.
-"""
-    head, section, _ = paper.partition("= Conclusion\n\n")
-    require(section, f"Check the conclusion heading in {v}/paper.typ")
-    (tpl / "paper.typ").write_text(head + section + closing)
+    shutil.copyfile(source / "paper.typ", tpl / "paper.typ")
     shutil.copyfile(source / "references.bib", tpl / "references.bib")
 
 

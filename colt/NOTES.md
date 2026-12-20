@@ -22,11 +22,15 @@ The `paper` show rule selects fonts in the following order. Each list ends with 
 - Monospace uses TeX Gyre Cursor → Courier New → DejaVu Sans Mono.
 - Math uses Latin Modern Math → New Computer Modern Math.
 
+Inline code uses the surrounding point size. Equation numbers use the body face. The math font supplies the subscript and superscript sizes.
+
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
 ## Native LaTeX differences
 
-The official sample requests 12pt from `colt2026.cls`. Its PMLR class actually emits a 10.91 PDF-point body on 13.55-point lines. The Typst template uses these measured dimensions and a six-inch text width. The same anonymous example produced three US Letter pages in both pdfLaTeX and Typst 0.15.1 with TeX Gyre Termes.
+The gap below a table caption leaves room for descending letters above the first table rule.
+
+The official sample requests 12pt from `colt2026.cls`. Its PMLR class actually emits a 10.91 PDF-point body on 13.55-point lines. The Typst template uses these measured dimensions and a six-inch text width. The anonymous draft of *Memory Limits in Delayed Prediction* produced three US Letter pages in both pdfLaTeX and Typst 0.15.1 with TeX Gyre Termes.
 
 | Baseline from page top in PDF points | Page | LaTeX | Typst |
 | --- | --- | ---: | ---: |
@@ -36,11 +40,11 @@ The official sample requests 12pt from `colt2026.cls`. Its PMLR class actually e
 | Abstract heading | 1 | 186.6 | 186.5 |
 | Introduction | 1 | 305.6 | 305.7 |
 | First body line | 1 | 326.4 | 326.4 |
-| Table caption | 2 | 245.3 | 245.1 |
+| Table caption | 2 | 245.3 | 244.1 |
 | Figure caption | 2 | 532.1 | 532.3 |
 | References | 3 | 285.6 | 284.7 |
 
-The kit uses Nimbus Roman. Typst simulates small capitals, shortens overlong running titles and omits a dangling period after the anonymous copyright year. Citation links are blue, but link boundaries and line wrapping can differ. Tables retain their caption above the body. Math glyphs, figure alignment and fixed vertical spacing can shift paragraph starts.
+The kit uses Nimbus Roman. The simulated small capitals use 0.07 em of tracking. The short title on page three measures 158.9 pt in Typst and 159.1 pt in pdfLaTeX. Long running titles are shortened to fit. The anonymous copyright line omits the trailing period after the year. Citation links are blue, but link boundaries and line wrapping can differ. Tables retain their caption above the body. First-level math subscripts measure 7.64 pt in Typst and 7.97 pt in pdfLaTeX. The first display sits about 6 pt higher in Typst. Both versions keep it on page one.
 
 The volume and editors follow [PMLR volume 336](https://proceedings.mlr.press/v336/). The page range is local to the draft. Keep `references.csl` beside `lib.typ` and check special entries against plainnat when preparing publication files.
 

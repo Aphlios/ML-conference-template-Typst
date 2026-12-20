@@ -15,20 +15,24 @@ The `paper` show rule selects fonts in the following order. Each list ends with 
 - Monospace uses Latin Modern Mono → Courier New → DejaVu Sans Mono.
 - Math uses Latin Modern Math → New Computer Modern Math.
 
+Inline code uses the surrounding point size. The default equation numbers use the body face. The formula uses the math face, including its script sizes.
+
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
 ## Native LaTeX differences
 
-The checked-in sample uses Latin Modern. It matches the black citations, full bibliographic names and DOI labels in the LaTeX sample. The title is about 0.2 points higher in Typst. The two systems break lines near display math and set bibliography entries differently. Switching to the bundled fonts may also shift the page breaks.
+The gap below a table caption leaves room for descending letters above the first table rule.
 
-The table reports baseline positions in PDF points from the top of each physical sheet for the same review paper.
+The comparison uses Latin Modern Roman for body text, Latin Modern Sans Bold for the title and headings, and Latin Modern Math for formulas. It matches the black citations, full bibliographic names and DOI labels in the LaTeX sample. The title baseline is within 0.01 PDF points of the native sample. The two systems break lines near display math and set bibliography entries differently. Switching to the bundled fonts may also shift the page breaks.
+
+The table gives baseline positions for *Memory Limits in Delayed Prediction* in PDF points from the top of each sheet.
 
 | Baseline | Sheet | LaTeX | Typst |
 | --- | ---: | ---: | ---: |
-| Title | 1 | 93.82 | 93.61 |
-| Abstract text | 1 | 215.34 | 215.24 |
-| First body line | 1 | 337.17 | 337.08 |
-| Table heading row | 2 | 178.84 | 178.66 |
+| Title | 1 | 93.82 | 93.81 |
+| Abstract text | 1 | 215.34 | 215.29 |
+| First body line | 1 | 337.17 | 337.13 |
+| Table heading row | 2 | 178.84 | 180.06 |
 | First bar label | 2 | 379.69 | 379.26 |
 | References | 3 | 91.82 | 90.03 |
 

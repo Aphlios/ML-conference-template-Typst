@@ -5,6 +5,7 @@
 // The last family in each list ships with Typst. The default searches in order.
 #let font-order = (
   serif: ("Latin Modern Roman", "New Computer Modern"),
+  display: ("Latin Modern Roman 12", "Latin Modern Roman", "New Computer Modern"),
   sans: ("Latin Modern Sans 8", "Latin Modern Sans", "Arial", "Libertinus Serif"),
   mono: ("Latin Modern Mono 9", "Latin Modern Mono", "Courier New", "DejaVu Sans Mono"),
   equation: ("Latin Modern Math", "New Computer Modern Math"),
@@ -29,17 +30,20 @@
   body,
 ) = {
   let backrefs = if backrefs == auto { review } else { backrefs }
+  let display = if serif == font-order.serif { families("display") } else { serif }
   set document(title: title, author: if review { () } else { authors.map(a => a.name) })
   set text(font: serif, size: 9.963pt, lang: "en", top-edge: .7em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: mono)
+  // Undo Typst's 0.8 scale for inline code, including code inside footnotes.
+  show raw.where(block: false): set text(size: 1.25em)
   set par(leading: .5em, spacing: .5em, justify: true, first-line-indent: 15pt)
   let page-width = if review { 146mm } else { 8.5in }
   let page-height = if review { 217mm } else { 11in }
   let left-inset = if review { 12mm } else { 134.76pt }
   let top-inset = if review { 12mm } else { 115.8pt }
   let running-head = context {
-    set text(size: 9pt)
+    set text(size: 8.966pt)
     set par(justify: false, first-line-indent: 0pt)
     let n = counter(page).get().first()
     let short-name(a) = {
@@ -83,12 +87,12 @@
   show heading: set text(weight: "bold", hyphenate: false)
   show heading.where(level: 1): set par(justify: false, first-line-indent: 0pt)
   show heading.where(level: 2): set par(justify: false, first-line-indent: 0pt)
-  show heading.where(level: 1): set text(size: 12pt)
-  show heading.where(level: 2): set text(size: 10pt)
-  show heading.where(level: 3): set text(size: 10pt)
+  show heading.where(level: 1): set text(font: display, size: 11.955pt)
+  show heading.where(level: 2): set text(size: 9.963pt)
+  show heading.where(level: 3): set text(size: 9.963pt)
   show heading.where(level: 3): set heading(numbering: none)
   show heading.where(level: 4): set heading(numbering: none)
-  show heading.where(level: 4): set text(size: 10pt, weight: "regular", style: "italic")
+  show heading.where(level: 4): set text(size: 9.963pt, weight: "regular", style: "italic")
   show heading.where(level: 1): set block(above: 24.2pt, below: 17.7pt)
   show heading.where(level: 2): set block(above: 18pt, below: 13pt)
   show heading: it => block(sticky: true)[
@@ -108,7 +112,7 @@
   // As in LNCS, let a top float move beyond its callout when space runs out.
   show figure.where(kind: image): set figure(placement: auto)
   show figure: set par.line(numbering: none)
-  show figure.caption: set text(size: 9pt)
+  show figure.caption: set text(size: 8.966pt)
   show figure.caption: set par(leading: 4.7pt)
   // Center single-line captions and justify longer ones.
   show figure.caption: it => layout(size => {
@@ -131,6 +135,12 @@
   // The local CSL appends a key marker to each entry. Both @key and
   // explicit #cite calls produce cite locations. Link once per printed page.
   show bibliography: it => {
+    // CSL emits the DOI prefix separately. Keep internal page links in Roman.
+    show "https://doi.org/": set text(font: mono)
+    show link: it => {
+      set text(font: mono) if type(it.dest) == str
+      it
+    }
     show regex("⋮[^⋮]+⋮"): token => context {
       let key = label(token.text.trim("⋮"))
       let citations = query(cite.where(key: key)).filter(c => c.form != none)
@@ -151,11 +161,16 @@
   show bibliography: set par(leading: 4.7pt, spacing: 5.7pt, first-line-indent: 0pt)
   show footnote.entry: set text(size: 8.966pt)
   set math.equation(numbering: "(1)")
+  // Keep equation tags in the body face and preserve reference numbering.
+  show math.equation.where(block: true, numbering: "(1)"): it => {
+    show regex("^\\([0-9]+\\)$"): set text(font: serif)
+    it
+  }
   show math.equation.where(block: true): set block(above: 10pt, below: 10pt)
 
   // Both rulers follow the same line counter across the 122 mm type area.
   set par.line(numbering: n => {
-    let mark = text(font: sans, size: 7pt, fill: review-blue,
+    let mark = text(font: sans, size: 6.974pt, fill: review-blue,
       "0" * calc.max(0, 3 - str(n).len()) + str(n))
     box(width: 0pt, move(dx: 138.03mm, mark))
     mark
@@ -167,7 +182,12 @@
     #set par(justify: false, first-line-indent: 0pt, spacing: 0pt)
     // Narrow a multi-line title only if it costs no additional line.
     #layout(size => {
-      let display-title = text(size: 14.35pt, tracking: -.34pt, weight: "bold", hyphenate: false, title)
+      // Latin Modern's largest bold optical cut is 12. Its letters are
+      // slightly wider than the 14.4-point CM-Super title in the LNCS kit.
+      let display-title = text(
+        font: display, size: 14.346pt, weight: "bold", hyphenate: false,
+        tracking: if serif == font-order.serif { -.0125em } else { 0pt }, title,
+      )
       let width = size.width
       let full = measure(display-title, width: width)
       if full.height > 14pt {
@@ -183,7 +203,7 @@
     #if review {
       [Anonymous ECCV 2026 Submission]
       v(14.6pt)
-      text(size: 9pt)[Paper ID \##paper-id]
+      text(size: 8.966pt)[Paper ID \##paper-id]
     } else if authors.len() > 0 {
       let places = authors.map(a => a.affiliation).dedup()
       let label(i) = if places.len() > 1 { super(str(i + 1)) }
@@ -202,7 +222,7 @@
         [, ], last: if authors.len() > 2 { [, and ] } else { [ and ] },
       )
       v(14.6pt)
-      set text(size: 9pt)
+      set text(size: 8.966pt)
       set par(leading: 4.7pt)
       for (i, institution) in places.enumerate() {
         if i > 0 { linebreak() }
@@ -218,10 +238,10 @@
   ]
 
   if abstract != none and abstract != [] {
-    v(30.9pt)
-    block(inset: (x: 10mm), below: 25.8pt)[
-      #set text(size: 9pt)
-      #set par(leading: 4.7pt, first-line-indent: 0pt)
+    v(30.95pt)
+    block(inset: (x: 10mm), below: 26.18pt)[
+      #set text(size: 8.966pt)
+      #set par(leading: 4.683pt, first-line-indent: 0pt)
       *Abstract.*#h(.5em)#abstract
       #if keywords.len() > 0 {
         v(11.2pt)

@@ -20,13 +20,17 @@ No fonts are downloaded. Use `typst fonts` to check available families and `--fo
 
 ## Native LaTeX differences
 
+The 2027 style loads `times`. The LaTeX sample embeds Nimbus Roman. The TeX Live comparison uses TeX Gyre Termes for text, the gray review ruler and default equation numbers. Latin Modern Math approximates Computer Modern, and TeX Gyre Cursor supplies inline code at the surrounding text size. Third-level headings use scaled capitals with extra tracking to approximate the kit's small caps.
+
+In PDF points, the title is 14.346, the Abstract heading and section headings are 11.955, and the body and review numbers are 9.963. The running title, figure and table captions, and footnotes are 8.966. Author superscripts are 6.974 and the corresponding affiliation markers are 5.978. The review ruler advances by 12 TeX points per line. Font kerning and LaTeX's character expansion can change line breaks, including in the affiliation block.
+
 The two gaps around the abstract share spare space in the first column. With `stretch-abstract: auto`, a one-page draft or an excessive gap after a forced break uses compact spacing. Set it to `false` to keep compact spacing, or `true` to force stretching. The rule above the affiliations is at 654.6 points in both samples. The affiliation block is a bottom float. Its interaction with other footnotes differs from TeX. Author–year citations use an ampersand and the bibliography uses surname-first initials.
 
-The table reports baseline positions in PDF points from the top of each physical sheet for the same review paper.
+The table gives baseline positions for *Memory Limits in Delayed Prediction* in PDF points from the top of each sheet.
 
 | Baseline | Sheet | LaTeX | Typst |
 | --- | ---: | ---: | ---: |
-| Title | 1 | 100.92 | 100.92 |
+| Title | 1 | 100.92 | 100.93 |
 | Abstract text | 1 | 229.04 | 229.06 |
 | First body line | 1 | 431.05 | 431.11 |
 | Table heading row | 1 | 616.45 | 616.78 |

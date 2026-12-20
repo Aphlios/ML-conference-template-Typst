@@ -1,8 +1,29 @@
 // ICLR 2027. The review ruler is a fixed page overlay in the official style.
 #let bib-style = read("iclr.csl", encoding: none)
-// The Times faces supplied by some systems have no smcp glyphs.
+// The PostScript Times small caps use 80% capitals with 0.025em
+// side bearings. Restore kerning where the size changes inside a word.
 #let caps(body) = {
-  show regex("[a-z]+"): it => text(size: .8em, upper(it.text))
+  set text(spacing: 100%)
+  show regex("[A-Za-z]+"): word => context {
+    let prior = ""
+    for run in word.text.matches(regex("[A-Z]+|[a-z]+")) {
+      let letters = upper(run.text)
+      if prior != "" {
+        let pair = prior + letters.first()
+        let kern = measure(pair).width - measure(text(kerning: false, pair)).width
+        // Termes uses tighter side bearings but smaller pair adjustments
+        // than the Times small-cap virtual font. Limit negative spacing
+        // for typefaces with stronger kerning.
+        h(calc.max(-.1em.to-absolute(), kern * 1.8))
+      }
+      let small = letters != run.text
+      h(.025em)
+      text(size: if small { .8em } else { 1em },
+        tracking: if small { .0625em } else { .05em }, letters)
+      h(.025em)
+      prior = letters.last()
+    }
+  }
   body
 }
 
@@ -37,6 +58,8 @@
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: mono)
+  // Cancel the default 0.8em scaling for inline code.
+  show raw.where(block: false): set text(size: 1.25em)
   set par(justify: true, leading: 4.18pt, spacing: 10.16pt)
   let status = if review [Under review] else [Published]
   set page(
@@ -57,6 +80,11 @@
     } },
   )
   set math.equation(numbering: "(1)")
+  // Keep the default equation tag in the text face, with math glyphs unchanged.
+  show math.equation.where(block: true, numbering: "(1)"): it => {
+    show regex("^\\([0-9]+\\)$"): set text(font: font)
+    it
+  }
   show math.equation.where(block: true): set block(above: 14.3pt, below: 15pt)
   show cite: set text(hyphenate: false)
   set heading(numbering: "1.1")
@@ -93,7 +121,7 @@
       grid(columns: (1fr,) * calc.min(2, authors.len()), gutter: 10pt,
         ..authors.map(a => [
           *#a.name* \ #a.affiliation
-          #if a.email != "" { linebreak() + text(font: mono, size: 9pt, a.email) }
+          #if a.email != "" { linebreak() + text(font: mono, size: 8.966pt, a.email) }
         ]))
     })
     v(33.1pt)

@@ -2,7 +2,7 @@
 
 [中文说明](README.zh-CN.md) · [Preview gallery](previews/README.md) · [NeurIPS 2026 quick start](neurips/main.typ) · [LaTeX comparisons and measurements](comparison/README.md)
 
-**15 conference layouts and 3 journal layouts.** Each folder stands alone. The examples use the same short manuscript so you can compare headings, equations, tables, figures, citations and page breaks across venues.
+**15 conference layouts and 3 journal layouts.** Each folder stands alone. All 18 previews use *When Attention Sees Double*, an original teaching example that holds one query fixed and calculates how duplicating an image patch changes the softmax attention weights. Typst generates the stacked bars, heatmap and table from those values.
 
 | NeurIPS 2026 | ICML 2027 | CVPR 2027 |
 | :---: | :---: | :---: |
@@ -54,6 +54,8 @@ Coverage follows the [reference Overview](https://github.com/daskol/typst-templa
 
 ## Fonts and fidelity
 
+[Font comparison](comparison/typography.csv) lists the PDF faces and title widths of the original benchmark. Equations use the math face and their default numbers use the text face. Inline code keeps the surrounding point size. JMLR and ECCV prefer Latin Modern Roman 12 for titles when available.
+
 The `paper` show rule applies each layout's font priorities automatically. For an existing document, import `paper` and call `#show: paper.with(title: [My Paper])`. Both steps are included in `main.typ`. See each folder's `NOTES.md` for all fallback families, including math and monospace.
 
 | Layouts | Text used for the TeX Live comparison | Math |
@@ -76,7 +78,7 @@ typst compile --font-path "$otf/tex-gyre" --font-path "$otf/lm" --font-path "$ot
 
 ## Comparison with native LaTeX
 
-The [18 side-by-side PDFs](comparison/README.md) show every page of the same review manuscript. The table reports the previous and current deviations from native LaTeX. The [test sources](comparison/tex/README.md) and the [raw coordinates](comparison/measurements.csv) are included. The measurements apply only to this paper with the indicated fonts.
+The [18 side-by-side PDFs](comparison/README.md) use the original benchmark manuscript, *Memory Limits in Delayed Prediction*, preserved separately in `comparison/`. Each pair shows the same review draft in LaTeX and Typst. The [test sources](comparison/tex/README.md) and [raw coordinates](comparison/measurements.csv) are included. The measurements apply only to that manuscript with the indicated fonts.
 
 ## Regression checks
 
@@ -90,4 +92,4 @@ The suite builds 36 paper PDFs in `build/`. The bundled-font run rejects every c
 
 ## License
 
-[MIT](LICENSE) for the original code. See [third-party credits](THIRD_PARTY.md) for citation style history and author kit sources. The sample manuscript is fictional and generated for typesetting tests.
+The original code uses the [MIT License](LICENSE). OpenAI Codex generated both example manuscripts. The authors and affiliations are fictional.

@@ -15,7 +15,7 @@ LABELS = {"table": "uniform", "chart": "firstbit"}
 ANCHORS = (*PREFIXES, *LABELS)
 
 
-def anchors(doc, venue):
+def anchors(doc, venue, fonts=None):
     """Report the first span origin per line. Ignore RLJ's separate cover."""
     found = {}
     for page in doc:
@@ -29,6 +29,10 @@ def anchors(doc, venue):
                 x, y = spans[0]["origin"]
                 for name, prefix in PREFIXES.items():
                     if key.startswith(prefix) or (name == "abstract" and key.startswith("abstractwestudy")):
+                        if fonts is not None and name not in found and name in ("title", "body"):
+                            fonts[name + "_face"] = max(spans, key=lambda s: len(s["text"]))["font"]
+                            if name == "title":
+                                fonts["title_width"] = line["bbox"][2] - line["bbox"][0]
                         found.setdefault(name, (page.number + 1, x, y))
                 for name, label in LABELS.items():
                     if key == label:
@@ -69,28 +73,40 @@ def pair(label, left, right, dest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("latex", type=Path, help="Directory of <venue>.pdf files")
-    parser.add_argument("--typst", type=Path, default=ROOT / "previews")
+    parser.add_argument("--typst", type=Path, default=ROOT / "build" / "typst")
     parser.add_argument("--previous", type=Path, help="Optional directory of previous <venue>-review.pdf files")
     parser.add_argument("--out", type=Path, default=ROOT / "build" / "comparison")
     parser.add_argument("--check", action="store_true", help="Check the calibrated sample's layout tolerances")
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
-    rows, issues = [], []
+    rows, font_rows, issues = [], [], []
     for label in VENUES:
         v = label.lower()
         filename = f"{v}-review.pdf"
         sources = {"latex": args.latex / f"{v}.pdf", "typst": args.typst / filename}
         if args.previous:
             sources["previous"] = args.previous / filename
-        measurements = {}
+        measurements, faces = {}, {}
         for kind, path in sources.items():
             with pdf.open(path) as doc:
-                measurements[kind] = anchors(doc, v)
+                faces[kind] = {}
+                measurements[kind] = anchors(doc, v, faces[kind])
                 data = {"venue": v, "version": kind, "pages": len(doc)}
                 for name in ANCHORS:
                     page, x, y = measurements[kind][name]
                     data.update({name + "_page": page, name + "_x": f"{x:.3f}", name + "_y": f"{y:.3f}"})
                 rows.append(data)
+        native, current = faces["latex"], faces["typst"]
+        delta = 100 * (current["title_width"] / native["title_width"] - 1)
+        font_rows.append(dict(
+            venue=v, latex_body=native["body_face"], typst_body=current["body_face"],
+            latex_title=native["title_face"], typst_title=current["title_face"],
+            latex_width=f'{native["title_width"]:.3f}', typst_width=f'{current["title_width"]:.3f}',
+            difference_percent=f"{delta:.3f}",
+        ))
+        # This limit is for the single-line title of the fixed comparison manuscript.
+        if abs(delta) > 1:
+            issues.append(f"{label} title width difference {delta:+.2f}%")
         with pdf.open(sources["latex"]) as left, pdf.open(sources["typst"]) as right:
             pair(label, left, right, args.out / f"{v}.pdf")
             if len(left) != len(right):
@@ -102,10 +118,11 @@ def main():
             y_limit = {"references": 10, "table": 12, "chart": 12}.get(name, .5)
             if p != q or abs(x - u) > x_limit or abs(y - z) > y_limit:
                 issues.append(f"{label} {name} on pages {p}/{q}, dx={u-x:+.2f}, dy={z-y:+.2f}")
-    with (args.out / "measurements.csv").open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    for name, records in (("measurements.csv", rows), ("typography.csv", font_rows)):
+        with (args.out / name).open("w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=list(records[0]), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(records)
     print(f"{len(VENUES)} pairs, {len(issues)} outside tolerance")
     if issues:
         print("\n".join(issues))

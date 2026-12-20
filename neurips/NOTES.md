@@ -43,16 +43,20 @@ No fonts are downloaded. Use `typst fonts` to check available families and `--fo
 
 ## Native LaTeX differences
 
-The example uses numbered citations in order of first appearance, following the test driver's choice of `unsrtnat`. Names in the bibliography are spelled out. The equation remains on page one and both samples end on line 70. Review numbers skip the interiors of figures and tables. Math glyphs, breaks around equations, capitalized compound titles and DOI wrapping can still differ. The tests omit the submission checklist in both engines.
+The LaTeX sample embeds Nimbus Roman and Nimbus Sans. The TeX Live comparison uses TeX Gyre Termes for prose, TeX Gyre Heros for review numbers and Latin Modern Mono for email and inline code. Latin Modern Math approximates the Computer Modern equation glyphs. The default equation numbers use the text face. Inline code follows the surrounding font size, including inside footnotes.
 
-The table reports baseline positions in PDF points from the top of each physical sheet for the same review paper.
+In PDF points, the title is 17.215, the Abstract heading and section headings are 11.955, and body text and captions are 9.963. Review numbers are 5.978, the first-page notice and footnotes are 7.970, and the bibliography is 8.966. These values account for the difference between TeX points and PDF points. The comparison title measures 277.81 points in LaTeX and 276.65 in Typst because the two fonts apply different kerning.
+
+The comparison manuscript uses numbered citations in order of first appearance, following the test driver's choice of `unsrtnat`. Names in the bibliography are spelled out. The equation remains on page one and both samples end on line 70. Review numbers skip the interiors of figures and tables. Math glyphs, breaks around equations, capitalized compound titles and DOI wrapping can still differ. The tests omit the submission checklist in both engines.
+
+The table gives baseline positions for *Memory Limits in Delayed Prediction* in PDF points from the top of each sheet.
 
 | Baseline | Sheet | LaTeX | Typst |
 | --- | ---: | ---: | ---: |
 | Title | 1 | 113.05 | 113.01 |
 | Abstract text | 1 | 266.40 | 266.35 |
 | First body line | 1 | 388.57 | 388.49 |
-| Table heading row | 2 | 212.76 | 211.72 |
+| Table heading row | 2 | 212.77 | 211.73 |
 | First bar label | 2 | 395.97 | 393.59 |
 | References | 3 | 119.42 | 117.84 |
 

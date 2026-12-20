@@ -29,7 +29,8 @@
 #let rulers = context {
   let page-no = counter(page).get().first()
   let count = 57
-  let y = 87.1pt + if page-no > 1 { 0.9pt } else { 0pt }
+  // The acmtog ruler starts at the same height on every sheet.
+  let y = 87.1pt
   set text(fill: rgb("#ff0000"), size: 5.98pt, top-edge: "baseline", bottom-edge: "baseline")
   for (side, x) in (25.8pt, 580.1pt).enumerate() {
     let start = (2 * (page-no - 1) + side) * count + 1
@@ -92,6 +93,8 @@
   set text(font: serif, size: 8.97pt, spacing: 98%, top-edge: 0.7em, bottom-edge: -0.2em, lang: "en")
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: families("mono"))
+  // Match inline \texttt at the surrounding size, undoing Typst's 80% scaling.
+  show raw.where(block: false): set text(size: 1.25em)
   set par(
     justify: true, leading: 2.89pt, spacing: 2.89pt,
     first-line-indent: 8.97pt,
@@ -176,19 +179,16 @@
   show bibliography: set text(size: 6.97pt)
   show bibliography: set par(first-line-indent: 0pt, leading: 1.70pt, spacing: 1.70pt)
   set math.equation(numbering: "(1)")
-  show ref: it => {
-    let equation = it.element != none and it.element.func() == math.equation
-    if equation and it.form == "normal" and it.supplement == auto and it.element.numbering == "(1)" {
-      link(it.target)[Equation~#numbering("(1)", ..counter(math.equation).at(it.target))]
-    } else {
-      it
-    }
+  // TeX uses the surrounding text face for the equation tag.
+  show math.equation.where(block: true, numbering: "(1)"): it => {
+    show regex("^\\([0-9]+\\)$"): set text(font: serif)
+    it
   }
 
   place(top + left, float: true, scope: "parent", clearance: 5.9pt, {
     set text(font: display)
     set par(justify: false, first-line-indent: 0pt, leading: 8.19pt, spacing: 0pt)
-    text(size: 17.22pt, top-edge: 8.3pt, title)
+    text(size: 17.215pt, spacing: 100%, top-edge: 8.3pt, title)
     v(9.05pt)
     set text(size: 11.96pt)
     set par(leading: 3.19pt, spacing: 3.19pt)
