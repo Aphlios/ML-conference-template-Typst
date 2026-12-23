@@ -91,7 +91,8 @@ def validate(doc, venue, mode):
     if venue == "rlj":
         require("Contribution(s)" in text[0] and "Abstract" in text[1], "cover spilled")
         for page_no, page in enumerate(doc):
-            footer = page.get_text(clip=pymupdf.Rect(245, 720, 367, 792)).strip()
+            # Text can reach y=721 pt. The review page number is centered near y=751 pt.
+            footer = page.get_text(clip=pymupdf.Rect(245, 735, 367, 770)).strip()
             expected = str(page_no) if page_no and mode == "review" else ""
             require(footer == expected, f"RLJ footer after cover: {footer!r}, expected {expected!r}")
     if venue in ("icml", "iclr"):
