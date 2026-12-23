@@ -23,6 +23,19 @@ copyright and license text are omitted from the draft. An optional
 `rights` content block reserves space for a notice. Keep the official
 copyright block unchanged in the required LaTeX source.
 
+## Appendices
+
+Keep the extra pages of the main submission for references. For a technical appendix, prepare a separate anonymous document and include it in the supplementary archive.
+
+```typst
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+Sections and subsections use `A` and `A.1`. Third-level headings such as `=== Case analysis` use `A.1.1` and run into the paragraph. Cite the first section with `@app:proofs` for “Appendix A”.
+
 ## Automatic font selection
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.

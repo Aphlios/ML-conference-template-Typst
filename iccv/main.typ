@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style
+#import "lib.typ": paper, bib-style, appendix, supplementary
 
 // Compile with --input mode=final to check the author block.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -27,4 +27,13 @@
 
 #include "paper.typ"
 
+// Optional in-paper appendix within the main page limit.
+// #show: appendix
+// = Proofs <app:proofs>
+// == Additional lemmas
+
 #bibliography("references.bib", style: bib-style, title: [References])
+
+// Optional combined proof. Separate these pages from the main submission.
+// #show: supplementary
+// = Additional experiments

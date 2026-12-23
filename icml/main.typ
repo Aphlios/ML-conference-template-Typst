@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style
+#import "lib.typ": paper, bib-style, appendix
 
 // Compile with --input mode=final to check the author block.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -35,3 +35,8 @@ The calculation isolates one possible effect of a tiling error. Assessing
 its impact on real predictions requires testing the full model.
 
 #bibliography("references.bib", style: bib-style, title: [References])
+
+// Optional single-column appendix. Use appendix.with(columns: 2) for two columns.
+// #show: appendix
+// = Proofs <app:proofs>
+// == Additional lemmas

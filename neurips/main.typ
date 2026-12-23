@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style
+#import "lib.typ": paper, bib-style, appendix
 
 // Compile with --input mode=final to check the author block.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -31,6 +31,12 @@
 }
 
 #bibliography("references.bib", style: bib-style, title: [References])
+
+// Optional appendices. Switch numbering once before the first appendix.
+// #show: appendix
+// = Proofs <app:proofs>
+// == Lemmas
+// = Additional experiments
 
 // The 2026 submission checklist is required. See NOTES.md to load the official
 // text. Each entry is a pair, for example ("Yes", [See Section 2.]).

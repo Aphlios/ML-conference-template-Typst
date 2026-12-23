@@ -30,6 +30,19 @@ Edit the `answers` array at the end of `main.typ`. Entries are ordered pairs of 
 
 The US Letter body is 5.5 × 9 in with 10 TeX point Times and approximately 11 TeX point line spacing. For a one-line title the 4 pt top bar starts at 79.2 PDF points and the title baseline is at 113.0. The abstract is inset by half an inch per side. The footer changes after page one. Differences from LaTeX include line numbering around equations, font metrics, float placement and citation details. The example uses numeric citations.
 
+## Appendices
+
+Place `#show: appendix` once after the references and before the paper checklist. The rule keeps the current page and switches section numbering to letters.
+
+```typst
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+The first two headings read “A Proofs” and “A.1 Lemmas”. Cite the first with `@app:proofs` to print “Appendix A”.
+
 ## Automatic font selection
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.

@@ -23,6 +23,8 @@ typst compile --input mode=final neurips/main.typ final.pdf
 
 NeurIPS 需另行[添加投稿检查清单](neurips/NOTES.md#required-checklist)。JMLR 默认显示作者姓名。
 
+在附录前加 `#show: appendix`，再用 `=` 和 `==` 分节，具体位置见各模板的 `main.typ`。[RLJ](rlj/NOTES.md#appendices)、CVPR 和 ICCV 还支持 `#show: supplementary`。
+
 ## 模板与版本
 
 | 模板 | 版本 | PDF 预览 | 详情 |
@@ -51,7 +53,7 @@ NeurIPS 需另行[添加投稿检查清单](neurips/NOTES.md#required-checklist)
 
 模板会自动选择可用字体，优先级见各目录的 `NOTES.md`。若 Typst 提示缺少字体，可用 `--font-path` 指定字体目录，或用 `--input fonts=builtin` 仅使用内置字体。
 
-安装 Python 3.10 或更高版本、PyMuPDF 和 Typst 后，运行 `python3 scripts/check.py --builtin` 即可检查全部 36 份 PDF。已安装 TeX Live 时，可将 `--builtin` 换成 `--tex` 核对嵌入字体。
+安装 Python 3.10 或更高版本、PyMuPDF 和 Typst 后，运行 `python3 scripts/check.py --builtin` 即可检查全部 36 份 PDF。加上 `--appendices` 可同时测试附录和补充材料。已安装 TeX Live 时，可将 `--builtin` 换成 `--tex` 核对嵌入字体。
 
 </details>
 

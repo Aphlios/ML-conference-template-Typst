@@ -10,6 +10,12 @@ Use `typst compile main.typ` for the anonymous draft or `typst compile --input m
 - For the reference check, the official kit was compiled locally. In the one-line-title review sample, the title, anonymous byline and abstract heading baselines agreed within 0.1 PDF point at approximately 116.9, 154.8 and 195.8 points from the top. The type area is 6.875 × 8.875 inches, with a 0.3125-inch gutter.
 - Page links after each entry point to the first citation on each cited page. Set `backrefs: false` in `paper.with` to hide these links. Keep the bundled `cvf.csl` paired with the template, as it supplies citation keys to the page-link code.
 
+## Appendices
+
+Use `#show: appendix` for lettered sections (`A.`, `A.1.`, `B.`) within the main page limit. Label a section with `<app:proofs>` and cite it with `@app:proofs` for “Appendix A”.
+
+For a combined proof, place `#show: supplementary` after the bibliography. It starts a new two-column page with the paper title and “Supplementary Material” across both columns. The page number resets to 1 as in `sec/X_suppl.tex`. Section and line numbers continue. Separate the supplementary pages before submitting the main paper.
+
 ## Automatic font selection
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.

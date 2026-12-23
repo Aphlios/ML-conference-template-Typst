@@ -15,6 +15,19 @@ The [KR 2026 submission instructions](https://kr.org/KR2026/submission.html) pro
 #proof[This follows from the definition of a strict order.]
 ```
 
+## Appendices
+
+Place appendices after the main text and any acknowledgments, before the references. They count toward the page limit. Upload any supplementary material separately.
+
+```typst
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+Sections and subsections use `A` and `A.1`. Third-level headings stay unnumbered. Cite the first section with `@app:proofs` for “Appendix A”.
+
 ## Automatic font selection
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.

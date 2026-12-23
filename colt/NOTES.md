@@ -14,6 +14,19 @@ The [COLT 2026 author instructions](https://www.learningtheory.org/colt2026/cfp.
 #proof[Subtract $x$ from both sides.]
 ```
 
+## Appendices
+
+Place `#show: appendix` once after the references. The rule keeps the current page and switches section numbering to letters.
+
+```typst
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+The first two headings read “Appendix A. Proofs” and “A.1. Lemmas”. Cite the first with `@app:proofs` to print “Appendix A”.
+
 ## Automatic font selection
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.

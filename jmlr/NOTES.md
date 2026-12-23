@@ -6,6 +6,19 @@ The LaTeX class sets the 6 × 8.5 in body in Computer Modern. The Typst layout s
 
 The journal example retains author names. Use `anonymous: true` separately to hide them. Set `short-authors` for compound surnames. With `review: false`, add the confirmed `editor`, `volume`, `year`, `history` (date line) and `article-url` only after assignment. The footer uses the sample's CC BY 4.0 license when a publication year and authors are supplied. Verify the license for your paper. Font metrics, email capitals and the author–year citation format approximate the published style.
 
+## Appendices
+
+Place `#show: appendix` once after any acknowledgments and before the references. The rule keeps the current page and switches section numbering to letters.
+
+```typst
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+The first two headings read “Appendix A. Proofs” and “A.1 Lemmas”. Cite the first with `@app:proofs` to print “Appendix A”.
+
 ## Automatic font selection
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.

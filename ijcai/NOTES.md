@@ -12,6 +12,19 @@ Run `typst compile main.typ` for an anonymous draft or `typst compile --input mo
 
 The template puts both table and figure captions below their content. Use `placement: top` on a figure to float it, adding `scope: "parent"` for a two-column float. Check the resulting page breaks and the placement of any footnotes manually.
 
+## Appendices
+
+Place content appendices after the main text and before the unnumbered statements and references. They count toward the page limit. Upload any supplementary material separately.
+
+```typst
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+Sections and subsections use `A` and `A.1`. Third-level headings stay unnumbered. Cite the first section with `@app:proofs` for “Appendix A”.
+
 ## Automatic font selection
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.

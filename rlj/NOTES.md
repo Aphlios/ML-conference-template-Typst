@@ -6,6 +6,30 @@ The first sheet is a cover with keywords, summary and contextualized contributio
 
 In review, the manuscript starts on the next sheet with logical page number 1, alternating running heads and line numbers. Named mode removes the headers, rules, visible pagination and line numbers, leaving pagination to RLJ. The title baselines in the review reference are 84.8 pt on the cover and 101.6 pt on the first manuscript page. The two panels and the main text use the 5.5 in measure. Math, list spacing, line numbering near figures and citation punctuation can differ from LaTeX.
 
+## Appendices
+
+Place the appendices before the bibliography. RLJ counts these pages towards
+the main text limit. Put supplementary material after the bibliography.
+
+```typst
+#show: appendix
+= Proofs <app:proofs>
+== First lemma
+= Experiments
+
+// Keep your bibliography here.
+
+#show: supplementary
+We report the parameters used in each run.
+```
+
+The headings use A, A.1 and B. Cite the first with `@app:proofs` for “Appendix A”.
+For one unnumbered appendix, use `#heading(numbering: none)[Appendix]` instead.
+
+The supplement starts a new page with the RLJ title, peer review notice and rule. Page, line
+and section numbers continue. Either rule can also wrap a block of content,
+for example `#supplementary[Additional results.]`.
+
 ## Automatic font selection
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.

@@ -10,6 +10,10 @@ Run `typst compile main.typ` for the review draft. Change `paper-id`, supply key
 - Keep `lncs.csl` beside `lib.typ`. It orders references by author and supplies citation keys for page links. By default, page links appear only in review. Override this with `backrefs: true` or `backrefs: false`. Links target the first citation on each continuously numbered page.
 - A final author record can include an `orcid` field with a hyphenated iD or a full HTTPS ORCID URL. The template checks the format only. Supply `orcid-icon: image("orcid.svg", width: 7pt)` with a local [official icon](https://info.orcid.org/documentation/integration-guide/orcid-id-display-guidelines/) if desired. Without an icon the link reads “ORCID”. Blind review suppresses both the label and the link.
 
+## Appendices
+
+Use `#show: appendix` for lettered sections (`A`, `A.1`, `B`) within the main page limit. Label a section with `<app:proofs>` and cite it with `@app:proofs` for “Appendix A”. The LNCS class keeps the same page layout and unnumbered run-in headings. Send supplementary files separately.
+
 ## Automatic font selection
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.

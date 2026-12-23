@@ -10,6 +10,12 @@ Run `typst compile main.typ` for a review draft. Replace `paper-id` with your su
 - The type area measures 6.875 × 8.875 inches with a 0.3125-inch gutter. The one-line-title review sample reproduces the compiled kit's title, ID and abstract heading baselines at 116.9, 183.7 and 224.7 PDF points from the top.
 - Page links after each entry point to the first citation on each cited page. Set `backrefs: false` in `paper.with` to hide these links. Keep the bundled `cvf.csl` paired with the template, as it supplies citation keys to the page-link code.
 
+## Appendices
+
+Use `#show: appendix` for lettered sections (`A.`, `A.1.`, `B.`) within the main page limit. Label a section with `<app:proofs>` and cite it with `@app:proofs` for “Appendix A”.
+
+For a combined proof, place `#show: supplementary` after the bibliography. It starts a new two-column page with the paper title and “Supplementary Material” across both columns. The kit’s `\maketitlesupplementary` keeps page, section and line numbers continuous. Separate the supplementary pages before submitting the main paper.
+
 ## Automatic font selection
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.

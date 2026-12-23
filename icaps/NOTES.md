@@ -12,6 +12,19 @@ The [ICAPS-27 call for papers](https://icaps27.icaps-conference.org/calls/cfp/) 
 
 The named preview reserves space for a rights statement without claiming a particular license. Before release, confirm the wording with the proceedings team and supply it through `notice`.
 
+## Appendices
+
+Prepare a supplementary appendix as a separate anonymous PDF. Use the same heading style as in the paper.
+
+```typst
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+Headings stay unnumbered by default. To number them, set `#set heading(numbering: "1.1")` before the main text. Appendices then use `A`, `A.1` and `B`, and `@app:proofs` prints “Appendix A”.
+
 ## Automatic font selection
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.

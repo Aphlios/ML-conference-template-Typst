@@ -26,6 +26,19 @@ layout. Optional `journal`, `doi` and `rights` fields accept publication
 details, a bare DOI and a notice. No article number, rights grant or DOI
 is assumed. Use the assigned publisher template for production.
 
+## Appendices
+
+To remain eligible for the Conference Paper track, keep appendices out of the main PDF. Use a separate anonymous document for supplemental material.
+
+```typst
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+Sections and subsections use `A` and `A.1`. Third-level headings such as `=== Case analysis` use `A.1.1` and run into the paragraph. Cite the first section with `@app:proofs` for “Appendix A”.
+
 ## Automatic font selection
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.

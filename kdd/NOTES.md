@@ -29,6 +29,19 @@ This unofficial preview omits unassigned publication identifiers and legal
 notices. Check the current call and use the publisher's production sources
 when required.
 
+## Appendices
+
+Place the optional appendix after the references in the same PDF. The submission keeps the two-column paper layout. The camera-ready page limit also covers the references and appendix.
+
+```typst
+#show: appendix
+= Proofs <app:proofs>
+== Lemmas
+= Additional experiments
+```
+
+Sections and subsections use `A` and `A.1`. Third-level headings such as `=== Case analysis` use `A.1.1` and run into the paragraph. Cite the first section with `@app:proofs` for “Appendix A”.
+
 ## Automatic font selection
 
 The `paper` show rule selects fonts in the following order. Each list ends with a built-in face.

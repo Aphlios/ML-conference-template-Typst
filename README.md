@@ -23,6 +23,8 @@ typst compile --input mode=final neurips/main.typ final.pdf
 
 For NeurIPS, [add the required checklist](neurips/NOTES.md#required-checklist) separately. JMLR shows author names by default.
 
+Use `#show: appendix` before your first appendix, then write headings with `=` and `==`. See each starter for placement. [RLJ](rlj/NOTES.md#appendices), CVPR and ICCV also support `#show: supplementary`.
+
 ## Template index
 
 | Template | Edition | PDF previews | Details |
@@ -51,7 +53,7 @@ For NeurIPS, [add the required checklist](neurips/NOTES.md#required-checklist) s
 
 Templates select available fonts automatically. See `NOTES.md` for each template’s font preferences. If Typst warns about missing fonts, add a directory with `--font-path` or use `--input fonts=builtin` for bundled fonts.
 
-To check all 36 PDFs, install Python 3.10+, PyMuPDF and Typst, then run `python3 scripts/check.py --builtin`. With TeX Live installed, use `--tex` to check embedded fonts.
+To check all 36 PDFs, install Python 3.10+, PyMuPDF and Typst, then run `python3 scripts/check.py --builtin`. Add `--appendices` to test appendices and supplements. With TeX Live installed, use `--tex` to check embedded fonts.
 
 </details>
 

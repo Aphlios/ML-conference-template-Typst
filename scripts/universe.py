@@ -12,7 +12,8 @@ import tomllib
 
 from PIL import Image
 import pymupdf
-from check import BASELINES, PROOF_KEYWORDS, compile_checked, font_order, tex_paths, validate, verify_faces
+from check import (BASELINES, PROOF_KEYWORDS, check_appendix, compile_checked, font_order,
+                   tex_paths, validate, verify_faces)
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "universe" / "catalog.json"
@@ -101,6 +102,11 @@ def readme(row):
     else:
         params = ""
     notes = (ROOT / v / "NOTES.md").read_text()
+    appendix = notes.partition("## Appendices\n")[2].split("\n## ", 1)[0].strip()
+    require(appendix, f"No appendix usage documented for {v}")
+    # The registry checker compiles each example in a fresh document.
+    helpers = ", ".join(name for name in starter_api(v) if name in {"appendix", "supplementary"})
+    appendix = appendix.replace("```typst\n", f'```typst\n#import "{spec}": {helpers}\n\n')
     sources = re.findall(r'\[([^]]+)\]\((https://[^)\s]+)\)', notes.split("## Native")[0])
     require(sources, f"No venue source for {v}")
     source = sources[0][1]
@@ -130,7 +136,7 @@ Edit {fields} in `main.typ`. Replace `paper.typ` and `references.bib` with your 
 ## Use the layout in an existing document
 
 ```typst
-#import "{spec}": paper, bib-style
+#import "{spec}": {", ".join(starter_api(v))}
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -151,6 +157,10 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 {row['options']}
 
 {row['caveat']}
+
+## Appendices
+
+{appendix}
 
 ## Fonts and fidelity
 
@@ -177,6 +187,16 @@ def licenses():
             + "\n\nFiles inside template/ (SPDX: MIT-0)\n\n" + zero)
 
 
+def starter_api(venue):
+    """Use the same layout helpers in the local starter and the published package."""
+    first = (ROOT / venue / "main.typ").read_text().splitlines()[0]
+    prefix = '#import "lib.typ": '
+    require(first.startswith(prefix), f"Missing standalone import for {venue}")
+    names = first.removeprefix(prefix).split(", ")
+    require("appendix" in names, f"Missing appendix in {venue}")
+    return names
+
+
 def stage(row, destination):
     v = row["key"]
     source = ROOT / v
@@ -185,7 +205,7 @@ def stage(row, destination):
     (destination / "typst.toml").write_text(manifest(row))
     (destination / "README.md").write_text(readme(row))
     (destination / "LICENSE").write_text(licenses())
-    api = ["paper", "bib-style"] + [n for n in EXTRAS.get(v, []) if n != "checklist"]
+    api = starter_api(v) + [n for n in EXTRAS.get(v, []) if n != "checklist"]
     entry = '#import "layout.typ": ' + ", ".join(api) + "\n"
     if v == "neurips":
         entry += '#import "checklist.typ": checklist\n'
@@ -197,10 +217,9 @@ def stage(row, destination):
     for style in source.glob("*.csl"):
         shutil.copyfile(style, destination / style.name)
     main = (source / "main.typ").read_text()
-    main = main.replace('#import "lib.typ": paper, bib-style',
-                        f'#import "{row["spec"]}": paper, bib-style')
+    main = main.replace('#import "lib.typ": ', f'#import "{row["spec"]}": ', 1)
     if v == "neurips":
-        main = main.replace("paper, bib-style\n", "paper, bib-style, checklist\n", 1)
+        main = main.replace("\n", ", checklist\n", 1)
         main = main.replace('  import "checklist.typ": checklist\n', "")
         main = main.replace("See NOTES.md to load the official\n// text.",
                             "Place the official checklist.tex beside main.typ.\n//")
@@ -244,6 +263,7 @@ def build_one(row, out, compiler, font_paths):
             opts = [] if mode == "review" else ["--input", "mode=final"]
             missing.update(compile_checked(
                 [*compile_cmd, *font_paths, *opts, "main.typ", pdf_path], project, v))
+            check_appendix([*compile_cmd, *font_paths, *opts], project, v, mode, tmp / "appendix.pdf")
             # The automatic list must fall back without any user configuration.
             portable = tmp / f"portable-{mode}.pdf"
             compile_checked([*compile_cmd, "--ignore-system-fonts", *opts, "main.typ", portable], project, v)
@@ -271,11 +291,13 @@ def build_one(row, out, compiler, font_paths):
             image.verify()
             report["thumbnail"] = list(image.size)
         require(thumbnail.stat().st_size <= 3 * 1024**2, "Thumbnail exceeds 3 MiB")
-        # Compile the public documentation independently of the starter files.
+        # Check all public examples independently, just like the registry.
         snippets = re.findall(r"```typst\n(.*?)```", (pkg / "README.md").read_text(), re.S)
-        require(len(snippets) == 1, "Expected one README example")
-        (tmp / "example.typ").write_text(snippets[0])
-        compile_checked([*compile_cmd, "--ignore-system-fonts", "example.typ", "example.pdf"], tmp, v)
+        require(snippets and row["spec"] in snippets[0], "Missing README example")
+        for snippet in snippets:
+            (tmp / "example.typ").write_text(snippet)
+            compile_checked([*compile_cmd, "--ignore-system-fonts", "example.typ", "example.pdf"], tmp, v)
+        report["examples"] = len(snippets)
     report["bytes"] = sum(p.stat().st_size for p in pkg.rglob("*") if p.is_file())
     return report
 
@@ -305,7 +327,8 @@ def main():
         reports = [job.result() for job in jobs]
     (out / "checks.json").write_text(json.dumps(reports, indent=2) + "\n")
     count = sum(r["review_pages"] + r["final_pages"] for r in reports)
-    print(f"{len(reports)} packages built, {count} preview pages checked, {len(reports)} README examples compiled.")
+    examples = sum(r["examples"] for r in reports)
+    print(f"{len(reports)} packages built, {count} preview pages checked, {examples} README examples compiled.")
 
 
 if __name__ == "__main__":

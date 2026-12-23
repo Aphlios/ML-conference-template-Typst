@@ -176,10 +176,10 @@ def verify_faces(doc, venue, mode, tex):
                 f"{venue} line numbers must use {face} at {size} pt")
 
 
-def compile_checked(cmd, cwd, venue, *, strict=False):
+def compile_checked(cmd, cwd, venue, *, strict=False, source=None):
     """Accept only unavailable optional families actually listed in this layout."""
     cmd = [*cmd[:2], "--diagnostic-format", "short", *cmd[2:]]
-    result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, input=source)
     require(result.returncode == 0, result.stderr)
     optional = {name.lower() for names in font_order(venue).values() for name in names[:-1]}
     missing = set()
@@ -188,6 +188,60 @@ def compile_checked(cmd, cwd, venue, *, strict=False):
         require(not strict and m and m[1] in optional, result.stderr)
         missing.add(m[1])
     return sorted(missing)
+
+
+def check_appendix(cmd, project, venue, mode, dest, *, strict=False):
+    """Exercise the actual starter and imports without changing the user's sample."""
+    source = (project / "main.typ").read_text()
+    numbered = venue not in {"aaai", "icaps"}
+    appendix = """#show: appendix
+= Proofs <app:proofs>
+Here is the proof.
+
+== Lemmas <app:lemmas>
+The first two terms cancel.
+
+=== Special case
+Both inputs agree.
+
+= Experiments
+We repeat each run twice.
+"""
+    marker = "// #show: appendix"
+    require(source.count(marker) == 1, f"Missing appendix example in {venue}")
+    source = source.replace(marker, appendix)
+    if numbered:
+        source = source.replace('#include "paper.typ"', '#include "paper.typ"\n\nSee @app:proofs and @app:lemmas.')
+    supplement = venue in {"rlj", "cvpr", "iccv"}
+    if supplement:
+        source = source.replace("// #show: supplementary", "#show: supplementary\nExtra results follow.")
+    compile_checked([*cmd, "-", dest], project, venue, strict=strict, source=source)
+    with pymupdf.open(dest) as doc:
+        validate(doc, venue, mode)
+        toc = {title: page for _, title, page in doc.get_toc()}
+        text = " ".join(" ".join(page.get_text().split()) for page in doc)
+        dot = "." if venue in {"icml", "iccv", "cvpr", "colt"} else ""
+        headings = (("A", "Proofs"), ("A.1", "Lemmas"), ("A.1.1", "Special case"), ("B", "Experiments"))
+        for number, title in headings:
+            hidden = number == "A.1.1" and venue in {"eccv", "ijcai", "kr"}
+            key = f"{number}{dot} {title}" if numbered and not hidden else title
+            require(key in toc, f"{venue} missing {key!r} in {list(toc)}")
+        if numbered:
+            require("Appendix A and Appendix A.1" in text, f"{venue} appendix references")
+        if venue in {"jmlr", "colt"}:
+            require("Appendix A. Proofs" in text, f"{venue} missing appendix prefix")
+        if venue == "icml":
+            require(toc["A. Proofs"] > toc["References"], "ICML appendix should start a new page")
+        if supplement:
+            page = doc[-1].get_text()
+            title = "Supplementary Materials" if venue == "rlj" else "Supplementary Material"
+            require(title in page and "Extra results follow." in page and toc["References"] < len(doc),
+                    f"{venue} supplementary page")
+            if venue == "rlj":
+                require("not necessarily subject to peer review" in page, "RLJ review notice")
+                require(toc["B Experiments"] <= toc["References"], "RLJ appendix follows references")
+            else:
+                require("When Attention Sees Double" in page, f"{venue} supplementary title")
 
 
 def build(job, args):
@@ -201,6 +255,8 @@ def build(job, args):
     if args.tex:
         cmd.extend(args.font_paths)
     missing = compile_checked(cmd + ["main.typ", str(dest)], source, venue, strict=args.builtin)
+    if args.appendices:
+        check_appendix(cmd, source, venue, mode, args.out / "appendices" / dest.name, strict=args.builtin)
     with pymupdf.open(dest) as doc:
         validate(doc, venue, mode)
         if args.tex or args.builtin:
@@ -256,6 +312,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "build")
     parser.add_argument("--thumbs", action="store_true", help="render first-page PNGs")
+    parser.add_argument("--appendices", action="store_true", help="also verify appendix and supplement examples")
     fonts = parser.add_mutually_exclusive_group()
     fonts.add_argument("--builtin", action="store_true", help="only use Typst's built-in fonts")
     fonts.add_argument("--tex", action="store_true", help="expose TeX Live fonts for automatic selection")
@@ -263,6 +320,8 @@ def main():
     args.font_paths = tex_paths() if args.tex else []
     args.out = args.out.resolve()
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.appendices:
+        (args.out / "appendices").mkdir(exist_ok=True)
     jobs = [(v, m) for v in BASELINES for m in ("review", "final")]
     failures, pages = 0, 0
     unavailable = set()
@@ -282,6 +341,8 @@ def main():
     if args.builtin:
         check_variants()
         print("Submission IDs, TMLR publication modes and NeurIPS checklist passed.")
+    if args.appendices and not failures:
+        print("All appendix and supplementary checks passed in both modes.")
     print(f"{len(jobs) - failures}/{len(jobs)} examples passed, {pages} pages checked")
     raise SystemExit(bool(failures))
 
