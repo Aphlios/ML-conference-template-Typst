@@ -25,6 +25,39 @@ For NeurIPS, [add the required checklist](neurips/NOTES.md#required-checklist) s
 
 Use `#show: appendix` before your first appendix, then write headings with `=` and `==`. See each starter for placement. [RLJ](rlj/NOTES.md#appendices), CVPR and ICCV also support `#show: supplementary`.
 
+## Theorems and proofs
+
+Each template includes [amsthmst](https://github.com/Aphlios/amsthmst) 0.1.0.
+Keep the `amsthmst/` folder when copying the template. The `paper` rule in
+`lib.typ` applies the settings. Add this example to `paper.typ` after a section heading.
+
+```typst
+#import "lib.typ": theorem, proof, qedhere
+
+#theorem[Parity][The sum of two even integers is even.] <thm:sum>
+#proof[For integers $a$ and $b$, we have
+  $ 2a + 2b = 2(a + b). #qedhere $
+]
+By @thm:sum, adding an even integer preserves evenness.
+```
+
+You can also import `lemma`, `proposition`, `corollary`, `definition`, `assumption`,
+`example`, `remark`, `new-theorem` and `qed-square`. Use `#lemma[body]` or
+`#lemma[title][body]`. A proof ends with a square by default except in ECCV.
+For a short proof, `#proof(breakable: false)[...]` keeps it on one page or column.
+
+| Numbering in the examples | Templates |
+| --- | --- |
+| Shared within each section | ICML, AAMAS, KDD, WWW, SIGGRAPH |
+| Shared across the paper, with a separate sequence for examples | JMLR, COLT |
+| Separate sequence for each environment | All other templates |
+
+These are example settings. Adjust `statements` in the template's `lib.typ` using
+the [public API](https://github.com/Aphlios/amsthmst#template-authors).
+Run `python3 scripts/check_theorems.py --builtin` to test the layouts. Maintainers
+can run `python3 scripts/sync_amsthmst.py --check /path/to/amsthmst` with Python
+3.11+ to compare all bundled sources, then omit `--check` to refresh them.
+
 ## Template index
 
 | Template | Edition | PDF previews | Details |

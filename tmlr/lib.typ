@@ -34,6 +34,17 @@
   body
 }
 
+// The standalone copy of amsthmst uses the same public API as the package.
+#import "amsthmst/lib.typ" as thm
+#import thm: (
+  theorem, lemma, proposition, corollary, definition, assumption, example, remark,
+  proof, qedhere, qed-square, new-theorem,
+)
+
+#let statements = thm.amsthmst.with(
+  above: 9.17pt, below: 9.17pt, proof: (above: 18.13pt, below: 12.15pt),
+)
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
@@ -121,5 +132,5 @@
   // Keep first-page floats below the title and abstract. Within this single
   // column a column break has the effect of a physical page break.
   show pagebreak: it => colbreak(weak: it.weak)
-  columns(1, body)
+  columns(1, statements(body))
 }

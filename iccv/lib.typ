@@ -51,6 +51,23 @@
   backmatter(body)
 }
 
+// The standalone copy of amsthmst uses the same public API as the package.
+#import "amsthmst/lib.typ" as thm
+#import thm: (
+  theorem, lemma, proposition, corollary, definition, assumption, example, remark,
+  proof, qedhere, qed-square, new-theorem,
+)
+
+#let compact(head) = text(spacing: 100%, tracking: 0pt, weight: "bold", style: "normal", head)
+#let tight = (
+  plain: thm.plain-style + (format-head: compact),
+  definition: thm.definition-style + (format-head: compact),
+)
+#let statements = thm.amsthmst.with(
+  above: 12.95pt, below: 12.95pt, proof: (above: 12.95pt, below: 12.95pt),
+  base-styles: tight,
+)
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
@@ -205,5 +222,5 @@
   set text(spacing: 110%, kerning: false, tracking: .0015em) if (
     serif == "Times New Roman" or serif == font-order.serif
   )
-  body
+  statements(body)
 }

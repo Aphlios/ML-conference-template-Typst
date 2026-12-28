@@ -27,6 +27,18 @@
   body
 }
 
+// The standalone copy of amsthmst uses the same public API as the package.
+#import "amsthmst/lib.typ" as thm
+#import thm: (
+  theorem, lemma, proposition, corollary, definition, assumption, example, remark,
+  proof, qedhere, qed-square, new-theorem,
+)
+
+#let statements = thm.amsthmst.with(
+  base-styles: (definition: thm.plain-style, remark: thm.plain-style),
+  above: 7.97pt, below: 7.97pt, proof: (above: 10.96pt, below: 10.96pt),
+)
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
@@ -149,5 +161,5 @@
   if abstract != none and abstract != [] {
     block(inset: (x: 20pt), below: 22.8pt, abstract)
   }
-  body
+  statements(body)
 }

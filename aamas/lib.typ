@@ -82,6 +82,27 @@
   }
 }
 
+// The standalone copy of amsthmst uses the same public API as the package.
+#import "amsthmst/lib.typ" as thm
+#import thm: (
+  theorem, lemma, proposition, corollary, definition, assumption, example, remark,
+  proof, qedhere, qed-square, new-theorem,
+)
+
+// acmart uses a shared sequence per section and indents theorem heads.
+#let theorem-indent = 9.96pt
+#let acm-plain = thm.plain-style + (
+  format-head: smallcaps, format-note: smallcaps, indent: theorem-indent,
+)
+#let acm-definition = thm.remark-style + (
+  format-note: thm.remark-style.format-head, indent: theorem-indent,
+)
+#let statements = thm.amsthmst.with(
+  shared: true, within: 1, above: 8.39pt, below: 8.39pt,
+  base-styles: (plain: acm-plain, definition: acm-definition, remark: acm-definition),
+  proof: (format-head: smallcaps, indent: theorem-indent, above: 8.93pt, below: 8.93pt),
+)
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (), review: true,
   paper-id: "0000", running-title: none,
@@ -226,7 +247,7 @@
         #byline. 2027. #title#title-end In _#publication, Hanoi, Vietnam, 3–7 May 2027_, IFAAMAS, #pages]
     })
   }
-  body
+  statements(body)
   if balance {
     // Wait until citations and bibliography entries have been laid out.
     context {

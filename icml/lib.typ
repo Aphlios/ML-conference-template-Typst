@@ -31,6 +31,19 @@
   body
 }
 
+// The standalone copy of amsthmst uses the same public API as the package.
+#import "amsthmst/lib.typ" as thm
+#import thm: (
+  theorem, lemma, proposition, corollary, definition, assumption, example, remark,
+  proof, qedhere, qed-square, new-theorem,
+)
+
+// Follow the ICML example paper's section-based theorem sequence.
+#let statements = thm.amsthmst.with(
+  shared: true, within: 1,
+  above: 9.17pt, below: 9.17pt, proof: (above: 18.13pt, below: 12.15pt),
+)
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
@@ -181,5 +194,5 @@
   }
   // Approximate the kit’s word spacing in justified Times text.
   set text(spacing: 94%) if font == "Times New Roman" or font == font-order.serif
-  body
+  statements(body)
 }

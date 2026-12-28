@@ -62,6 +62,23 @@
   body
 }
 
+// The standalone copy of amsthmst uses the same public API as the package.
+#import "amsthmst/lib.typ" as thm
+#import thm: (
+  theorem, lemma, proposition, corollary, definition, assumption, example, remark,
+  proof, qedhere, qed-square, new-theorem,
+)
+
+#let compact(head) = text(spacing: 100%, tracking: 0pt, weight: "bold", style: "normal", head)
+#let tight = (
+  plain: thm.plain-style + (format-head: compact),
+  definition: thm.definition-style + (format-head: compact),
+)
+#let statements = thm.amsthmst.with(
+  above: 8.17pt, below: 8.17pt, proof: (above: 17.14pt, below: 11.16pt),
+  base-styles: tight,
+)
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
@@ -149,5 +166,5 @@
   show pagebreak: it => colbreak(weak: it.weak)
   // Allow for the wider sentence spaces in TeX prose.
   set text(spacing: 110%) if font == "Times New Roman" or font == font-order.serif
-  columns(1, body)
+  columns(1, statements(body))
 }

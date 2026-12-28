@@ -20,15 +20,17 @@ CATALOG = ROOT / "universe" / "catalog.json"
 VERSION = "0.1.0"
 COMPILER = "0.15.0"
 LICENSE = "MIT AND MIT-0"
+THEOREM_API = [
+    "theorem", "definition", "lemma", "proposition", "corollary", "assumption",
+    "example", "remark", "proof", "qedhere", "new-theorem", "qed-square",
+]
 HELPERS = {
-    "theorem": "`theorem(kind: …, title: …, body)` sets a numbered theorem with an optional title.",
-    "proof": "`proof(body)` sets a proof block.",
     "run-in": "`run-in(title, body)` starts a paragraph with an inline heading.",
     "checklist": "`checklist(source, answers: ())` takes the official questionnaire as a string and an array of answer and justification pairs.",
 }
 EXTRAS = {
     "neurips": ["checklist"], "aaai": ["run-in"], "icaps": ["run-in"],
-    "colt": ["theorem", "proof"], "kr": ["theorem", "proof", "run-in"],
+    "kr": ["run-in"],
 }
 
 
@@ -95,6 +97,9 @@ def fonts(v):
 def readme(row):
     v, name, spec = row["key"], row["name"], row["spec"]
     extra = "".join(f"- {HELPERS[item]}\n" for item in EXTRAS.get(v, []))
+    legacy = ""
+    if v in {"colt", "kr"}:
+        legacy = '\nOlder calls such as `#theorem(kind: "Lemma", title: [A bound])[For $x > 0$, $x < 2x$.]` still work.\n'
     if v == "rlj":
         params = '\n  contributions: ((claim: [Repeated keys change the attention distribution.], contextualization: [The query stays fixed.]),),'
     elif v == "kr":
@@ -136,7 +141,7 @@ Edit {fields} in `main.typ`. Replace `paper.typ` and `references.bib` with your 
 ## Use the layout in an existing document
 
 ```typst
-#import "{spec}": {", ".join(starter_api(v))}
+#import "{spec}": paper, theorem, proof, qedhere
 
 #show: paper.with(
   title: [When Attention Sees Double],
@@ -147,11 +152,29 @@ Edit {fields} in `main.typ`. Replace `paper.typ` and `references.bib` with your 
 
 = Introduction
 A camera sees a red kite against a blue sky. What happens if the model sees the kite patch twice?
+
+#theorem[Uniform duplication][
+  If the scores stay fixed, duplicating every patch preserves each patch's combined share of attention.
+] <thm:duplicate>
+
+#proof[
+  Let $w$ be the patch weight and $S$ the sum of all weights.
+  The two copies together receive
+  $ (2 w) / (2 S) = w / S. #qedhere $
+]
+
+By @thm:duplicate, duplicating the whole image leaves the kite's share unchanged.
 ```
 
 - `paper` formats the document. Each author record contains a name, affiliation and email. Use `running-title` to shorten long headers where supported.
 - `bib-style` supplies the bibliography style. The starter calls `#bibliography("references.bib", style: bib-style)`.
 {extra}
+## Theorems and proofs
+
+`paper` applies the venue's theorem settings automatically. To use the example in the starter, put its import and statements in `paper.typ` and keep the existing `paper.with` in `main.typ`. Imports in `main.typ` are local to that file.
+
+The package exports {", ".join(f"`{item}`" for item in THEOREM_API)}. Use `#lemma[body]` or `#lemma[title][body]`. Add a label after the statement to cite it with `@`. In a proof ending with a displayed equation, place `#qedhere` before the closing dollar sign to move the proof mark onto that equation when space permits. Use `#proof(qed: qed-square)[body]` to request an open square explicitly.
+{legacy}
 ## Venue settings
 
 {row['options']}
@@ -170,7 +193,7 @@ A camera sees a red kite against a blue sky. What happens if the model sees the 
 
 {row['name_note']} This project has no venue endorsement.
 
-The files in `template/` use MIT-0. The remaining package files use MIT. See `LICENSE` for both texts.
+The files in `template/` use MIT-0. The remaining package files use MIT. See `LICENSE` for both texts. The bundled amsthmst sources include their own MIT notice in `amsthmst/LICENSE`.
 """
 
 
@@ -205,7 +228,7 @@ def stage(row, destination):
     (destination / "typst.toml").write_text(manifest(row))
     (destination / "README.md").write_text(readme(row))
     (destination / "LICENSE").write_text(licenses())
-    api = starter_api(v) + [n for n in EXTRAS.get(v, []) if n != "checklist"]
+    api = starter_api(v) + THEOREM_API + [n for n in EXTRAS.get(v, []) if n != "checklist"]
     entry = '#import "layout.typ": ' + ", ".join(api) + "\n"
     if v == "neurips":
         entry += '#import "checklist.typ": checklist\n'
@@ -214,6 +237,12 @@ def stage(row, destination):
     # The registry package uses precisely the same font selection as the standalone copy.
     layout = (source / "lib.typ").read_text().replace("NOTES.md", "README.md")
     (destination / "layout.typ").write_text(layout)
+    # Keep layout.typ's relative imports valid without adding files to typst init.
+    runtime = source / "amsthmst"
+    bundled = destination / "amsthmst"
+    (bundled / "src").mkdir(parents=True)
+    for path in (runtime / "lib.typ", runtime / "LICENSE", *(runtime / "src").glob("*.typ")):
+        shutil.copyfile(path, bundled / path.relative_to(runtime))
     for style in source.glob("*.csl"):
         shutil.copyfile(style, destination / style.name)
     main = (source / "main.typ").read_text()

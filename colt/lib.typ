@@ -10,19 +10,6 @@
   body
 }
 
-#let theorem(kind: "Theorem", title: none, body) = {
-  let sequence = counter("colt-theorem")
-  sequence.step()
-  block(spacing: 12pt)[
-    *#kind #context sequence.display()#if title != none [ (#title)]*
-    #emph(body)
-  ]
-}
-
-#let proof(body) = block(spacing: 12pt)[
-  *Proof* #body #h(1fr)#box(square(size: 0.65em, fill: black))
-]
-
 // Initials for the copyright line. Supply a custom value for compound surnames.
 #let credit(author) = {
   let words = author.name.split()
@@ -117,6 +104,32 @@
   }
   body
 }
+
+// The standalone copy of amsthmst uses the same public API as the package.
+#import "amsthmst/lib.typ" as thm
+#import thm: (
+  lemma, proposition, corollary, definition, assumption, example, remark,
+  proof, qedhere, qed-square, new-theorem,
+)
+
+// Keep the original kind: and title: calls alongside the two-bracket form.
+#let theorem(kind: "Theorem", title: none, ..args) = {
+  let env = new-theorem(lower(kind), kind)
+  if title == none { env(..args) } else { env(note: title, ..args) }
+}
+
+// Example has its own sequence. Other statements share one counter.
+#let journal-head = thm.plain-style.format-head
+#let journal-style = thm.plain-style + (format-note: journal-head, punctuation: [])
+#let statements = thm.amsthmst.with(
+  shared: true, groups: (example: "example"),
+  base-styles: (plain: journal-style, definition: journal-style, remark: journal-style),
+  above: 18.09pt, below: 18.09pt,
+  proof: (
+    format-head: journal-head, punctuation: [], head-gap: .25em,
+    above: 18.08pt, below: 30.04pt, qed: box(width: .67em, height: .67em, fill: black),
+  ),
+)
 
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
@@ -285,5 +298,5 @@
       #if keywords.len() > 0 [*Keywords:* #keywords.join(", ")]
     ]
   }
-  manuscript(body)
+  statements(manuscript(body))
 }

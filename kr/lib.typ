@@ -26,18 +26,6 @@
   }
 }
 
-#let theorem(kind: "Theorem", title: none, body) = {
-  let sequence = counter("kr-" + kind)
-  sequence.step()
-  block(spacing: 7.2pt)[
-    *#kind #context sequence.display()*#if title != none [ (#title)]. #emph(body)
-  ]
-}
-
-#let proof(body) = block(spacing: 7.2pt)[
-  _Proof._ #body #h(1fr)#box(square(size: 0.75em, stroke: 0.4pt))
-]
-
 // Use this for a third-level heading that shares a line with its paragraph.
 #let run-in(title, body) = block(above: 10.2pt, below: 4.185pt)[
   #strong(title)#h(1em)#body
@@ -111,6 +99,24 @@
   set heading(numbering: "A.1", supplement: [Appendix])
   manuscript(body)
 }
+
+// The standalone copy of amsthmst uses the same public API as the package.
+#import "amsthmst/lib.typ" as thm
+#import thm: (
+  lemma, proposition, corollary, definition, assumption, example, remark,
+  proof, qedhere, qed-square, new-theorem,
+)
+
+// Keep the original kind: and title: calls alongside the two-bracket form.
+#let theorem(kind: "Theorem", title: none, ..args) = {
+  let env = new-theorem(lower(kind), kind)
+  if title == none { env(..args) } else { env(note: title, ..args) }
+}
+
+#let statements = thm.amsthmst.with(
+  base-styles: (definition: thm.plain-style, remark: thm.plain-style),
+  above: 8.17pt, below: 8.17pt, proof: (above: 11.16pt, below: 11.16pt),
+)
 
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
@@ -206,5 +212,5 @@
       #abstract
     ]
   }
-  manuscript(body)
+  statements(manuscript(body))
 }

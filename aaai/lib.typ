@@ -111,6 +111,17 @@
   manuscript(body)
 }
 
+// The standalone copy of amsthmst uses the same public API as the package.
+#import "amsthmst/lib.typ" as thm
+#import thm: (
+  theorem, lemma, proposition, corollary, definition, assumption, example, remark,
+  proof, qedhere, qed-square, new-theorem,
+)
+
+#let statements = thm.amsthmst.with(
+  above: 8.17pt, below: 8.17pt, proof: (above: 11.16pt, below: 11.16pt),
+)
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
@@ -222,5 +233,5 @@
       #abstract
     ]
   }
-  manuscript(body)
+  statements(manuscript(body))
 }

@@ -97,6 +97,27 @@
   }
 }
 
+// The standalone copy of amsthmst uses the same public API as the package.
+#import "amsthmst/lib.typ" as thm
+#import thm: (
+  theorem, lemma, proposition, corollary, definition, assumption, example, remark,
+  proof, qedhere, qed-square, new-theorem,
+)
+
+// acmart uses a shared sequence per section and indents theorem heads.
+#let theorem-indent = 9.96pt
+#let acm-plain = thm.plain-style + (
+  format-head: smallcaps, format-note: smallcaps, indent: theorem-indent,
+)
+#let acm-definition = thm.remark-style + (
+  format-note: thm.remark-style.format-head, indent: theorem-indent,
+)
+#let statements = thm.amsthmst.with(
+  shared: true, within: 1, above: 8.75pt, below: 8.75pt,
+  base-styles: (plain: acm-plain, definition: acm-definition, remark: acm-definition),
+  proof: (format-head: smallcaps, indent: theorem-indent, above: 9.9pt, below: 9.9pt),
+)
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (), review: true,
   paper-id: none, running-title: none,
@@ -276,7 +297,7 @@
       if doi != none { [ #link("https://doi.org/" + doi)] }
     })
   }
-  body
+  statements(body)
   if balance {
     // Wait until citations and bibliography entries have been laid out.
     context {

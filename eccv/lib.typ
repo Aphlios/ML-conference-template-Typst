@@ -31,6 +31,19 @@
   body
 }
 
+// The standalone copy of amsthmst uses the same public API as the package.
+#import "amsthmst/lib.typ" as thm
+#import thm: (
+  theorem, lemma, proposition, corollary, definition, assumption, example, remark,
+  proof, qedhere, qed-square, new-theorem,
+)
+
+#let lncs = thm.plain-style + (format-note: thm.plain-style.format-head)
+#let statements = thm.amsthmst.with(
+  above: 13.95pt, below: 13.95pt, proof: (above: 13.95pt, below: 13.95pt, qed: none),
+  base-styles: (plain: lncs, definition: lncs), styles: (example: "remark"),
+)
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
@@ -260,5 +273,5 @@
   }
   // Isolate floats so they cannot move ahead of the title or abstract.
   show pagebreak: it => colbreak(weak: it.weak)
-  columns(1, body)
+  columns(1, statements(body))
 }

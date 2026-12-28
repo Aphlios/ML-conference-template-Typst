@@ -25,6 +25,30 @@ NeurIPS 需另行[添加投稿检查清单](neurips/NOTES.md#required-checklist)
 
 在附录前加 `#show: appendix`，再用 `=` 和 `==` 分节，具体位置见各模板的 `main.typ`。[RLJ](rlj/NOTES.md#appendices)、CVPR 和 ICCV 还支持 `#show: supplementary`。
 
+## 定理与证明
+
+各模板随附 [amsthmst](https://github.com/Aphlios/amsthmst) 0.1.0。复制模板时保留 `amsthmst/` 子目录即可，无需另行安装。模板的 `paper` 规则会自动启用排版。在 `paper.typ` 的章节标题后加入以下示例。
+
+```typst
+#import "lib.typ": theorem, proof, qedhere
+
+#theorem[Parity][The sum of two even integers is even.] <thm:sum>
+#proof[For integers $a$ and $b$, we have
+  $ 2a + 2b = 2(a + b). #qedhere $
+]
+By @thm:sum, adding an even integer preserves evenness.
+```
+
+还可导入 `lemma`、`proposition`、`corollary`、`definition`、`assumption`、`example`、`remark`、`new-theorem` 和 `qed-square`。正文可写成 `#lemma[正文]` 或 `#lemma[附加标题][正文]`。除 ECCV 外，证明末尾默认带方块。短证明可用 `#proof(breakable: false)[...]` 保持在同一栏或同一页。
+
+| 示例编号方式 | 模板 |
+| --- | --- |
+| 按节共享 | ICML、AAMAS、KDD、WWW、SIGGRAPH |
+| 全文共享，Example 单独编号 | JMLR、COLT |
+| 各环境独立编号 | 其余模板 |
+
+这些设置供示例使用。调整样式时，在模板 `lib.typ` 的 `statements` 中调用[公共 API](https://github.com/Aphlios/amsthmst#template-authors)。运行 `python3 scripts/check_theorems.py --builtin` 可检查定理排版。维护者可用 Python 3.11+ 运行 `python3 scripts/sync_amsthmst.py --check /path/to/amsthmst` 核对各模板随附的源码，去掉 `--check` 即可同步。
+
 ## 模板与版本
 
 | 模板 | 版本 | PDF 预览 | 详情 |

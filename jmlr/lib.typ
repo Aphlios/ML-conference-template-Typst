@@ -41,6 +41,26 @@
   body
 }
 
+// The standalone copy of amsthmst uses the same public API as the package.
+#import "amsthmst/lib.typ" as thm
+#import thm: (
+  theorem, lemma, proposition, corollary, definition, assumption, example, remark,
+  proof, qedhere, qed-square, new-theorem,
+)
+
+// Example has its own sequence. Other statements share one counter.
+#let journal-head = thm.plain-style.format-head
+#let journal-style = thm.plain-style + (format-note: journal-head, punctuation: [])
+#let statements = thm.amsthmst.with(
+  shared: true, groups: (example: "example"),
+  base-styles: (plain: journal-style, definition: journal-style, remark: journal-style),
+  above: 18.08pt, below: 18.08pt,
+  proof: (
+    format-head: journal-head, punctuation: [], head-gap: .383em,
+    above: 18.09pt, below: 34.31pt, qed: box(width: .67em, height: .67em, fill: black),
+  ),
+)
+
 #let paper(
   title: [], authors: (), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
@@ -154,5 +174,5 @@
   // Keep first-page floats below the title and abstract. Within this single
   // column a column break has the effect of a physical page break.
   show pagebreak: it => colbreak(weak: it.weak)
-  columns(1, body)
+  columns(1, statements(body))
 }
