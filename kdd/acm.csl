@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text" default-locale="en-US">
+  <info>
+    <title>ACM numeric for Typst</title>
+    <id>https://github.com/Aphlios/ML-conference-template-Typst/tree/main/kdd</id>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <category citation-format="numeric"/>
+  </info>
+  <macro name="creators">
+    <names variable="author">
+      <name and="text" delimiter-precedes-last="contextual"/>
+      <substitute><names variable="editor"/><text variable="publisher"/></substitute>
+    </names>
+  </macro>
+  <macro name="year">
+    <choose>
+      <if variable="issued"><date variable="issued"><date-part name="year"/></date></if>
+      <else><text term="no date" form="short"/></else>
+    </choose>
+  </macro>
+  <macro name="source">
+    <choose>
+      <if type="article-journal article-magazine article-newspaper" match="any">
+        <group delimiter=", ">
+          <group delimiter=" ">
+            <text variable="container-title" font-style="italic"/>
+            <text variable="volume"/>
+          </group>
+          <text variable="issue"/>
+          <text macro="year" prefix="(" suffix=")"/>
+          <text variable="page"/>
+        </group>
+      </if>
+      <else>
+        <group delimiter=", ">
+          <text variable="container-title" prefix="In " font-style="italic"/>
+          <text variable="publisher"/>
+          <text variable="publisher-place"/>
+          <text variable="page"/>
+        </group>
+      </else>
+    </choose>
+  </macro>
+  <!-- Typst maps BibTeX school and institution to CSL authority. -->
+  <macro name="record">
+    <group delimiter=", ">
+      <choose>
+        <if type="thesis report" match="any">
+          <group delimiter=" ">
+            <text variable="genre"/>
+            <text variable="number"/>
+          </group>
+        </if>
+        <else-if type="dataset software" match="any">
+          <text variable="version" prefix="version "/>
+        </else-if>
+      </choose>
+      <text variable="authority"/>
+      <choose>
+        <if type="chapter">
+          <names variable="editor" prefix="edited by "><name initialize-with=". " and="text"/></names>
+        </if>
+      </choose>
+    </group>
+  </macro>
+  <macro name="access">
+    <group delimiter=". ">
+      <text variable="note"/>
+      <date variable="accessed" prefix="Accessed ">
+        <date-part name="year"/>
+        <date-part name="month" form="numeric-leading-zeros" prefix="-"/>
+        <date-part name="day" form="numeric-leading-zeros" prefix="-"/>
+      </date>
+    </group>
+  </macro>
+  <citation collapse="citation-number">
+    <sort><key variable="citation-number"/></sort>
+    <layout prefix="[" suffix="]" delimiter=", "><text variable="citation-number"/></layout>
+  </citation>
+  <bibliography second-field-align="flush" entry-spacing="0">
+    <sort><key variable="author"/><key variable="issued"/><key variable="title"/></sort>
+    <layout>
+      <text variable="citation-number" prefix="[" suffix="]"/>
+      <group delimiter=". " suffix=".">
+        <text macro="creators"/>
+        <text macro="year"/>
+        <choose>
+          <if type="book report thesis" match="any">
+            <group delimiter=" ">
+              <text variable="title" font-style="italic"/>
+              <group prefix="(" suffix=")" delimiter=" ">
+                <number variable="edition" form="ordinal"/>
+                <label variable="edition" form="short"/>
+              </group>
+            </group>
+          </if>
+          <else><text variable="title"/></else>
+        </choose>
+        <text macro="record"/>
+        <text macro="source"/>
+        <text macro="access"/>
+      </group>
+      <choose>
+        <if variable="DOI"><text variable="DOI" prefix=" https://doi.org/"/></if>
+        <else><text variable="URL" prefix=" "/></else>
+      </choose>
+    </layout>
+  </bibliography>
+</style>

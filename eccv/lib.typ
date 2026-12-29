@@ -1,3 +1,6 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // ECCV 2026, LNCS manuscript with a cropped review edition.
 // Typst leading excludes the text box between the top edge and the baseline.
 #let tex-pt = 1in / 72.27
@@ -309,5 +312,6 @@
       front
     }
   }
+  paper-settings.update((venue: "eccv", private: review))
   statements(body)
 }

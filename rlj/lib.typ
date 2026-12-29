@@ -1,3 +1,6 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // RLJ rolling submission kit. The cover is a separate, unnumbered sheet.
 #let bib-style = read("rlj.csl", encoding: none)
 
@@ -262,5 +265,6 @@
       front
     }
   }
+  paper-settings.update((venue: "rlj", private: review))
   statements(body)
 }

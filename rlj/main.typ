@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, appendix, supplementary
+#import "lib.typ": paper, bib-style, bib-data, appendix, supplementary
 
 // Compile with --input mode=final to check the author block.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -41,7 +41,7 @@
 // == Proof of Lemma 1
 // = Additional experiments
 
-#bibliography("references.bib", style: bib-style, title: [References])
+#bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
 
 // Optional, after the references. The heading and disclaimer are automatic.
 // #show: supplementary

@@ -1,3 +1,6 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // CVPR 2027. Dimensions in PDF points unless an inch unit is explicit.
 // Typst leading excludes the text box between the top edge and the baseline.
 #let tex-pt = 1in / 72.27
@@ -50,6 +53,7 @@
   pagebreak(weak: true)
   // Only the page number restarts in sec/X_suppl.tex.
   counter(page).update(1)
+  state("cvpr.supplement", false).update(true)
   let size = 14.4 * tex-pt
   place(top + center, scope: "parent", float: true, clearance: size + leading, block(width: 100%)[
     #set align(center)
@@ -174,12 +178,15 @@
       let pages = (:)
       for c in citations {
         let location = c.location()
-        let number = str(counter(page).at(location).first())
-        if number not in pages { pages.insert(number, location) }
+        // Body and supplement both start at 1. Deduplicate physical pages only.
+        let key = str(location.page())
+        let prefix = if state("cvpr.supplement", false).at(location) { "S" } else { "" }
+        let number = prefix + str(counter(page).at(location).first())
+        if key not in pages { pages.insert(key, link(location, number)) }
       }
       if backrefs and pages.len() > 0 {
         h(.3em)
-        text(fill: link-color, pages.pairs().map(((n, dest)) => link(dest, n)).join([, ]))
+        text(fill: link-color, pages.values().join([, ]))
       }
     }
     it
@@ -241,5 +248,6 @@
     // The kit adds one blank line before the regular section spacing.
     block(inset: (bottom: 12 * tex-pt), text(style: "italic", abstract))
   }
+  paper-settings.update((venue: "cvpr", private: review))
   backmatter(statements(body))
 }

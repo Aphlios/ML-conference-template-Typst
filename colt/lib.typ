@@ -1,3 +1,6 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // COLT 2026. The published class loads the 11 pt PMLR body style,
 // even though the sample passes a 12pt option to the outer COLT class.
 #let bib-style = read("references.csl", encoding: none)
@@ -331,5 +334,6 @@
       front
     }
   }
+  paper-settings.update((venue: "colt", private: review))
   statements(body)
 }

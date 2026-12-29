@@ -52,7 +52,7 @@ No fonts are downloaded. Use `typst fonts` to check available families and `--fo
 The measurements and linked PDF below predate the native figure placement
 and spacing changes. Page breaks and line positions may differ in new builds.
 
-The review draft of *Memory Limits in Delayed Prediction* occupies two US Letter pages in both engines using the TeX Live fonts listed above. The reference heading begins about 5.3 points lower on page two in Typst. The line counters end at 101 in Typst and 103 in LaTeX. Typst numbers paragraph lines and uses its own page-breaking rules. Display math, hyphenation and floating figures can shift the rulers. The local CSL approximates the kit's BibTeX output. Capitalization of hyphenated words and formatting of uncommon entry types can differ. The page links assume ordinary, continuously numbered pages.
+The review draft of *Memory Limits in Delayed Prediction* occupies two US Letter pages in both engines using the TeX Live fonts listed above. The reference heading begins about 5.3 points lower on page two in Typst. The line counters end at 101 in Typst and 103 in LaTeX. Typst numbers paragraph lines and uses its own page-breaking rules. Display math, hyphenation and floating figures can shift the rulers. The local CSL approximates the kit's BibTeX output. Capitalization of hyphenated words and formatting of uncommon entry types can differ. Page links in the current layout label supplemental pages S1, S2 and so on.
 
 Use the official kit for submission. This unofficial template is for drafting and visual checks.
 

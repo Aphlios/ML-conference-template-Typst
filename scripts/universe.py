@@ -24,6 +24,7 @@ THEOREM_API = [
     "theorem", "definition", "lemma", "proposition", "corollary", "assumption",
     "example", "remark", "proof", "qedhere", "new-theorem", "qed-square",
 ]
+SUPPORT_API = ["named-only", "acknowledgments", "funding", "author-contributions"]
 HELPERS = {
     "run-in": "`run-in(title, body)` starts a paragraph with an inline heading.",
     "checklist": "`checklist(source, answers: ())` takes the official questionnaire as a string and an array of answer and justification pairs.",
@@ -167,7 +168,7 @@ By @thm:duplicate, duplicating the whole image leaves the kite's share unchanged
 ```
 
 - `paper` formats the document. Each author record contains a name, affiliation and email. Use `running-title` to shorten long headers where supported.
-- `bib-style` supplies the bibliography style. The starter calls `#bibliography("references.bib", style: bib-style)`.
+- `bib-style` supplies the bibliography style. The starter calls `#bibliography(bib-data(read("references.bib")), style: bib-style)`.
 - A plain `#figure` stays in the text. Use `placement: top`, `bottom` or `auto` to float it. Set `gap` on an individual figure to adjust the space between the content and its caption.
 {extra}
 ## Theorems and proofs
@@ -230,6 +231,7 @@ def stage(row, destination):
     (destination / "README.md").write_text(readme(row))
     (destination / "LICENSE").write_text(licenses())
     api = starter_api(v) + THEOREM_API + [n for n in EXTRAS.get(v, []) if n != "checklist"]
+    api = list(dict.fromkeys([*api, *SUPPORT_API]))
     entry = '#import "layout.typ": ' + ", ".join(api) + "\n"
     if v == "neurips":
         entry += '#import "checklist.typ": checklist\n'
@@ -244,6 +246,7 @@ def stage(row, destination):
     (bundled / "src").mkdir(parents=True)
     for path in (runtime / "lib.typ", runtime / "LICENSE", *(runtime / "src").glob("*.typ")):
         shutil.copyfile(path, bundled / path.relative_to(runtime))
+    shutil.copytree(source / "support", destination / "support")
     for style in source.glob("*.csl"):
         shutil.copyfile(style, destination / style.name)
     main = (source / "main.typ").read_text()

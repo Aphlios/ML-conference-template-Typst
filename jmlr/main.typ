@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, appendix
+#import "lib.typ": paper, bib-style, bib-data, appendix
 
 // JMLR keeps names in the manuscript. Add editorial details when assigned.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -33,4 +33,4 @@
 // == Lemmas
 // = Additional experiments
 
-#bibliography("references.bib", style: bib-style, title: [References])
+#bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])

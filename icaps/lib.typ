@@ -1,3 +1,6 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // AAAI Press layout used by AAAI-27 and ICAPS-27.
 // Typesetting dimensions use PDF points (1/72 in). TeX's 10 pt is 9.963 pt.
 // Typst leading excludes the text box between the top edge and the baseline.
@@ -229,7 +232,7 @@
       #set text(size: 9 * tex-pt)
       #set par(leading: (10 - 9 * .68) * tex-pt, first-line-indent: 0pt)
       #block(below: rule-offset + 2 * tex-pt)[#line(length: 60 * tex-pt, stroke: .4 * tex-pt)]
-      #if notice != auto { notice } else if review { review-notice } else { publication-notice }
+      #if review { review-notice } else if notice != auto { notice } else { publication-notice }
     ])
   }
 
@@ -244,5 +247,6 @@
       #abstract
     ]
   }
+  paper-settings.update((venue: "icaps", private: review))
   statements(manuscript(body))
 }

@@ -1,3 +1,6 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // TMLR uses Latin Modern with bold sans-serif display type.
 #let bib-style = read("tmlr.csl", encoding: none)
 // The last family in each list ships with Typst. The default searches in order.
@@ -192,5 +195,6 @@
       front
     }
   }
+  paper-settings.update((venue: "tmlr", private: anonymous))
   statements(body)
 }

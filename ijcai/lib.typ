@@ -1,3 +1,6 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // IJCAI 2027. See NOTES.md for the official PDF metadata requirement.
 // Typst leading excludes the text box between the top edge and the baseline.
 #let tex-pt = 1in / 72.27
@@ -204,5 +207,6 @@
   if abstract != none and abstract != [] {
     block(inset: (x: 2em, bottom: quote-skip), below: ex, abstract)
   }
+  paper-settings.update((venue: "ijcai", private: blind))
   statements(body)
 }

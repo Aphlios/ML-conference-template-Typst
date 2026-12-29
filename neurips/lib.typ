@@ -1,3 +1,6 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // NeurIPS 2026, using the dimensions of neurips_2026.sty in PDF points.
 #let bib-style = read("natbib.csl", encoding: none)
 
@@ -221,5 +224,6 @@
       front
     }
   }
+  paper-settings.update((venue: "neurips", private: submission))
   statements(body)
 }

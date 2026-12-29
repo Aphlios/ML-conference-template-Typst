@@ -1,5 +1,8 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // AAMAS 2027 — aamas layout. See NOTES.md for the official sources.
-#let bib-style = "association-for-computing-machinery"
+#let bib-style = read("acm.csl", encoding: none)
 #let publication = [Proc. of the 26th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2027)]
 #let conference = [AAMAS 2027, 3–7 May 2027, Hanoi, Vietnam]
 
@@ -243,7 +246,7 @@
     set text(size: 6.97pt)
     set par(leading: 1.7pt, spacing: 2pt, first-line-indent: 0pt)
     line(length: 100%, stroke: 0.4pt)
-    if rights != none { rights; parbreak() }
+    if not review and rights != none { rights; parbreak() }
     [_#publication, M. Baldoni, F. Fang, W. Yeoh, N. Yorke-Smith (eds.), 3–7 May 2027, Hanoi, Vietnam._ IFAAMAS (www.ifaamas.org).]
   }))
 
@@ -271,5 +274,6 @@
         #byline. 2027. #title#period-after(title) In _#publication, Hanoi, Vietnam, 3–7 May 2027_, IFAAMAS, #pages]
     })
   }
+  paper-settings.update((venue: "aamas", private: review))
   statements(body)
 }

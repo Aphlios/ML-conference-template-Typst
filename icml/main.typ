@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, appendix
+#import "lib.typ": paper, bib-style, bib-data, appendix
 
 // Compile with --input mode=final to check the author block.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -34,7 +34,7 @@ Repeated image regions can change the weight a model assigns to an object.
 The calculation isolates one possible effect of a tiling error. Assessing
 its impact on real predictions requires testing the full model.
 
-#bibliography("references.bib", style: bib-style, title: [References])
+#bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
 
 // Optional single-column appendix. Use appendix.with(columns: 2) for two columns.
 // #show: appendix

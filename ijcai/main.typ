@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, appendix
+#import "lib.typ": paper, bib-style, bib-data, appendix
 
 // Compile with --input mode=final to check the author block.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -36,4 +36,4 @@
 OpenAI Codex generated this example manuscript to test the template.
 The authors and affiliations are fictional.
 
-#bibliography("references.bib", style: bib-style, title: [References])
+#bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])

@@ -1,3 +1,6 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // SIGGRAPH 2027 — acmtog layout. See NOTES.md for the official sources.
 #let bib-style = read("siggraph.csl", encoding: none)
 #let publication = [ACM Trans. Graph.]
@@ -107,6 +110,7 @@
   // Kept for existing callers. Typst fills the last page in reading order.
   balance: false, body,
 ) = {
+  let journal = if review { publication } else { journal }
   let names = authors.map(a => a.name)
   let byline = if review { [Anonymous Author(s)] } else { names.join(", ", last: " and ") }
   let short-title = if running-title == none { title } else { running-title }
@@ -272,13 +276,13 @@
     set text(size: 6.97pt)
     set par(leading: 1.7pt, spacing: 2pt, first-line-indent: 0pt)
     line(length: 100%, stroke: 0.4pt)
-    if rights != none { rights; parbreak() }
+    if not review and rights != none { rights; parbreak() }
     [#emph(journal)]
     if not review {
       let emails = authors.map(a => a.at("email", default: "")).filter(e => e != "")
       if emails.len() > 0 { [ Authors’ addresses: #emails.join(", ").] }
     }
-    if doi != none { linebreak(); link("https://doi.org/" + doi) }
+    if not review and doi != none { linebreak(); link("https://doi.org/" + doi) }
   }))
 
   {
@@ -298,8 +302,9 @@
       }
       [*ACM Reference Format:* #linebreak()
         #byline. 2027. #title#period-after(title) #emph(journal) #pages]
-      if doi != none { [ #link("https://doi.org/" + doi)] }
+      if not review and doi != none { [ #link("https://doi.org/" + doi)] }
     })
   }
+  paper-settings.update((venue: "siggraph", private: review))
   statements(body)
 }

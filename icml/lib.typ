@@ -1,3 +1,6 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // ICML 2027. The template PDF uses a 0.77 in left margin and a 6.75 in block.
 #let bib-style = read("icml.csl", encoding: none)
 // The last family in each list ships with Typst. The default searches in order.
@@ -221,5 +224,6 @@
     pad(x: 2em, bottom: quote-skip, abstract)
     if stretch-abstract == true { v(1fr) }
   }
+  paper-settings.update((venue: "icml", private: review))
   statements(body)
 }

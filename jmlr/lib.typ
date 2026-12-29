@@ -1,3 +1,6 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // Journal of Machine Learning Research. Journal metadata is supplied by the editor.
 #let bib-style = read("references.csl", encoding: none)
 // The last family in each list ships with Typst. The default searches in order.
@@ -265,5 +268,6 @@
       front
     }
   }
+  paper-settings.update((venue: "jmlr", private: anonymous))
   statements(body)
 }

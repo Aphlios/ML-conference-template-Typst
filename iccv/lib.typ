@@ -1,3 +1,6 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // ICCV 2025. Dimensions in PDF points unless an inch unit is explicit.
 // Typst leading excludes the text box between the top edge and the baseline.
 #let tex-pt = 1in / 72.27
@@ -247,5 +250,6 @@
     // The kit adds one blank line before the regular section spacing.
     block(inset: (bottom: 12 * tex-pt), text(style: "italic", abstract))
   }
+  paper-settings.update((venue: "iccv", private: review))
   backmatter(statements(body))
 }

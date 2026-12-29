@@ -1,3 +1,6 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // ICLR 2027. The review ruler is a fixed page overlay in the official style.
 #let bib-style = read("iclr.csl", encoding: none)
 // Use the font's own small capitals and kerning.
@@ -202,5 +205,6 @@
       front
     }
   }
+  paper-settings.update((venue: "iclr", private: review))
   statements(body)
 }

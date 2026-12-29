@@ -3,7 +3,7 @@
   <info>
     <title>ICLR author–year for Typst drafts</title>
     <id>https://github.com/Aphlios/ML-conference-template-Typst/tree/main/iclr</id>
-    <updated>2026-12-20T00:00:00Z</updated>
+    <updated>2026-12-29T00:00:00Z</updated>
   </info>
   <macro name="year">
     <date variable="issued"><date-part name="year"/></date>
@@ -13,6 +13,38 @@
       <name and="text" initialize="false"/>
       <substitute><names variable="editor"/><text variable="publisher"/></substitute>
     </names>
+  </macro>
+  <!-- Typst maps BibTeX school and institution to CSL authority. -->
+  <macro name="record">
+    <group delimiter=", ">
+      <choose>
+        <if type="thesis report" match="any">
+          <group delimiter=" ">
+            <text variable="genre"/>
+            <text variable="number"/>
+          </group>
+        </if>
+        <else-if type="dataset software" match="any">
+          <text variable="version" prefix="version "/>
+        </else-if>
+      </choose>
+      <text variable="authority"/>
+      <choose>
+        <if type="chapter">
+          <names variable="editor" prefix="edited by "><name initialize-with=". " and="text"/></names>
+        </if>
+      </choose>
+    </group>
+  </macro>
+  <macro name="access">
+    <group delimiter=". ">
+      <text variable="note"/>
+      <date variable="accessed" prefix="Accessed ">
+        <date-part name="year"/>
+        <date-part name="month" form="numeric-leading-zeros" prefix="-"/>
+        <date-part name="day" form="numeric-leading-zeros" prefix="-"/>
+      </date>
+    </group>
   </macro>
   <citation et-al-min="3" et-al-use-first="1" disambiguate-add-year-suffix="true">
     <layout prefix="(" suffix=")" delimiter="; ">
@@ -41,6 +73,7 @@
             <text variable="title" text-case="sentence"/>
           </else>
         </choose>
+        <text macro="record"/>
         <group delimiter=", ">
           <group delimiter=", ">
             <choose>
@@ -68,10 +101,14 @@
         </group>
         <text variable="DOI" prefix="doi: "/>
         <choose>
-          <if type="webpage post post-weblog" match="any">
+          <if type="webpage post post-weblog software dataset" match="any">
             <text variable="URL"/>
           </if>
+          <else-if variable="container-title publisher DOI" match="none">
+            <text variable="URL"/>
+          </else-if>
         </choose>
+        <text macro="access"/>
       </group>
     </layout>
   </bibliography>

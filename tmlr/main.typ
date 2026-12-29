@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, appendix
+#import "lib.typ": paper, bib-style, bib-data, appendix
 
 // Compile with --input mode=final for a named preprint.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -26,7 +26,7 @@
 
 #include "paper.typ"
 
-#bibliography("references.bib", style: bib-style, title: [References])
+#bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
 
 // Optional appendices. Switch numbering once before the first appendix.
 // #show: appendix

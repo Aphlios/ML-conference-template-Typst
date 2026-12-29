@@ -1,3 +1,6 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // KR 2026, based on the published KR author kit.
 // Typesetting dimensions use PDF points (1/72 in). TeX's 10 pt is 9.963 pt.
 // Typst leading excludes the text box between the top edge and the baseline.
@@ -224,5 +227,6 @@
       #abstract
     ]
   }
+  paper-settings.update((venue: "kr", private: review))
   statements(manuscript(body))
 }

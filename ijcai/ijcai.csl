@@ -3,7 +3,7 @@
   <info>
     <title>IJCAI named references for Typst</title>
     <id>https://github.com/Aphlios/ML-conference-template-Typst/ijcai</id>
-    <updated>2026-12-20T00:00:00+00:00</updated>
+    <updated>2026-12-29T00:00:00+00:00</updated>
   </info>
   <macro name="year">
     <date variable="issued"><date-part name="year"/></date>
@@ -16,6 +16,38 @@
         <substitute><names variable="editor"/><text variable="title" form="short"/></substitute>
       </names>
       <text macro="year"/>
+    </group>
+  </macro>
+  <!-- Typst maps BibTeX school and institution to CSL authority. -->
+  <macro name="record">
+    <group delimiter=", ">
+      <choose>
+        <if type="thesis report" match="any">
+          <group delimiter=" ">
+            <text variable="genre"/>
+            <text variable="number"/>
+          </group>
+        </if>
+        <else-if type="dataset software" match="any">
+          <text variable="version" prefix="version "/>
+        </else-if>
+      </choose>
+      <text variable="authority"/>
+      <choose>
+        <if type="chapter">
+          <names variable="editor" prefix="edited by "><name initialize-with=". " and="text"/></names>
+        </if>
+      </choose>
+    </group>
+  </macro>
+  <macro name="access">
+    <group delimiter=". ">
+      <text variable="note"/>
+      <date variable="accessed" prefix="Accessed ">
+        <date-part name="year"/>
+        <date-part name="month" form="numeric-leading-zeros" prefix="-"/>
+        <date-part name="day" form="numeric-leading-zeros" prefix="-"/>
+      </date>
     </group>
   </macro>
   <citation disambiguate-add-year-suffix="true">
@@ -34,6 +66,7 @@
           <if type="book thesis report" match="any"><text variable="title" font-style="italic"/></if>
           <else><text variable="title" text-case="sentence"/></else>
         </choose>
+        <text macro="record"/>
         <group delimiter=", ">
           <choose>
             <if type="paper-conference chapter" match="any">
@@ -54,8 +87,14 @@
           <text macro="year"/>
         </group>
         <choose>
-          <if type="webpage software" match="any"><text variable="URL"/></if>
+          <if type="webpage post post-weblog software dataset" match="any">
+            <text variable="URL"/>
+          </if>
+          <else-if variable="container-title publisher DOI" match="none">
+            <text variable="URL"/>
+          </else-if>
         </choose>
+        <text macro="access"/>
       </group>
     </layout>
   </bibliography>

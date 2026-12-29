@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, appendix
+#import "lib.typ": paper, bib-style, bib-data, appendix
 
 // Compile with --input mode=final to check the author block.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -34,7 +34,7 @@ The bar chart and table in `paper.typ` use weights of 2, 1, 1 and 1.
 The heatmap evaluates the group share for each starting share and copy
 count. Recompile the document to regenerate all three.
 
-#bibliography("references.bib", style: bib-style, title: [References])
+#bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
 
 // Optional appendices. Switch numbering once before the first appendix.
 // #show: appendix

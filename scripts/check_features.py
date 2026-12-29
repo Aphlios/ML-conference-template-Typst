@@ -1,0 +1,118 @@
+"""Exercise author-facing features in all standalone papers, without a network."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import json
+import re
+import unicodedata
+
+import pymupdf
+
+from check import BASELINES, ROOT, compile_checked, require, tex_paths
+from sync_support import sync
+
+
+def compact(text):
+    return "".join(unicodedata.normalize("NFKC", text).replace("\xad", "").split()).lower()
+
+
+def starter(project):
+    return (project / "main.typ").read_text().split('#include "paper.typ"')[0]
+
+
+def inspect_visibility(doc, venue, named):
+    text = compact("".join(p.get_text() for p in doc))
+    metadata = compact(str(doc.metadata) + doc.get_xml_metadata())
+    links = [l for p in doc for l in p.get_links()]
+    all_text = text + metadata + compact("".join(l.get("uri", "") for l in links))
+    for word in ("silverbay", "tr804", "newbridge", "skyweb", "2025-12-20",
+                 "1901.12345v2", "rivertown", "testjournal", "northshore", "volumeseven",
+                 "packageid", "8.51", "samplesid", "2024-10-21", "ownlink"):
+        require(word in text, f"{venue} missing bibliography field {word}")
+    require("oldlink" not in text and "\\url{" not in text, f"{venue} raw howpublished")
+    fields = ["mirachen", "sponsoralpha", "awardbravo", "projectecho", "identitydelta"]
+    if venue in {"kdd", "www", "siggraph", "aamas", "aaai", "icaps"}:
+        fields.append("privaterights")
+    if venue in {"kdd", "www", "siggraph"}:
+        fields.append("privatedoi")
+    for field in fields:
+        require((field in all_text) == named, f"{venue} incorrect visibility for {field}")
+    if not named:
+        require(not doc.metadata.get("author"), f"{venue} review metadata")
+
+
+def check_paper(venue, mode, out, fonts, strict):
+    project = ROOT / venue
+    dest = out / f"{venue}-{mode}.pdf"
+    cmd = ["typst", "compile", *fonts, "--input", "mode=" + mode]
+    source = starter(project)
+    options = ""
+    if venue in {"aamas", "www", "kdd", "siggraph"}:
+        options = "rights: [PrivateRights],"
+        if venue != "aamas":
+            options += 'doi: "10.0000/PrivateDOI",'
+    if venue in {"aaai", "icaps"}:
+        options = "notice: [PrivateRights],"
+    if venue == "jmlr":
+        source = source.replace("anonymous: false", "anonymous: review")
+    source = source.replace("#show: paper.with(", "#show: paper.with(" + options)
+    bib = (ROOT / "scripts/features.bib").read_text()
+    source += '''
+#import "lib.typ" as tools
+
+= Experiments
+We compare @art and @conf.
+
+#tools.named-only[IdentityDelta]
+#tools.acknowledgments[SponsorAlpha]
+#tools.funding[AwardBravo]
+#tools.author-contributions[ProjectEcho]
+#bibliography(bib-data(''' + json.dumps(bib) + '''), style: bib-style, full: true)
+'''
+    compile_checked([*cmd, "-", dest], project, venue, source=source, strict=strict)
+    with pymupdf.open(dest) as doc:
+        inspect_visibility(doc, venue, mode == "final")
+    if venue == "cvpr":
+        backrefs = starter(project) + '''
+= Main
+First @transformer. Again @transformer.
+#bibliography("references.bib", style: bib-style)
+#show: supplementary
+= Details
+See @transformer.
+'''
+        pdf = out / f"backrefs-{mode}.pdf"
+        compile_checked([*cmd, "-", pdf], project, venue, source=backrefs, strict=strict)
+        with pymupdf.open(pdf) as doc:
+            require("1,s1" in compact(doc[0].get_text()), "CVPR merged page labels")
+            require(any(l.get("page") == 1 for l in doc[0].get_links()), "CVPR supplement link")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=ROOT / "build/features")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--tex", action="store_true")
+    group.add_argument("--builtin", action="store_true")
+    parser.add_argument("venues", nargs="*")
+    args = parser.parse_args()
+    sync(check=True)
+    venues = args.venues or sorted(BASELINES)
+    require(set(venues) <= BASELINES.keys(), "Unknown venue")
+    fonts = tex_paths() if args.tex else ["--ignore-system-fonts", "--input", "fonts=builtin"]
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    jobs = [(venue, mode) for venue in venues for mode in ("review", "final")]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = [pool.submit(check_paper, *job, out, fonts, not args.tex) for job in jobs]
+        for (venue, mode), result in zip(jobs, results):
+            try:
+                result.result()
+            except Exception as error:
+                raise RuntimeError(f"{venue} {mode}: {error}") from error
+    print(f"{len(jobs)} authoring examples passed.")
+
+
+if __name__ == "__main__":
+    main()

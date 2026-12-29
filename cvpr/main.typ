@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, appendix, supplementary
+#import "lib.typ": paper, bib-style, bib-data, appendix, supplementary
 
 // Compile with --input mode=final to check the author block.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -35,7 +35,7 @@
 OpenAI Codex generated this example manuscript to test the template.
 The authors and affiliations are fictional.
 
-#bibliography("references.bib", style: bib-style, title: [References])
+#bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
 
 // Optional combined proof. Separate these pages from the main submission.
 // #show: supplementary

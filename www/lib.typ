@@ -1,5 +1,8 @@
+#import "support/bibliography.typ": bib-data
+#import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
+
 // WWW ’27 — sigconf layout.
-#let bib-style = "association-for-computing-machinery"
+#let bib-style = read("acm.csl", encoding: none)
 #let publication = [Proceedings of the ACM Web Conference 2027 (WWW ’27)]
 #let conference = [WWW ’27, May 10–14, 2027, Dublin, Ireland]
 
@@ -288,9 +291,9 @@
     set text(size: 6.97pt)
     set par(leading: 1.7pt, spacing: 2pt, first-line-indent: 0pt)
     line(length: 100%, stroke: 0.4pt)
-    if rights != none { rights; parbreak() }
+    if not review and rights != none { rights; parbreak() }
     [_#conference._]
-    if doi != none { linebreak(); link("https://doi.org/" + doi) }
+    if not review and doi != none { linebreak(); link("https://doi.org/" + doi) }
   }))
 
   let front-heading(title) = block(
@@ -319,8 +322,9 @@
       }
       [*ACM Reference Format:* #linebreak()
         #byline. 2027. #title#period-after(title) In #emph(publication). ACM, New York, NY, USA, #pages]
-      if doi != none { [ #link("https://doi.org/" + doi)] }
+      if not review and doi != none { [ #link("https://doi.org/" + doi)] }
     })
   }
+  paper-settings.update((venue: "www", private: review))
   statements(body)
 }

@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, appendix
+#import "lib.typ": paper, bib-style, bib-data, appendix, acknowledgments
 
 // Compile with --input mode=final to check the author block.
 #let review = sys.inputs.at("mode", default: "review") != "final"
@@ -25,12 +25,11 @@
 
 #include "paper.typ"
 
-#if not review {
-  heading(numbering: none)[Acknowledgments and Disclosure of Funding]
-  [This fictional example has no funding or competing interests to report.]
-}
+#acknowledgments[
+  This fictional example has no funding or competing interests to report.
+]
 
-#bibliography("references.bib", style: bib-style, title: [References])
+#bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
 
 // Optional appendices. Switch numbering once before the first appendix.
 // #show: appendix
