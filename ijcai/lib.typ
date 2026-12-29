@@ -1,3 +1,5 @@
+#import "support/algorithm.typ" as algo
+#import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
 #import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
 
@@ -208,5 +210,6 @@
     block(inset: (x: 2em, bottom: quote-skip), below: ex, abstract)
   }
   paper-settings.update((venue: "ijcai", private: blind))
+  show: algo.styles.with(separator: [ ], clearance: 16 * tex-pt, wide: 18 * tex-pt)
   statements(body)
 }

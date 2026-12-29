@@ -31,6 +31,9 @@ def inspect_visibility(doc, venue, named):
                  "packageid", "8.51", "samplesid", "2024-10-21", "ownlink"):
         require(word in text, f"{venue} missing bibliography field {word}")
     require("oldlink" not in text and "\\url{" not in text, f"{venue} raw howpublished")
+    for needle in ("algorithm1", "algorithm2", "1:evaluate", "8:return", "2:return", "trainingloop"):
+        require(needle in text, f"{venue} missing {needle}")
+    require(text.index("trainingloop") < text.index("initialize"), f"{venue} caption below algorithm")
     fields = ["mirachen", "sponsoralpha", "awardbravo", "projectecho", "identitydelta"]
     if venue in {"kdd", "www", "siggraph", "aamas", "aaai", "icaps"}:
         fields.append("privaterights")
@@ -58,6 +61,7 @@ def check_paper(venue, mode, out, fonts, strict):
         source = source.replace("anonymous: false", "anonymous: review")
     source = source.replace("#show: paper.with(", "#show: paper.with(" + options)
     bib = (ROOT / "scripts/features.bib").read_text()
+    source += (ROOT / "scripts/authoring.typ").read_text()
     source += '''
 #import "lib.typ" as tools
 

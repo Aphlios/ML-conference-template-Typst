@@ -1,3 +1,5 @@
+#import "support/algorithm.typ" as algo
+#import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
 #import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
 
@@ -251,5 +253,6 @@
     block(inset: (bottom: 12 * tex-pt), text(style: "italic", abstract))
   }
   paper-settings.update((venue: "iccv", private: review))
+  show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
   backmatter(statements(body))
 }

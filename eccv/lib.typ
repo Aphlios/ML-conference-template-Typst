@@ -1,3 +1,5 @@
+#import "support/algorithm.typ" as algo
+#import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
 #import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
 
@@ -313,5 +315,6 @@
     }
   }
   paper-settings.update((venue: "eccv", private: review))
+  show: algo.styles.with(separator: [ ], clearance: 8mm)
   statements(body)
 }
