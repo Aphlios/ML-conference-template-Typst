@@ -1,5 +1,6 @@
 // Insert before the conclusion of the attention example in render_papers.py.
-#import "lib.typ": theorem, proof
+#import "lib.typ": theorem, proof, subfigures, subfigure, refs, listing
+#import "lib.typ": algorithm, input, step, while-loop, return-value
 
 = Detecting incomplete merges
 
@@ -45,7 +46,6 @@ its score. The two calculations give the same points in @sweep.
 #let panel(p, ink) = block(width: 100%)[
   #set text(size: 8pt)
   #set par(justify: false, first-line-indent: 0pt)
-  #align(center, strong[Initial share #calc.round(100 * p)%])
   #layout(region => {
     let w = region.width - 30pt
     let x(i) = 24pt + w * (i - 1) / 7
@@ -68,9 +68,14 @@ its score. The two calculations give the same points in @sweep.
   })
 ]
 
-#figure(
-  grid(columns: (1fr, 1fr, 1fr), column-gutter: 1em,
-    panel(.1, rgb("#146574")), panel(.2, rgb("#665596")), panel(.4, rgb("#af421c"))),
+#subfigures(
+  subfigure(label: <sweep:low>, caption: [Initial share 10%],
+    alt: "The share stays below half through eight copies.")[#panel(.1, rgb("#146574"))],
+  subfigure(label: <sweep:mid>, caption: [Initial share 20%],
+    alt: "The share reaches half at four copies.")[#panel(.2, rgb("#665596"))],
+  subfigure(label: <sweep:high>, caption: [Initial share 40%],
+    alt: "The share exceeds half at two copies.")[#panel(.4, rgb("#af421c"))],
+  gutter: 1em,
   placement: top,
   scope: if sys.inputs.at("wide", default: "no") == "yes" { "parent" } else { "column" },
   alt: "Three rising curves start at 10, 20 and 40 percent. Only the last crosses half after the first duplication.",
@@ -85,6 +90,32 @@ eight copies. The second reaches exactly half at four copies. The third
 crosses half at two. Looking only at whether a prediction changes would
 miss the large shift in the first head, whose share rises from 10% to
 about 47%.
+
+== Crossing the halfway mark
+
+How many copies would give the first head half of the attention?
+Let $a$ be the positive integer weight of one copy and $b$ the total
+weight of the other patches in the same units. At half or more, the
+copies must carry at least as much weight as the rest, so $m a >= b$.
+We can find the first such count by increasing $m$ in @threshold.
+
+#algorithm(caption: [First count to reach half], line-numbers: true)[
+  #input[Positive integer weights $a$ and $b$]
+  #step[$m <- 1$]
+  #while-loop[$m a < b$][
+    #step[$m <- m + 1$]
+  ]
+  #return-value[$m$]
+] <threshold>
+
+With $a = 1$ and $b = 9$, the first head reaches half at nine copies,
+one beyond the plot. For #refs(<sweep:mid>, <sweep:high>), the weight
+pairs $(1, 4)$ and $(2, 3)$ give four and two copies. These counts are
+the ceiling of $b/a$. Adding $a-1$ before integer division gives the
+same answer in @threshold-code without a loop.
+
+#listing("def first_count(a, b):\n    return (b + a - 1) // a",
+  lang: "python", line-numbers: true, caption: [Integer implementation in Python.]) <threshold-code>
 
 == Two ways to lose information
 

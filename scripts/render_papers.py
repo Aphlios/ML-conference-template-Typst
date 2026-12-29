@@ -42,11 +42,11 @@ def locations(doc, venue):
     if venue in TWO_COLUMNS:
         require(max(r.x0 for r in labels) - min(r.x0 for r in labels) > doc[chart].rect.width * .45,
                 f"{venue} chart did not span both columns")
-    return proof, chart
+    return proof, chart, locate("firstcounttoreachhalf"), locate("integerimplementationinpython")
 
 
 def reader(out, mode, entries):
-    """Link directly to the proof and wide figure as well as each paper's first page."""
+    """Link each paper and its worked examples from the contents page."""
     ink = (.11, .19, .24)
     teal = (.07, .38, .41)
     muted = (.32, .39, .42)
@@ -54,12 +54,12 @@ def reader(out, mode, entries):
     with pdf.open() as book:
         book.new_page(width=612, height=792)
         rows = []
-        for name, proof, chart in entries:
+        for name, *locations in entries:
             start = len(book)
             venue = name.lower()
             with pdf.open(out / f"{venue}-{mode}.pdf") as doc:
                 book.insert_pdf(doc)
-            rows.append((name, start, start + proof, start + chart))
+            rows.append((name, start, *(start + offset for offset in locations)))
             toc.append([1, name, start + 1])
         page = book[0]
 
@@ -69,19 +69,19 @@ def reader(out, mode, entries):
         put(48, 48, f"TYPST    /    {mode.upper()}    /    18 TEMPLATES", 10, "hebo", teal)
         put(48, 94, "When Attention Sees Double", 34, "tibo")
         put(48, 120, "A worked example of how duplicating a key changes its share of attention.", 12, "tiro")
-        put(48, 141, "Select a page number to open the paper, the recovery theorem or the three-panel chart.",
+        put(48, 141, "Select a page number to open a paper or jump to one of its worked examples.",
             color=muted)
-        columns = (48, 252, 360, 458)
-        for x, title in zip(columns, ("VENUE", "PAPER", "THEOREM", "CHART")):
+        columns = (48, 222, 283, 358, 414, 501)
+        for x, title in zip(columns, ("VENUE", "PAPER", "THEOREM", "CHART", "ALGORITHM", "LISTING")):
             put(x, 183, title, 9, "hebo", teal)
         for i, (name, *destinations) in enumerate(rows):
             y = 209 + 28 * i
             page.draw_line((48, y - 17), (564, y - 17), color=(.78, .84, .84), width=.5)
             put(48, y, name, 11, "hebo")
-            put(147, y, "Two columns" if name.lower() in TWO_COLUMNS else "One column", 9, color=muted)
+            put(137, y, "Two columns" if name.lower() in TWO_COLUMNS else "One column", 9, color=muted)
             for x, target in zip(columns[1:], destinations):
                 put(x, y, f"{target + 1:02}", 11, "hebo", teal)
-                page.insert_link({"kind": pdf.LINK_GOTO, "from": pdf.Rect(x - 4, y - 15, x + 76, y + 6),
+                page.insert_link({"kind": pdf.LINK_GOTO, "from": pdf.Rect(x - 4, y - 15, x + 46, y + 6),
                                   "page": target, "to": pdf.Point(0, 0)})
         put(48, 735, "Page numbers above refer to this collection. Each paper keeps its own numbering.", 9,
             color=muted)
