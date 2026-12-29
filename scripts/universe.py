@@ -26,6 +26,7 @@ THEOREM_API = [
 ]
 SUPPORT_API = ["named-only", "acknowledgments", "funding", "author-contributions"]
 SUPPORT_API += ["algo", "algorithm", "input", "output", "step", "for-loop", "while-loop", "if-else", "repeat-until", "return-value", "comment"]
+SUPPORT_API += ["subfigures", "subtables", "subfigure", "subtable", "refs", "listing"]
 HELPERS = {
     "run-in": "`run-in(title, body)` starts a paragraph with an inline heading.",
     "checklist": "`checklist(source, answers: ())` takes the official questionnaire as a string and an array of answer and justification pairs.",

@@ -34,6 +34,10 @@ def inspect_visibility(doc, venue, named):
     for needle in ("algorithm1", "algorithm2", "1:evaluate", "8:return", "2:return", "trainingloop"):
         require(needle in text, f"{venue} missing {needle}")
     require(text.index("trainingloop") < text.index("initialize"), f"{venue} caption below algorithm")
+    for needle in ("1(a)", "1(b)", "2(a)", "table1(a)", "eqs.(1)–(3)",
+                   "figures1and2", "listing1", "listing2", "listing3", "listing4", "40start", "41finish"):
+        require(needle in text, f"{venue} missing cross-reference or listing {needle}")
+    require(text.index("sourcecode") < text.index("deftrain"), f"{venue} listing title position")
     fields = ["mirachen", "sponsoralpha", "awardbravo", "projectecho", "identitydelta"]
     if venue in {"kdd", "www", "siggraph", "aamas", "aaai", "icaps"}:
         fields.append("privaterights")

@@ -79,11 +79,12 @@
 }
 
 #let styles(size: 1em, separator: [ ], clearance: 12pt, wide: auto, body) = {
-  let kinds = selector(figure.where(kind: "algorithm")).or(figure.where(kind: "listing"))
-  let titles = selector(figure.caption.where(kind: "algorithm")).or(figure.caption.where(kind: "listing"))
+  let kinds = selector(figure.where(kind: "algorithm")).or(figure.where(kind: raw))
+  let titles = selector(figure.caption.where(kind: "algorithm")).or(figure.caption.where(kind: raw))
   show kinds: set figure.caption(position: top, separator: separator)
   show kinds: set place(clearance: clearance)
   show figure.where(kind: "algorithm", scope: "parent"): set place(clearance: if wide == auto { clearance } else { wide })
+  show figure.where(kind: raw, scope: "parent"): set place(clearance: if wide == auto { clearance } else { wide })
   show kinds: set text(size: size)
   show kinds: set par.line(numbering: none)
   show kinds: set par(justify: false, first-line-indent: 0pt)

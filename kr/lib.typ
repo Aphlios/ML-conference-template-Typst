@@ -1,3 +1,6 @@
+#import "support/panels.typ": subfigures, subtables, subfigure, subtable
+#import "support/references.typ": refs
+#import "support/listing.typ": listing
 #import "support/authors.typ" as credits
 #import "support/algorithm.typ" as algo
 #import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
