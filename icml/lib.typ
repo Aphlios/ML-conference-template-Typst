@@ -100,6 +100,7 @@
       }
     } },
   )
+  paper-settings.update((venue: "icml", private: review))
   set math.equation(numbering: "(1)")
   // The kit's equation tags use Times. Preserve string numbering for refs.
   show math.equation.where(block: true, numbering: "(1)"): it => {
@@ -247,7 +248,6 @@
     pad(x: 2em, bottom: quote-skip, abstract)
     if stretch-abstract == true { v(1fr) }
   }
-  paper-settings.update((venue: "icml", private: review))
   report("icml", authors, review, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
   statements(body)

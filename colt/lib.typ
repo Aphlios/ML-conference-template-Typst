@@ -182,6 +182,7 @@
       }
     },
   )
+  paper-settings.update((venue: "colt", private: review))
   // The 11pt article class uses 13.6pt baselines and no extra paragraph skip.
   set par(justify: true, first-line-indent: 17 * tex-pt, leading: leading, spacing: leading)
   let item-gap = leading + 4.5 * tex-pt
@@ -346,7 +347,6 @@
       front
     }
   }
-  paper-settings.update((venue: "colt", private: review))
   report("colt", authors, review, paper-id)
   show: algo.styles.with(separator: [: ], clearance: 20 * tex-pt)
   statements(body)

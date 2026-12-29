@@ -123,6 +123,7 @@
     header-ascent: 18.6pt,
     header: text(font: display, size: 6.97pt)[#track #h(1fr) #conference],
   )
+  paper-settings.update((venue: "aamas", private: review))
 
   set heading(numbering: "1.1")
   show heading: set text(size: 10.91pt, weight: "bold")
@@ -291,7 +292,6 @@
         #byline. 2027. #title#period-after(title) In _#publication, Hanoi, Vietnam, 3–7 May 2027_, IFAAMAS, #pages]
     })
   }
-  paper-settings.update((venue: "aamas", private: review))
   report("aamas", authors, review, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 15 * tex-pt)
   statements(body)

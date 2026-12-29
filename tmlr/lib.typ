@@ -98,6 +98,7 @@
     },
     footer: context place(top + center, dy: 23.1pt, counter(page).display()),
   )
+  paper-settings.update((venue: "tmlr", private: anonymous))
   set math.equation(numbering: "(1)")
   // TeX uses the surrounding text face for the equation tag.
   show math.equation.where(block: true, numbering: "(1)"): it => {
@@ -206,7 +207,6 @@
       front
     }
   }
-  paper-settings.update((venue: "tmlr", private: anonymous))
   report("tmlr", authors, anonymous, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
   statements(body)

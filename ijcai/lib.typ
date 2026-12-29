@@ -91,6 +91,7 @@
     paper: "us-letter", columns: 2,
     margin: (x: .75in, top: 57pt, bottom: 1.25in),
   )
+  paper-settings.update((venue: "ijcai", private: blind))
   set columns(gutter: .25in)
   set heading(numbering: "1.1")
   show heading.where(level: 1): set par(justify: false, first-line-indent: 0pt)
@@ -224,7 +225,6 @@
   if abstract != none and abstract != [] {
     block(inset: (x: 2em, bottom: quote-skip), below: ex, abstract)
   }
-  paper-settings.update((venue: "ijcai", private: blind))
   report("ijcai", authors, blind, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 16 * tex-pt, wide: 18 * tex-pt)
   statements(body)

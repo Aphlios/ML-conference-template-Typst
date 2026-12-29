@@ -97,6 +97,7 @@
       place(top + center, dy: 23.115pt, counter(page).display())
     },
   )
+  paper-settings.update((venue: "neurips", private: submission))
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: mono)
@@ -235,7 +236,6 @@
       front
     }
   }
-  paper-settings.update((venue: "neurips", private: submission))
   report("neurips", authors, anonymous, paper-id, track: track)
   show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
   statements(body)

@@ -23,11 +23,15 @@
       <if type="article-journal article-magazine article-newspaper" match="any">
         <group delimiter=", ">
           <group delimiter=" ">
-            <text variable="container-title" font-style="italic"/>
-            <text variable="volume"/>
+            <group delimiter=", ">
+              <group delimiter=" ">
+                <text variable="container-title" font-style="italic"/>
+                <text variable="volume"/>
+              </group>
+              <text variable="issue"/>
+            </group>
+            <text macro="year" prefix="(" suffix=")"/>
           </group>
-          <text variable="issue"/>
-          <text macro="year" prefix="(" suffix=")"/>
           <text variable="page"/>
         </group>
       </if>
@@ -111,7 +115,7 @@
         <text macro="access"/>
       </group>
       <choose>
-        <if variable="DOI"><text variable="DOI" prefix=" https://doi.org/"/></if>
+        <if variable="DOI"><text variable="DOI" prefix=" doi:"/></if>
         <else><text variable="URL" prefix=" "/></else>
       </choose>
     </layout>

@@ -14,6 +14,10 @@
   let out = text.slice(0, starts.first())
   for (i, start) in starts.enumerate() {
     let entry = text.slice(start, starts.at(i + 1, default: text.len()))
+    if entry.contains(regex("(?i)^\\s*@(comment|string|preamble)\\s*[({]")) {
+      out += entry
+      continue
+    }
     let old = entry.match(legacy)
     if old != none {
       // Unconverted howpublished values can otherwise be printed as raw TeX notes.
@@ -22,7 +26,8 @@
       } else { "url" }
       entry = entry.replace(old.text, field + " = {" + old.captures.first() + "}", count: 1)
     } else if not entry.contains(regex("(?i)\\burl\\s*=")) and (
-      entry.contains(regex("(?i)\\b(archiveprefix|eprinttype)\\s*=\\s*[{\"]arxiv[}\"]"))
+      entry.contains(regex("(?i)\\b(archiveprefix|eprinttype)\\s*=\\s*[{\"]arxiv[}\"]")) or
+      entry.contains(regex("(?i)\\beprint\\s*=\\s*[{\"]arxiv:"))
     ) {
       let arxiv = entry.match(preprint)
       if arxiv != none {
@@ -32,12 +37,17 @@
       }
     }
     // Typst 0.15 does not expose BibTeX software versions to CSL.
-    if entry.contains(regex("(?i)^\\s*@(software|dataset)\\s*[({]")) and (
-      not entry.contains(regex("(?i)\\bnote\\s*="))
-    ) {
+    // Keep existing notes and avoid inventing a second note field.
+    if entry.contains(regex("(?i)^\\s*@(software|dataset)\\s*[({]")) {
       let v = entry.match(release)
       if v != none {
-        entry = entry.replace(v.text, v.text + ", note = {Version " + v.captures.first() + "}", count: 1)
+        let version = "Version " + v.captures.first()
+        let note = entry.match(regex("(?i)\\bnote\\s*=\\s*[{\"]"))
+        if note != none and not lower(entry).contains(lower(version)) {
+          entry = entry.replace(note.text, note.text + version + ". ", count: 1)
+        } else if not entry.contains(regex("(?i)\\bnote\\s*=")) {
+          entry = entry.replace(v.text, v.text + ", note = {" + version + "}", count: 1)
+        }
       }
     }
     out += entry

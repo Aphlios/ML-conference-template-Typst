@@ -140,6 +140,7 @@
     footer-descent: 23pt,
     footer: if pages { context align(center, counter(page).display()) },
   )
+  paper-settings.update((venue: "cvpr", private: review))
   set heading(numbering: "1.1.")
   show heading: set par(justify: false, first-line-indent: 0pt)
   show heading: set text(weight: "bold", hyphenate: false)
@@ -273,7 +274,6 @@
     // The kit adds one blank line before the regular section spacing.
     block(inset: (bottom: 12 * tex-pt), text(style: "italic", abstract))
   }
-  paper-settings.update((venue: "cvpr", private: review))
   report("cvpr", authors, review, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
   backmatter(statements(if response == none { body } else { response }))

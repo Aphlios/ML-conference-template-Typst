@@ -169,6 +169,7 @@
       ]
     },
   )
+  paper-settings.update((venue: "siggraph", private: review))
 
   set heading(numbering: "1.1")
   show heading: set text(font: display, size: 9.96pt, weight: "regular")
@@ -326,7 +327,6 @@
       if production and doi != none { [ #acm.doi-link(doi)] }
     })
   }
-  paper-settings.update((venue: "siggraph", private: review))
   report("siggraph", authors, review, paper-id,
     features: (ccs: concepts not in (none, "", []), keywords: keywords.len() > 0))
   show: algo.styles.with(separator: [ ], clearance: 15 * tex-pt)

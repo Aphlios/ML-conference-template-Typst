@@ -170,6 +170,7 @@
       if review { align(center, counter(page).display()) }
     },
   )
+  paper-settings.update((venue: "kdd", private: blind))
 
   set heading(numbering: "1.1")
   show heading: set text(size: 10.91pt, weight: "bold")
@@ -346,7 +347,6 @@
       if production and doi != none { [ #acm.doi-link(doi)] }
     })
   }
-  paper-settings.update((venue: "kdd", private: blind))
   report("kdd", authors, blind, paper-id,
     features: (ccs: concepts not in (none, "", []), keywords: keywords.len() > 0))
   show: algo.styles.with(separator: [ ], clearance: 15 * tex-pt)

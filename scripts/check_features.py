@@ -28,7 +28,7 @@ def inspect_visibility(doc, venue, named):
     all_text = text + metadata + compact("".join(l.get("uri", "") for l in links))
     for word in ("silverbay", "tr804", "newbridge", "skyweb", "2025-12-20",
                  "1901.12345v2", "rivertown", "testjournal", "northshore", "volumeseven",
-                 "packageid", "8.51", "samplesid", "2024-10-21", "ownlink"):
+                 "packageid", "8.51", "otherdetails", "1905.77777", "samplesid", "2024-10-21", "ownlink"):
         require(word in text, f"{venue} missing bibliography field {word}")
     require("oldlink" not in text and "\\url{" not in text, f"{venue} raw howpublished")
     for needle in ("algorithm1", "algorithm2", "1:evaluate", "8:return", "2:return", "trainingloop"):
@@ -38,9 +38,13 @@ def inspect_visibility(doc, venue, named):
                    "figures1and2", "listing1", "listing2", "listing3", "listing4", "40start", "41finish"):
         require(needle in text, f"{venue} missing cross-reference or listing {needle}")
     require(text.index("sourcecode") < text.index("deftrain"), f"{venue} listing title position")
-    fields = ["mirachen", "sponsoralpha", "awardbravo", "projectecho", "identitydelta"]
+    fields = ["abstractidentity", "mirachen", "sponsoralpha", "awardbravo", "projectecho", "identitydelta"]
     if venue in {"kdd", "www", "siggraph", "aamas", "aaai", "icaps"}:
         fields.append("privaterights")
+    if venue in {"kdd", "www", "siggraph", "aamas"}:
+        require("testjournal8,2(2023),1–7.doi:10.1111/testjournal" in text, f"{venue} periodical format")
+        require(any(l.get("uri") == "https://doi.org/10.1111/testjournal" for l in links),
+                f"{venue} DOI link")
     if venue in {"kdd", "www", "siggraph"}:
         fields.extend(("privatedoi", "2099"))
         fields.extend(("assignedissue", "edition8855") if venue == "siggraph"
@@ -70,7 +74,8 @@ def check_paper(venue, mode, out, fonts, strict):
     project = ROOT / venue
     dest = out / f"{venue}-{mode}.pdf"
     cmd = ["typst", "compile", *fonts, "--input", "mode=" + mode]
-    source = starter(project)
+    source = '#import "lib.typ": named-only\n' + starter(project)
+    source = source.replace("  abstract: [", "  abstract: [#named-only[AbstractIdentity] ")
     options = ""
     if venue in {"aamas", "www", "kdd", "siggraph"}:
         options = "rights: [PrivateRights],"

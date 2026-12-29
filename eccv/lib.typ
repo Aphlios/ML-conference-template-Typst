@@ -126,6 +126,7 @@
     ),
     header-ascent: 18.94pt, header: running-head,
   )
+  paper-settings.update((venue: "eccv", private: review))
   set heading(numbering: "1.1")
   show heading: set text(weight: "bold", hyphenate: false)
   show heading.where(level: 1): set par(justify: false, first-line-indent: 0pt)
@@ -312,7 +313,6 @@
       front
     }
   }
-  paper-settings.update((venue: "eccv", private: review))
   report("eccv", authors, review, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 8mm)
   statements(body)

@@ -132,6 +132,7 @@
   )
   // A 7 × 9 in area, with the first baseline 9.963 pt from its top.
   set page(paper: "us-letter", columns: 2, margin: (x: 54pt, top: 57.188pt, bottom: 90pt))
+  paper-settings.update((venue: "icaps", private: review))
   set columns(gutter: 0.375in)
   set text(font: font, lang: "en", size: 9.963pt, top-edge: 0.68em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
@@ -265,7 +266,6 @@
       #abstract
     ]
   }
-  paper-settings.update((venue: "icaps", private: review))
   report("icaps", authors, review, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
   statements(manuscript(body))

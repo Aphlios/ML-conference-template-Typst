@@ -142,6 +142,7 @@
       }
     },
   )
+  paper-settings.update((venue: "jmlr", private: anonymous))
   set math.equation(numbering: "(1)")
   // Keep the default equation tag in the text face, with math glyphs unchanged.
   show math.equation.where(block: true, numbering: "(1)"): it => {
@@ -281,7 +282,6 @@
       front
     }
   }
-  paper-settings.update((venue: "jmlr", private: anonymous))
   report("jmlr", authors, anonymous, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
   statements(body)

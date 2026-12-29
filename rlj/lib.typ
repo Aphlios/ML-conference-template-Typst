@@ -121,6 +121,7 @@
     header-ascent: 0pt, footer-descent: 0pt,
     header: if review { header([#warning#h(1fr)*| Cover Page*]) },
   )
+  paper-settings.update((venue: "rlj", private: review))
   let cover = block(width: 100%, breakable: false, {
     set par(justify: false, spacing: 0pt, leading: 8.2pt)
     align(center, text(size: 17.215pt, weight: "bold", hyphenate: false, title))
@@ -277,7 +278,6 @@
       front
     }
   }
-  paper-settings.update((venue: "rlj", private: review))
   report("rlj", authors, review, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
   statements(body)
