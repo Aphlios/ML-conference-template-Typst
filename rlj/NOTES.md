@@ -4,7 +4,24 @@ Based on the [RLJ authors guide](https://rlj.org/authors-guide) and [style files
 
 The first sheet is a cover with keywords, summary and contextualized contributions. Use `summary` to override the abstract on that sheet. Each entry of `contributions` has a `claim` and `contextualization`. The template stops with a diagnostic if the cover grows beyond its one-page allowance. Shorten the text before continuing.
 
-In review, the manuscript starts on the next sheet with logical page number 1, alternating running heads and line numbers. Named mode removes the headers, rules, visible pagination and line numbers, leaving pagination to RLJ. The title baselines in the review reference are 84.8 pt on the cover and 101.6 pt on the first manuscript page. The two panels and the main text use the 5.5 in measure. Math, list spacing, line numbering near figures and citation punctuation can differ from LaTeX.
+In review, the manuscript starts on the next sheet with logical page number 1, alternating running heads and line numbers. Named mode removes the headers, rules, visible pagination and line numbers, leaving pagination to RLJ. The two panels and the main text use the 5.5 in measure. Math, list spacing, line numbering near figures and citation punctuation can differ from LaTeX.
+
+## Figures and spacing
+
+A plain `#figure` stays in the text. Set `placement: top` or
+`placement: bottom` to let Typst float it. Use `gap` to override the
+caption gap on one figure. In-flow figures and tables use 12 TeX points
+of surrounding space. Explicit floats use 20 TeX points of clearance.
+Table cells have 6 TeX points of horizontal padding on each side.
+
+The template follows `rlj.sty` and the instructions in its `main.tex`.
+Figure captions appear below the artwork and table titles above the table.
+The kit loads `subcaption`, which gives a 10 TeX point skip and a 12 TeX
+point caption line. Short captions are centered and longer ones justified.
+The body uses 10 TeX point display skips. Lists keep their markers at the
+left margin. The kit combines 6 TeX points of paragraph separation with
+−2 TeX points between items, giving an extra 4 TeX points between short
+items. Review line numbers skip images and tables.
 
 ## Appendices
 
@@ -45,7 +62,10 @@ Typst 0.15 bundles DejaVu Sans Mono as its only sans-serif family. Use TeX Gyre 
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
-## Native LaTeX differences
+## Historical LaTeX comparison
+
+The measurements and linked comparison PDF predate the changes to figure
+placement and spacing. New drafts can have different page and line breaks.
 
 The comparison includes the cover. The first text page is physical sheet 2. The comparison manuscript ends at line 70 in both versions. The Typst panels use local block styling and the equation sits about six points higher in this example. The bibliography uses full names and an uppercase DOI label. Check the cover height and reference wrapping after changing fonts or contributions.
 

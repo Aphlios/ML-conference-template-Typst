@@ -20,7 +20,7 @@
     "topic": "machine learning",
     "zh": "用随机梯度下降训练模型，投稿时也得接受一点随机性。",
     "name_note": "Stochastic is a nod to stochastic gradient descent and the occasional unpredictable review.",
-    "options": "The first column reserves space for affiliations and the publication notice. Set `corresponding` to the zero-based contact author index. Set `stretch-abstract: false` for compact spacing after a manual break.",
+    "options": "The first column reserves space for affiliations and the publication notice. Set `corresponding` to the zero-based contact author index. The abstract uses natural spacing by default. Set `stretch-abstract: true` to share extra first-column space around it.",
     "caveat": "Replace the AI disclosure and impact statement. The review ruler has 55 positions per page. Check the official font and source requirements before submitting."
   },
   {
@@ -32,7 +32,7 @@
     "topic": "representation learning",
     "zh": "表征学习的主角往往藏在潜在空间里。",
     "name_note": "Latent refers to the hidden representations learned in a latent space.",
-    "options": "The review header and fixed 54-position ruler follow the conference style. Lowercase heading letters are rendered as reduced capitals.",
+    "options": "The review header and fixed 54-position ruler follow the conference style. Headings use the font’s small capitals.",
     "caveat": "Replace the AI use and reproducibility statements. The ruler follows the page, so it need not coincide with every line of text. Prepare the submission in the required conference sources."
   },
   {
@@ -80,7 +80,7 @@
     "topic": "multiagent systems",
     "zh": "智能体可以自主行动，多智能体系统还得擅长社交。",
     "name_note": "Sociable gives autonomous agents a reason to coordinate and negotiate.",
-    "options": "The default track is the Research Paper Track. Edit `track` for the label and `running-title` for the header. Use `balance: false` to manage the last column manually.",
+    "options": "The default track is the Research Paper Track. Edit `track` for the label and `running-title` for the header. Use `#colbreak()` for a manual column break.",
     "caveat": "Keep the review anonymous and insert only confirmed rights information in a named proof. AAMAS requires its own LaTeX files for submission."
   },
   {
@@ -152,7 +152,7 @@
     "topic": "data mining",
     "zh": "在海量数据里淘金，目标是挖出有价值的知识。",
     "name_note": "Golden treats knowledge discovery as panning for gold in a dataset.",
-    "options": "The research-track layout uses two columns and outer review rulers. Use `concepts` for CCS content and `balance: false` to turn off short final-page balancing. Set `paper-id` only if the track requests it. It appears below the anonymous byline and in even-page review headers.",
+    "options": "The research-track layout uses two columns and outer review rulers. Use `concepts` for CCS content. The last page fills in reading order. Set `paper-id` only if the track requests it. It appears below the anonymous byline and in even-page review headers.",
     "caveat": "Supply a DOI and rights notice only when assigned. Check track-specific page limits, the reference block and any spanning floats."
   },
   {
@@ -164,7 +164,7 @@
     "topic": "web science",
     "zh": "万维网这张网，链接越多就缠得越紧。",
     "name_note": "Tangled plays on both a spider's web and a dense network of hyperlinks.",
-    "options": "The research-track draft uses the two-column ACM conference style. Edit `running-title` for a long title. Set `balance: false` to break the final columns manually. Set `paper-id` only if the track requests it. It appears below the anonymous byline and in even-page review headers.",
+    "options": "The research-track draft uses the two-column ACM conference style. Edit `running-title` for a long title. Use `#colbreak()` for a manual column break. Set `paper-id` only if the track requests it. It appears below the anonymous byline and in even-page review headers.",
     "caveat": "Verify rights and venue information with the publisher. The example omits unassigned publication identifiers."
   },
   {

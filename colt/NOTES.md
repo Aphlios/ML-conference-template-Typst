@@ -14,6 +14,26 @@ The [COLT 2026 author instructions](https://www.learningtheory.org/colt2026/cfp.
 #proof[Subtract $x$ from both sides.]
 ```
 
+## Figures and spacing
+
+A plain `#figure` stays in the text. Set `placement: top` or
+`placement: bottom` to let Typst float it. Use `gap` to override the
+caption gap on one figure. In-flow figures and tables use 12 TeX points
+of surrounding space. Explicit floats use 20 TeX points of clearance.
+Table cells have 6 TeX points of horizontal padding on each side.
+
+The template follows `colt2026.cls` and its PMLR `jmlr.cls` base. Image
+captions start one baseline after a 10 TeX point skip. The default
+`gap` includes the normal leading. Short captions are centered.
+Long numbered captions use the label width as a hanging indent. Below
+an image, their list uses a 12 TeX point opening skip in place of the
+usual 10. An explicit `gap` overrides the opening skip. Table captions
+sit one baseline above the table, following `\tableconts`.
+
+The 11 TeX point display skips and 4.5 TeX point list item separation
+come from the underlying 11pt article settings.
+Running heads, email and third-level headings use native small capitals.
+
 ## Appendices
 
 Place `#show: appendix` once after the references. The rule keeps the current page and switches section numbering to letters.
@@ -39,9 +59,10 @@ Inline code uses the surrounding point size. Equation numbers use the body face.
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
-## Native LaTeX differences
+## Historical LaTeX comparison
 
-The gap below a table caption leaves room for descending letters above the first table rule.
+The measurements and linked comparison PDF predate the changes to figure
+placement and spacing. New drafts can have different page and line breaks.
 
 The official sample requests 12pt from `colt2026.cls`. Its PMLR class actually emits a 10.91 PDF-point body on 13.55-point lines. The Typst template uses these measured dimensions and a six-inch text width. The anonymous draft of *Memory Limits in Delayed Prediction* produced three US Letter pages in both pdfLaTeX and Typst 0.15.1 with TeX Gyre Termes.
 

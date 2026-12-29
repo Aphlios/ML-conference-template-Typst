@@ -18,14 +18,15 @@
   names
 }
 
+// TeX lengths use 72.27 points per inch. Typst leading excludes the text box.
+#let tex-pt = 1in / 72.27
+#let leading = (12 - 6.8) * tex-pt // article resets normalsize at document start.
+#let paragraph-gap = leading + 6 * tex-pt
+
 #let appendix(columns: 1, body) = {
   assert(columns in (1, 2), message: "Choose one or two appendix columns.")
   pagebreak(weak: true)
   set page(columns: columns)
-  // Use the natural skips of the full-width example on an unstretched page.
-  show heading.where(level: 1): set block(above: 20.35pt, below: 12.6pt)
-  show heading.where(level: 2): set block(above: 18.35pt, below: 11.9pt)
-  v(1.83pt)
   counter(heading).update(0)
   set heading(numbering: "A.1.", supplement: [Appendix])
   body
@@ -41,7 +42,8 @@
 // Follow the ICML example paper's section-based theorem sequence.
 #let statements = thm.amsthmst.with(
   shared: true, within: 1,
-  above: 9.17pt, below: 9.17pt, proof: (above: 18.13pt, below: 12.15pt),
+  above: leading + 8 * tex-pt, below: leading + 8 * tex-pt,
+  proof: (above: leading + 6 * tex-pt, below: leading + 6 * tex-pt),
 )
 
 #let paper(
@@ -56,7 +58,7 @@
   show raw: set text(font: families("mono"))
   // Undo Typst's 0.8 scale for inline code, including code inside footnotes.
   show raw.where(block: false): set text(size: 1.25em)
-  set par(justify: true, leading: 5.18pt, spacing: 11.16pt)
+  set par(justify: true, leading: leading, spacing: paragraph-gap)
   let short = if running-title == none { title } else { running-title }
   set columns(gutter: .25in)
   set page(
@@ -74,9 +76,12 @@
       let start = 55 * (counter(page).get().first() - 1)
       // The review ruler uses normal Times at a pitch of 12 TeX points.
       set text(size: 9.963pt, weight: "regular", fill: rgb("#b3b3b3"))
+      // Keep the fixed number of marks inside a shorter, rotated sheet.
+      let height = if page.flipped { page.width } else { page.height }
+      let pitch = calc.min(12 * tex-pt, (height - 69.95pt - 1in) / 54)
       for i in range(55) {
         let n = str(start + i)
-        place(top + left, dx: 25.55pt, dy: 69.95pt + (12pt * 72 / 72.27) * i, "0" * calc.max(0, 3 - n.len()) + n)
+        place(top + left, dx: 25.55pt, dy: 69.95pt + pitch * i, "0" * calc.max(0, 3 - n.len()) + n)
       }
     } },
   )
@@ -86,57 +91,97 @@
     show regex("^\\([0-9]+\\)$"): set text(font: font)
     it
   }
-  show math.equation.where(block: true): set block(above: 15.9pt, below: 14pt)
+  // Reserve the marker and label separation inside the first-level margin.
+  let item-space = leading + 4 * tex-pt
+  let margin = 2em
+  set list(indent: margin - 1em, body-indent: .5em, spacing: item-space)
+  set enum(indent: margin - 1.25em, body-indent: .5em, spacing: item-space)
+  show selector(list).or(enum): it => block(spacing: paragraph-gap + 8 * tex-pt, it)
+  show math.equation.where(block: true): set block(spacing: 10 * tex-pt)
   set heading(numbering: "1.1.")
   show heading: set text(size: 9.963pt, weight: "bold", hyphenate: false)
   show heading: set par(justify: false)
-  show heading: set block(above: 12.6pt, below: 11.9pt, sticky: true)
-  show heading.where(level: 1): set text(size: 11.955pt)
-  show heading.where(level: 1): set block(above: 19.7pt, below: 12.6pt)
-  // The Times small capitals in the kit use half a TeX point of tracking.
-  show heading.where(level: 3): set text(weight: "regular", tracking: .498pt)
-  show heading.where(level: 3): it => {
-    show regex("[a-z]+"): w => text(size: .8em, upper(w.text))
-    it
-  }
-  set footnote.entry(separator: line(length: 57.6pt, stroke: .4pt))
+  // icml2027.sty: three progressively smaller heading skips.
+  // A 12pt section title sits on a 14pt baseline.
+  let section-leading = (14 - 12 * .68) * tex-pt
+  let section-gap = section-leading + (paragraph-gap - leading) + .12in
+  show heading.where(level: 1): set par(leading: section-leading)
+  // Adjacent headings use the preceding heading's own trailing space.
+  show heading: set par(spacing: paragraph-gap + .08in)
+  show heading: set block(above: auto, below: paragraph-gap + .01in, sticky: true)
+  show heading.where(level: 2): set par(spacing: paragraph-gap + .10in)
+  show heading.where(level: 1): set text(size: 12 * tex-pt)
+  show heading.where(level: 1): set block(above: section-gap, below: paragraph-gap + .02in)
+  show heading.where(level: 3): set text(weight: "regular")
+  show heading.where(level: 3): smallcaps
+  set footnote.entry(separator: line(length: .8in, stroke: .4pt), clearance: 9 * tex-pt, gap: 4 * tex-pt)
   show footnote: set super(typographic: false, size: 6.974pt, baseline: -3.615pt)
   show footnote.entry: set super(typographic: false, size: 5.978pt, baseline: -3.81pt)
   show footnote.entry: set text(size: 8.966pt)
   show footnote.entry: set par(leading: 3.87pt)
-  set figure.caption(separator: [. ])
-  show figure.caption: set text(size: 8.966pt)
-  show figure.caption: it => {
-    if it.numbering == none or it.supplement == none {
-      it
-    } else {
-      [#emph[#it.supplement #counter(figure.where(kind: it.kind)).display(it.numbering).] #it.body]
-    }
+
+  // Keep in-flow spacing outside the artwork. Typst handles all placements,
+  // including parent-scoped floats. Theorem anchors use a separate kind.
+  let visuals = selector(figure.where(kind: image)).or(figure.where(kind: table))
+  let captions = selector(figure.caption.where(kind: image)).or(figure.caption.where(kind: table))
+  show visuals: set figure(gap: .1in)
+  show visuals: set place(clearance: 20 * tex-pt)
+  // Body boxes end at the baseline. Reserve the normal depth here and
+  // leave it in the caption leading so it is counted only once.
+  let body-depth = .2 * 10 * tex-pt
+  let in-text = 12 * tex-pt
+  show visuals: it => {
+    if it.placement == none {
+      block(above: in-text + body-depth, below: in-text + leading, it)
+    } else { it }
   }
-  set figure(gap: 9pt)
-  show figure: set par(spacing: 2.6pt)
-  show figure.where(kind: image): set figure(gap: 2.5pt)
-  show figure.where(kind: image): it => {
-    if it.placement == none { block(above: 40pt, below: 38pt, it) } else { it }
-  }
+  set table(inset: (x: 6 * tex-pt, y: leading / 2))
+  show table: set par(first-line-indent: 0pt, justify: false)
   show figure.where(kind: table): set figure.caption(position: top)
+  show visuals: set figure.caption(separator: [. ])
+  // The caption strut uses a 70/30 split above and below its baseline.
+  let caption-line = 10 * tex-pt
+  show captions: set text(
+    size: 9 * tex-pt,
+    top-edge: .7 * caption-line, bottom-edge: body-depth - .3 * caption-line,
+  )
+  show captions: set par(leading: body-depth, first-line-indent: 0pt, justify: false)
+  show captions: it => layout(region => {
+    let caption = if it.numbering == none or it.supplement == none { it } else {
+      [#emph[#it.supplement #it.counter.display(it.numbering)#it.separator]#it.body]
+    }
+    if measure(caption).width <= region.width {
+      align(center, caption)
+    } else {
+      align(start, block(width: 100%, caption))
+    }
+  })
+
   show ref: set text(fill: rgb("#001473"))
   show cite: set text(fill: rgb("#001473"))
   show link: set text(fill: rgb("#001473"))
 
   let affiliations = authors.map(a => a.affiliation).dedup()
   let marker(aff) = super(str(1 + affiliations.position(a => a == aff)))
-  place(top + center, scope: "parent", float: true, clearance: 26.45pt, block(width: 100%, {
+  // Closing the author list adds partopsep, then .3in before the first column.
+  let title-gap = .3in + (1 + 10 - 12 * .68) * tex-pt
+  place(top + center, scope: "parent", float: true, clearance: title-gap, block(width: 100%, {
     set align(center)
     set par(justify: false, leading: 8.17pt, spacing: 0pt)
     v(5pt)
     rect(width: 100%, height: 1pt, fill: black, stroke: none)
-    v(18.12pt)
+    v(.25in)
     text(size: 14.346pt, weight: "bold", hyphenate: false, title)
-    v(18.75pt)
+    // Text ends on its baseline. Reserve the title descenders before the rule.
+    v(.22in + .2 * 14.4 * tex-pt)
     rect(width: 100%, height: 1pt, fill: black, stroke: none)
-    v(23.2pt)
-    set super(typographic: false, size: 6.974pt, baseline: -3.615pt)
+    if review or authors.len() > 0 { v(.3in) }
+    // Include the raised affiliation mark in the byline's top edge.
+    let rise = 3.615pt
+    let ascender = .68 * 7 * tex-pt + rise
+    set text(top-edge: ascender, bottom-edge: "bounds")
+    set par(leading: 10 * tex-pt - ascender)
+    set super(typographic: false, size: 7 * tex-pt, baseline: -rise)
     if review {
       [*Anonymous Authors*#super[1]]
     } else {
@@ -144,7 +189,7 @@
     }
   }))
   // A float reserves space in column one and grows with the list of affiliations.
-  place(bottom + left, float: true, clearance: 8.3pt, block(width: 100%, {
+  place(bottom + left, float: true, clearance: 9 * tex-pt, block(width: 100%, {
     set text(size: 8.966pt)
     set super(typographic: false, size: 5.978pt, baseline: -3.81pt)
     set par(leading: 3.87pt, spacing: 4.5pt)
@@ -159,7 +204,7 @@
       affiliations.map(a => [#marker(a)#a]).join([. ])
       [. Correspondence to: #contact.name \<#contact.email>.]
     }
-    v(9.35pt)
+    v(9 * tex-pt)
     if review {
       [Preliminary work. Under review by the International Conference on Machine Learning (ICML). Do not distribute.]
     } else {
@@ -167,32 +212,14 @@
         #if volume != none [PMLR #volume, ]2027. Copyright 2027 by the author(s).]
     }
   }))
-  // LaTeX can stretch the two skips around the abstract to fill column one.
-  // On a short draft there may be no second column to balance against.
-  align(center, text(size: 11.955pt, weight: "bold")[#metadata(true) <icml-abstract-head>Abstract])
-  context {
-    let stretch = stretch-abstract
-    if stretch == auto {
-      // A forced break or a large float can leave most of the column empty.
-      // In that case keep the compact layout through the next layout pass.
-      let heads = query(<icml-abstract-head>)
-      let marks = query(<icml-abstract-body>)
-      let compact = query(<icml-compact-abstract>).len() > 0
-      if marks.len() > 0 and heads.len() > 0 {
-        let start = heads.first().location().position()
-        let end = marks.first().location().position()
-        compact = compact or end.page != start.page or end.y - start.y > 54pt
-      }
-      if compact { [#metadata(none) <icml-compact-abstract>] }
-      stretch = not compact and counter(page).final().first() > 1
-    }
-    v(if stretch { 11.81pt } else { .65pt })
-    if stretch { v(1fr) }
-    pad(x: 19.93pt)[#metadata(none) <icml-abstract-body>#abstract]
-    v(if stretch { 29.75pt } else { 10.05pt })
-    if stretch { v(1fr) }
+  // Keep the abstract in normal flow. Stretching is an explicit opt-in.
+  if abstract != none and abstract != [] {
+    let quote-skip = (8 + 1) * tex-pt // topsep + partopsep
+    block(below: paragraph-gap + quote-skip - .12in,
+      align(center, text(size: 12 * tex-pt, weight: "bold")[Abstract]))
+    if stretch-abstract == true { v(1fr) }
+    pad(x: 2em, bottom: quote-skip, abstract)
+    if stretch-abstract == true { v(1fr) }
   }
-  // Approximate the kit’s word spacing in justified Times text.
-  set text(spacing: 94%) if font == "Times New Roman" or font == font-order.serif
   statements(body)
 }

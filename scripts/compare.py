@@ -58,7 +58,8 @@ def pair(label, left, right, dest):
                 page.draw_rect((x, 10, x + width, 40), fill=accent, color=None)
                 page.insert_text((x + 12, 29), f"{label}    /    {engine}", fontname="hebo",
                                  fontsize=12, color=(1, 1, 1))
-                page.insert_text((x + width - 106, 29), f"REVIEW     {index+1:02}  /  {len(doc):02}",
+                current = f"{index + 1:02}" if index < len(doc) else "-"
+                page.insert_text((x + width - 106, 29), f"REVIEW     {current}  /  {len(doc):02}",
                                  fontsize=9, color=(1, 1, 1))
                 rect = pdf.Rect(x, 40, x + width, 40 + height)
                 page.draw_rect(rect, fill=(1, 1, 1), color=None)

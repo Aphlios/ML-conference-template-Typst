@@ -21,13 +21,13 @@
   names
 }
 
+// Typst leading excludes the height of the text box.
+#let tex-pt = 1in / 72.27
+#let leading = (13.6 - 10.95 * .68) * tex-pt
+
 #let appendix(body) = {
   counter(heading).update(0)
   set heading(numbering: "A.1", supplement: [Appendix])
-  // The natural section skips in the LaTeX sample, without page stretching.
-  show heading.where(level: 1, numbering: "A.1"): set block(above: 23.10pt, below: 13.33pt)
-  show heading.where(level: 2, numbering: "A.1"): set block(above: 20.54pt, below: 11.89pt)
-  show heading.where(level: 3, numbering: "A.1"): set block(above: 19.09pt, below: 11.89pt)
   show heading.where(numbering: "A.1"): it => context {
     // Only top-level titles carry the prefix. Keep it out of the reference number.
     let number = counter(heading).display(it.numbering)
@@ -51,13 +51,16 @@
 // Example has its own sequence. Other statements share one counter.
 #let journal-head = thm.plain-style.format-head
 #let journal-style = thm.plain-style + (format-note: journal-head, punctuation: [])
+// The 11pt article class uses topsep + partopsep for a list starting a paragraph.
+#let list-skip = (9 + 3) * tex-pt
+#let statement-gap = leading + list-skip
 #let statements = thm.amsthmst.with(
   shared: true, groups: (example: "example"),
   base-styles: (plain: journal-style, definition: journal-style, remark: journal-style),
-  above: 18.08pt, below: 18.08pt,
+  above: statement-gap, below: statement-gap,
   proof: (
     format-head: journal-head, punctuation: [], head-gap: .383em,
-    above: 18.09pt, below: 34.31pt, qed: box(width: .67em, height: .67em, fill: black),
+    above: leading, below: leading + 13.6 * tex-pt + 2mm, qed: box(width: .67em, height: .67em, fill: black),
   ),
 )
 
@@ -85,7 +88,12 @@
   show raw: set text(font: families("mono"))
   // Cancel the default 0.8em scaling for inline code.
   show raw.where(block: false): set text(size: 1.25em)
-  set par(justify: true, leading: 6.13pt, spacing: 9.13pt, first-line-indent: 16.9pt)
+  // The 11pt article class uses 13.6pt baselines and no extra paragraph skip.
+  set par(justify: true, first-line-indent: 17 * tex-pt, leading: leading, spacing: leading)
+  let item-gap = leading + 4.5 * tex-pt
+  set list(indent: 1.5em, body-indent: .5em, spacing: item-gap)
+  set enum(indent: 1.25em, body-indent: .5em, spacing: item-gap)
+  show selector(list).or(enum): it => block(spacing: leading + 9 * tex-pt, it)
   set page(
     paper: "us-letter", margin: (x: 1.25in, top: 90.8pt, bottom: 89pt),
     header-ascent: 0pt, footer-descent: 0pt,
@@ -125,54 +133,137 @@
     show regex("^\\([0-9]+\\)$"): set text(font: font)
     it
   }
-  show math.equation.where(block: true): set block(above: 19.2pt, below: 18pt)
-  show figure.where(kind: table): set block(above: 27pt, below: 36pt)
-  show figure.where(kind: image): set figure(placement: top)
+  show math.equation.where(block: true): set block(spacing: 11 * tex-pt)
   set heading(numbering: "1.1")
-  show heading: set text(size: 10.91pt, weight: "bold", hyphenate: false)
+  // jmlr2e and the PMLR class add these skips to the normal line gap.
   show heading: set par(justify: false, first-line-indent: 0pt)
-  show heading: set block(above: 16.4pt, below: 14.9pt, sticky: true)
+  // Adjacent headings use the preceding heading's own trailing space.
+  show heading: set par(spacing: leading + .18in)
+  show heading: set block(sticky: true, above: auto, below: leading + .08in)
+  let section-leading = (14 - 12 * .68) * tex-pt
+  show heading.where(level: 1): set par(leading: section-leading)
+  show heading.where(level: 1): set block(above: section-leading + .24in, below: leading + .10in)
+  show heading.where(level: 2): set par(spacing: leading + .20in)
+  show heading: set text(size: 10.91pt, weight: "bold", hyphenate: false)
   show heading.where(level: 1): set text(font: display, size: 11.955pt)
-  show heading.where(level: 1): set block(above: 26.2pt, below: 16.4pt)
   show heading.where(level: 3): set text(font: caps, weight: "regular", features: ("smcp",))
-  show footnote.entry: set text(size: 8.966pt)
-  show figure: set par(spacing: 2pt)
-  set figure.caption(separator: [: ])
-  set figure(gap: 16pt)
-  show bibliography: set par(first-line-indent: 0pt, spacing: 11pt)
+  // natbib adds article's first-level itemsep and parsep between entries.
+  show bibliography: set par(first-line-indent: 0pt, spacing: leading + 9 * tex-pt)
 
-  block(width: 100%, inset: (top: 12.2pt), below: 11.5pt, {
-    set par(justify: false, first-line-indent: 0pt, leading: 8.2pt, spacing: 0pt)
-    align(center, text(font: display, size: 14.346pt, weight: "bold", hyphenate: false, title))
-    v(23.7pt)
-    set par(leading: 5.18pt)
-    if anonymous {
-      strong[Anonymous authors]
+  // The class sets the mark in a 15pt hanging margin.
+  set footnote.entry(separator: line(length: 2.4in, stroke: .4pt),
+    clearance: 10 * tex-pt, gap: 5 * tex-pt, indent: 0pt)
+  show footnote.entry: it => {
+    set text(size: 9 * tex-pt)
+    set par(leading: (11 - 9 * .68) * tex-pt, first-line-indent: 0pt)
+    let loc = it.note.location()
+    let marker = if it.note.numbering == "1" { "1." } else { it.note.numbering }
+    grid(columns: (15 * tex-pt, 1fr),
+      link(loc, counter(footnote).display(at: loc, marker)),
+      it.note.body,
+    )
+  }
+
+  // Scope article's intextsep and textfloatsep to native illustrations and tables.
+  // The outer block leaves the spacing inside any embedded plot untouched.
+  let visuals = selector(figure.where(kind: image)).or(figure.where(kind: table))
+  show visuals: set place(clearance: 20 * tex-pt)
+  // Body boxes end at the baseline. Allow for descenders before the art and leading after it.
+  let in-text = 12 * tex-pt
+  let caption-skip = 10 * tex-pt
+  let image-gap = caption-skip + leading
+  show visuals: it => {
+    // Make per-figure gap overrides visible inside the caption rule.
+    show figure.caption: set figure(gap: it.gap)
+    if it.placement == none {
+      block(above: in-text + .2em, below: in-text + leading, it)
+    } else { it }
+  }
+  // The image caption starts on a fresh baseline after the class's caption skip.
+  show figure.where(kind: image): set figure(gap: image-gap)
+  show figure.where(kind: table): set figure(gap: caption-skip)
+  set table(inset: (x: 6 * tex-pt, y: leading / 2))
+  show table: set par(first-line-indent: 0pt, justify: false)
+  show visuals: set figure.caption(separator: [: ])
+  let captions = selector(figure.caption.where(kind: image)).or(figure.caption.where(kind: table))
+  show captions: set par(first-line-indent: 0pt, justify: true)
+  show captions: it => layout(region => {
+    if measure(it).width <= region.width {
+      align(center, it)
+    } else if it.numbering == none or it.supplement == none {
+      align(start, block(width: 100%, it))
     } else {
-      for (i, a) in authors.enumerate() {
-        if i > 0 { v(12pt) }
-        [*#a.name*#h(1fr)#text(font: caps, size: 9.963pt, features: ("smcp",), a.email)\
-          #text(size: 9.963pt, style: "italic", a.affiliation)]
+      // A native caption starts its own block, so hang the description in a
+      // paragraph using the caption's resolved label, counter and separator.
+      let label = [#it.supplement~#it.counter.display(it.numbering)#it.separator]
+      let width = measure(label + box([])).width
+      let indent = if width < region.width / 2 { width } else { 0pt }
+      // The hanging list's opening replaces the smaller default caption skip.
+      // A custom gap wins. Only bottom captions need the closing list space.
+      let default-gap = if it.kind == image { image-gap } else { caption-skip }
+      let head = if it.position == bottom and figure.gap == default-gap {
+        list-skip - caption-skip
+      } else { 0pt }
+      let tail = if it.position == bottom { list-skip - .2em } else { 0pt }
+      align(start, block(width: 100%, inset: (top: head, bottom: tail),
+        par(justify: true, hanging-indent: indent, label + it.body)))
+    }
+  })
+
+  // The centered title contributes a list skip before the class's aftertitskip.
+  let after-title = list-skip + .1in
+  let before-editor = (13.6 - 10 * .68) * tex-pt + .3in
+  let small-leading = (12 - 6.8) * tex-pt
+  let ex = 4.715 * tex-pt // x-height of the 11pt Computer Modern body
+  let front = block(width: 100%, {
+    block(width: 100%, inset: (top: 12.2pt), below: small-leading + .7 * ex, {
+      set par(justify: false, first-line-indent: 0pt, leading: 8.2pt, spacing: 0pt)
+      align(center, text(font: display, size: 14.346pt, weight: "bold", hyphenate: false, title))
+      if anonymous {
+        v(after-title + leading)
+        strong[Anonymous authors]
+      } else {
+        for (i, a) in authors.enumerate() {
+          // The class ends intermediate author paragraphs in small type.
+          // Closing the author group restores normal line spacing for the last one.
+          let pitch = if i + 1 < authors.len() { 12 * tex-pt } else { 13.6 * tex-pt }
+          let skip = if i == 0 { after-title } else { .08in }
+          v(skip + pitch - 10.95 * .68 * tex-pt)
+          set par(leading: pitch - 10 * .68 * tex-pt)
+          [*#a.name*#h(1fr)#text(font: caps, size: 9.963pt, features: ("smcp",), a.email)\
+            #text(size: 9.963pt, style: "italic", a.affiliation)]
+        }
       }
-    }
-    if not anonymous and editor != none {
-      v(29.9pt)
-      text(size: 9.963pt)[*Editor:* #if review or editor == auto [Unassigned] else [#editor]]
-    }
-    v(28.9pt)
-    align(center, text(font: display, size: 11.955pt, weight: "bold")[Abstract])
+      if not anonymous and editor != none {
+        v(before-editor)
+        text(size: 10 * tex-pt, bottom-edge: "bounds")[*Editor:* #if review or editor == auto [Unassigned] else [#editor]]
+      }
+      if abstract != none and abstract != [] {
+        v(.3in + (13.6 - 12 * .68) * tex-pt)
+        align(center, text(font: display, size: 11.955pt, weight: "bold")[Abstract])
+      }
+    })
+    pad(x: 20 * tex-pt, {
+      set text(size: 9.963pt)
+      set par(leading: small-leading, first-line-indent: 0pt, spacing: small-leading + .25 * ex)
+      abstract
+      if keywords.len() > 0 {
+        parbreak()
+        [*Keywords:* #keywords.join(", ")]
+      }
+    })
   })
-  pad(bottom: 17pt, x: 19.93pt, {
-    set text(size: 9.963pt)
-    set par(leading: 5.18pt, first-line-indent: 0pt)
-    abstract
-    if keywords.len() > 0 {
-      v(.3pt)
-      [*Keywords:* #keywords.join(", ")]
+  context {
+    let margin = page.margin
+    let width = page.width - margin.left.length - margin.right.length
+    let height = page.height - margin.top.length - margin.bottom.length
+    let gap = section-leading + .24in
+    if measure(front, width: width).height + gap <= height {
+      place(top + start, float: true, clearance: gap, front)
+    } else {
+      // Let a long author list or abstract break across pages.
+      front
     }
-  })
-  // Keep first-page floats below the title and abstract. Within this single
-  // column a column break has the effect of a physical page break.
-  show pagebreak: it => colbreak(weak: it.weak)
-  columns(1, statements(body))
+  }
+  statements(body)
 }

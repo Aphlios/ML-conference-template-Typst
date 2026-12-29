@@ -10,8 +10,6 @@ require visible author names.
 The layout was measured against a review PDF compiled with
 [acmart 2.22](https://ctan.org/pkg/acmart). It uses US Letter, 53.8 pt
 side margins, a 23.91 pt gutter and 8.97 pt text on a 10.96 pt baseline.
-The title, anonymous byline and abstract heading start on baselines
-95.6, 119.6 and 140.0 pt from the top for a one-line title without an ID.
 
 The submission ID defaults to `none`. If your track requests an ID, set
 `paper-id: "R-0042"` in `paper.with` using your assigned value. Like
@@ -29,6 +27,25 @@ This unofficial preview omits unassigned publication identifiers and legal
 notices. Check the current call and use the publisher's production sources
 when required.
 
+## Figures and spacing
+
+The layout follows `acmart` 2.22 in `sigconf` mode and its `amsart` base.
+A plain `#figure` stays in the text. Add `placement: top` for a column
+float or `placement: top, scope: "parent"` for a two-column float.
+Typst chooses the column and page. The default in-text separation and
+caption gap are 12 TeX points. Float clearance is 15 TeX points. Override
+`gap` on an individual figure to change the space next to its caption.
+
+Captions use bold type and a colon after the number.
+Table captions go above the table and figure captions below the artwork.
+Short captions are centered and longer captions are justified. Tables use
+5 TeX points of horizontal cell padding. List markers have a 4 TeX point
+gap. Display math uses the regular `amsart` medium skip plus the body leading.
+
+The last page fills in reading order. The legacy `balance` argument is
+accepted for compatibility and has no effect. Use `#colbreak()` for a
+deliberate column break.
+
 ## Appendices
 
 Place the optional appendix after the references in the same PDF. The submission keeps the two-column paper layout. The camera-ready page limit also covers the references and appendix.
@@ -40,7 +57,7 @@ Place the optional appendix after the references in the same PDF. The submission
 = Additional experiments
 ```
 
-Sections and subsections use `A` and `A.1`. Third-level headings such as `=== Case analysis` use `A.1.1` and run into the paragraph. Cite the first section with `@app:proofs` for “Appendix A”.
+Sections and subsections use `A` and `A.1`. Third-level headings such as `=== Case analysis` use `A.1.1`. Text on the next source line shares the heading line in the PDF. Leave a blank line to start a separate paragraph. Cite the first section with `@app:proofs` for “Appendix A”.
 
 ## Automatic font selection
 
@@ -55,7 +72,10 @@ Inline code uses the surrounding point size. The default equation tag uses the b
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
-## Native LaTeX differences
+## Historical LaTeX comparison
+
+These measurements and the linked PDF predate the switch to native column
+flow and class-based spacing. Layouts compiled today can differ.
 
 The two-page review draft of *Memory Limits in Delayed Prediction* was compiled with acmart 2.22 in `sigconf,anonymous,review` mode
 and with Typst 0.15.1 using the TeX fonts above. Values are text
@@ -77,10 +97,6 @@ the two columns differ by 18.3 pt in Typst and 20.4 pt in LaTeX.
 Typst uses 6.97 pt references on a 7.97 pt baseline. The pdfLaTeX kit uses
 Libertine with newtx math. In the TeX Live comparison, Typst uses Libertinus
 Math and sets first-level subscripts at 7.18 pt versus 7.27 pt in pdfLaTeX.
-Line breaks and third-level headings can still differ. On a short final
-page with an empty right column and a heading near the top, the template
-tries to balance the columns automatically. For complex floats
-or manual breaks, set
-`balance: false` in `paper.with` and use `#colbreak()` where needed.
+Line breaks and third-level headings can still differ.
 
 [Side-by-side PDF](../comparison/kdd.pdf) · [LaTeX test source](../comparison/tex/kdd.tex) · [Measurements](../comparison/README.md)

@@ -1,4 +1,7 @@
 // IJCAI 2027. See NOTES.md for the official PDF metadata requirement.
+// Typst leading excludes the text box between the top edge and the baseline.
+#let tex-pt = 1in / 72.27
+#let leading = (11 - 7) * tex-pt
 #let bib-style = read("ijcai.csl", encoding: none)
 
 // The last family in each list ships with Typst. The default searches in order.
@@ -36,7 +39,8 @@
 
 #let statements = thm.amsthmst.with(
   base-styles: (definition: thm.plain-style, remark: thm.plain-style),
-  above: 7.97pt, below: 7.97pt, proof: (above: 10.96pt, below: 10.96pt),
+  above: leading + 4 * tex-pt, below: leading + 4 * tex-pt,
+  proof: (above: leading + 6 * tex-pt, below: leading + 6 * tex-pt),
 )
 
 #let paper(
@@ -57,7 +61,13 @@
   show raw: set text(font: families("mono"))
   // Undo Typst's 0.8 scale for inline code, including code inside footnotes.
   show raw.where(block: false): set text(size: 1.25em)
-  set par(leading: .4em, spacing: .4em, justify: true, first-line-indent: 1em)
+  set par(justify: true, leading: leading, spacing: leading, first-line-indent: 10 * tex-pt)
+  let item-gap = leading + 2 * tex-pt
+  set list(indent: 1.1em, body-indent: .5em, spacing: item-gap)
+  set enum(indent: .75em, body-indent: .5em, spacing: item-gap)
+  show selector(list).or(enum): it => block(spacing: leading + 4 * tex-pt, it)
+  set table(stroke: .4 * tex-pt, inset: (x: 6 * tex-pt, y: leading / 2))
+  show table: set par(first-line-indent: 0pt, justify: false)
   set page(
     paper: "us-letter", columns: 2,
     margin: (x: .75in, top: 57pt, bottom: 1.25in),
@@ -68,46 +78,73 @@
   show heading.where(level: 2): set par(justify: false, first-line-indent: 0pt)
   show heading: set text(weight: "bold", hyphenate: false)
   show heading.where(level: 1): set text(size: 11.955pt)
-  show heading.where(level: 2): set text(size: 10.909pt)
+  show heading.where(level: 2): set text(size: 10.959pt)
   show heading.where(level: 3): set text(size: 9.963pt)
   show heading.where(level: 3): set heading(numbering: none)
-  show heading.where(level: 1): set block(above: 14pt, below: 9.2pt)
-  show heading.where(level: 2): set block(above: 12pt, below: 7pt)
-  show heading.where(level: 3): set block(above: 10pt, below: 5pt)
+  // Keep the body leading and use 14pt and 12pt heading baselines.
+  show heading.where(level: 1): set text(top-edge: 14 * tex-pt - leading)
+  show heading.where(level: 1): set block(above: leading + 10 * tex-pt, below: leading + 4 * tex-pt)
+  // Adjacent headings use the preceding heading's own trailing space.
+  show heading.where(level: 2): set text(top-edge: 12 * tex-pt - leading)
+  show heading.where(level: 2): set par(spacing: leading + 8 * tex-pt)
+  show heading.where(level: 2): set block(above: auto, below: leading + 3 * tex-pt)
+  show heading.where(level: 3): set par(spacing: leading + 6 * tex-pt)
+  show heading.where(level: 3): set block(above: auto, below: leading + 1 * tex-pt)
   show heading: it => block(sticky: true)[
     #if it.numbering != none { counter(heading).display(it.numbering) + h(1em) }#it.body
   ]
   show heading.where(level: 4): set heading(numbering: none)
   show heading.where(level: 4): set text(size: 9.963pt)
-  show heading.where(level: 4): it => [#v(8pt)#it.body#h(1em)]
-  // Keep the outer margins out of charts, legends and other nested blocks.
-  show figure.where(placement: none): it => {
-    v(13pt, weak: true)
-    it
-    v(13pt, weak: true)
+  show heading.where(level: 4): it => [#v(8 * tex-pt, weak: true)#it.body#h(1em)]
+
+  // IJCAI specifies separate column and full-width float clearances.
+  let illustrations = selector(figure.where(kind: image)).or(figure.where(kind: table))
+  let captions = selector(figure.caption.where(kind: image)).or(figure.caption.where(kind: table))
+  show illustrations: set figure(gap: 10 * tex-pt)
+  show illustrations: set place(clearance: 16 * tex-pt)
+  show figure.where(kind: image, scope: "parent"): set place(clearance: 18 * tex-pt)
+  show figure.where(kind: table, scope: "parent"): set place(clearance: 18 * tex-pt)
+  show illustrations: set par.line(numbering: none)
+  show illustrations: set figure.caption(separator: [: ])
+  // Body boxes end at the baseline. Reserve the normal depth here and
+  // leave it in the caption leading so it is counted only once.
+  let body-depth = .2 * 10 * tex-pt
+  let in-text = 12 * tex-pt
+  show illustrations: it => {
+    if it.placement == none {
+      block(above: in-text + body-depth, below: in-text + leading, it)
+    } else { it }
   }
-  show figure: set par.line(numbering: none)
-  show figure.caption: set text(size: 8.966pt)
-  show figure.caption: set par(first-line-indent: 0pt, leading: 3.7pt)
-  // Center single-line captions and justify longer ones.
-  show figure.caption: it => layout(size => {
-    let caption = it
+  // The caption strut uses a 70/30 split above and below its baseline.
+  let caption-line = 10 * tex-pt
+  show captions: set text(
+    size: 9 * tex-pt, weight: "regular", style: "normal",
+    top-edge: .7 * caption-line, bottom-edge: body-depth - .3 * caption-line,
+  )
+  show captions: set par(first-line-indent: 0pt, leading: body-depth)
+  show captions: caption => layout(size => {
     if measure(caption).width > size.width {
-      set par(justify: true, first-line-indent: 0pt)
-      align(left, caption)
+      set par(justify: true)
+      align(start, block(width: 100%, caption))
     } else {
       align(center, caption)
     }
   })
-  set figure(gap: 5pt)
-  show bibliography: set par(leading: 4pt, spacing: 8pt, first-line-indent: 0pt)
-  show footnote.entry: set text(size: 8.966pt)
+
+  show bibliography: set par(leading: leading, spacing: leading + 4 * tex-pt, first-line-indent: 0pt)
+  set footnote.entry(
+    separator: line(length: 60 * tex-pt, stroke: .4 * tex-pt),
+    clearance: 9 * tex-pt, indent: 1em, gap: 3.7 * tex-pt,
+  )
+  show footnote.entry: set text(size: 9 * tex-pt)
+  show footnote.entry: set par(first-line-indent: 0pt, leading: 3.7 * tex-pt)
   set math.equation(numbering: "(1)")
   // Keep equation tags in the body face and preserve reference numbering.
   show math.equation.where(block: true, numbering: "(1)"): it => {
     show regex("^\\([0-9]+\\)$"): set text(font: serif)
     it
   }
+  show math.equation.where(block: true): set block(spacing: 7 * tex-pt)
 
   let byline = {
     set text(size: 11.955pt)
@@ -135,31 +172,37 @@
   }
 
   // Reserve the kit's 2.25-inch title box, expanding it for long lists.
-  place(top + center, scope: "parent", float: true, clearance: 1.6pt, layout(size => {
+  place(top + center, scope: "parent", float: true, clearance: 0pt, layout(size => {
     set align(center)
     set par(spacing: 0pt, first-line-indent: 0pt, justify: false)
     let name = block(width: 100%, text(size: 14.346pt, weight: "bold", title))
     let names = block(width: 100%, byline)
     let occupied = measure(name, width: size.width).height + measure(names, width: size.width).height
-    let height = calc.max(159pt, occupied + 70pt)
+    let height = calc.max(2.25in, occupied + 1in)
     block(width: 100%, height: height)[
-      #v(32.85pt)
+      #v(.5in - 3pt)
       #name
-      #v((height - occupied - 32.85pt) / 3 + if blind { 4.8pt } else { 0pt })
+      #v(.2in)
+      #v(1fr)
       #names
+      #v(.3in)
+      #v(2fr)
     ]
   }))
 
+  let quote-skip = (4 + 1) * tex-pt // topsep + partopsep
+  let ex = 4.5 * tex-pt
   if abstract != none and abstract != [] {
-    align(center, text(size: 11.955pt, weight: "bold")[Abstract])
-    v(7.46pt)
+    // The first baseline shares the column's normal top inset.
+    block(below: .5 * ex + quote-skip + leading,
+      align(center, text(size: 12 * tex-pt, top-edge: 7 * tex-pt, weight: "bold")[Abstract]))
   }
   set par.line(
     numbering: n => move(dx: 1.65pt, text(font: sans, size: 5.978pt, str(n))),
     number-clearance: 11.65pt,
   ) if review
   if abstract != none and abstract != [] {
-    block(inset: (x: 20pt), below: 22.8pt, abstract)
+    block(inset: (x: 2em, bottom: quote-skip), below: ex, abstract)
   }
   statements(body)
 }

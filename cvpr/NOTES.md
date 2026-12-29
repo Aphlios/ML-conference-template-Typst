@@ -7,8 +7,24 @@ Use `typst compile main.typ` for the anonymous draft or `typst compile --input m
 - The review PDF has blue corner labels, a confidentiality notice, line numbers and centered page numbers. **No paper ID is printed**, even if you set `paper-id`. The author proof drops the review marks.
 - Only the named proof includes `keywords` in its PDF metadata. The CVPR layout has no visible keyword list.
 - Replace the example LLM Usage Statement with your own disclosure before the references. The review guidelines require this section even when there was no use. Follow the conference instructions on acknowledgments for the final paper.
-- For the reference check, the official kit was compiled locally. In the one-line-title review sample, the title, anonymous byline and abstract heading baselines agreed within 0.1 PDF point at approximately 116.9, 154.8 and 195.8 points from the top. The type area is 6.875 × 8.875 inches, with a 0.3125-inch gutter.
+- The type area is 6.875 × 8.875 inches, with a 0.3125-inch gutter.
 - Page links after each entry point to the first citation on each cited page. Set `backrefs: false` in `paper.with` to hide these links. Keep the bundled `cvf.csl` paired with the template, as it supplies citation keys to the page-link code.
+
+## Figures and spacing
+
+A plain `#figure` stays in the text. Use `placement: top` for a column float or
+`placement: top, scope: "parent"` to span both columns. Typst handles
+pagination. The 10-point `article` class supplies 12 TeX points around
+in-text illustrations and 20 points between floats and text. The default
+caption gap is 10 TeX points. Set `gap` on an individual figure to change
+that distance.
+
+Following `cvpr.sty` and the kit’s example, 9-point roman captions
+appear above tables and below figures. The label ends in a period. Short
+captions are centered and longer captions are justified. Tables use 6 TeX
+points of horizontal cell padding. Lists use regular line spacing with
+no extra space between items. Display equations use the regular 10-point
+skip. Section headings have the same spacing in the body and appendices.
 
 ## Appendices
 
@@ -31,7 +47,10 @@ Typst 0.15 bundles DejaVu Sans Mono as its only sans-serif family. Use TeX Gyre 
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
-## Native LaTeX differences
+## Historical LaTeX comparison
+
+The measurements and linked PDF below predate the native figure placement
+and spacing changes. Page breaks and line positions may differ in new builds.
 
 The review draft of *Memory Limits in Delayed Prediction* occupies two US Letter pages in both engines using the TeX Live fonts listed above. The reference heading begins about 5.3 points lower on page two in Typst. The line counters end at 101 in Typst and 103 in LaTeX. Typst numbers paragraph lines and uses its own page-breaking rules. Display math, hyphenation and floating figures can shift the rulers. The local CSL approximates the kit's BibTeX output. Capitalization of hyphenated words and formatting of uncommon entry types can differ. The page links assume ordinary, continuously numbered pages.
 

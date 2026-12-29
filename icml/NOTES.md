@@ -8,6 +8,14 @@ The named preview deduplicates affiliation strings. Set `corresponding` to the z
 
 Keep `icml.csl` beside the manuscript. The official kit specifies its own style and Type 1 font workflow. Typst uses embedded OpenType fonts. Check bibliography, float order, line breaks and footnotes when moving the draft to the official source.
 
+## Figures and spacing
+
+The ICML kit leaves 0.1 in between a figure and its caption or a table and its title. Labels are italic with a period. Short captions are centered and longer ones start at the left margin in 9-point type. The 10-point article class restores a 12-point baseline and a 10-point display skip at the start of the document.
+
+The abstract follows the text flow by default. Set `stretch-abstract: true` to share extra column space above and below the abstract. Both `auto` and `false` use natural spacing. Add `scope: "parent"` to a floating figure to span both columns.
+
+A plain `#figure` stays in the text with 12 TeX points of outer spacing. Set `placement: top`, `bottom` or `auto` for a native float with 20 TeX points of clearance. Table titles go above the table. Cells have 6 TeX points of horizontal padding on each side. An explicit `gap` on a figure overrides its caption spacing.
+
 ## Appendices
 
 After the bibliography, use `#show: appendix` to start a new page with one column, as in the ICML example. Use `#show: appendix.with(columns: 2)` to keep two columns. Headings follow `A.`, `A.1.`, `B.` and references such as `@app:proofs` print “Appendix A” for a section labeled `<app:proofs>`. Page numbers and review rulers continue across the break.
@@ -22,13 +30,15 @@ The `paper` show rule selects fonts in the following order. Each list ends with 
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
-## Native LaTeX differences
+## Historical LaTeX comparison
+
+These figures and the linked comparison PDF describe the earlier layout. See the [gallery](../previews/README.md) for the current templates.
 
 The 2027 style loads `times`. The LaTeX sample embeds Nimbus Roman. The TeX Live comparison uses TeX Gyre Termes for text, the gray review ruler and default equation numbers. Latin Modern Math approximates Computer Modern, and TeX Gyre Cursor supplies inline code at the surrounding text size. Third-level headings use scaled capitals with extra tracking to approximate the kit's small caps.
 
 In PDF points, the title is 14.346, the Abstract heading and section headings are 11.955, and the body and review numbers are 9.963. The running title, figure and table captions, and footnotes are 8.966. Author superscripts are 6.974 and the corresponding affiliation markers are 5.978. The review ruler advances by 12 TeX points per line. Font kerning and LaTeX's character expansion can change line breaks, including in the affiliation block.
 
-The two gaps around the abstract share spare space in the first column. With `stretch-abstract: auto`, a one-page draft or an excessive gap after a forced break uses compact spacing. Set it to `false` to keep compact spacing, or `true` to force stretching. The rule above the affiliations is at 654.6 points in both samples. The affiliation block is a bottom float. Its interaction with other footnotes differs from TeX. Author–year citations use an ampersand and the bibliography uses surname-first initials.
+The rule above the affiliations is at 654.6 points in both samples. The affiliation block is a bottom float. Its interaction with other footnotes differs from TeX. Author–year citations use an ampersand and the bibliography uses surname-first initials.
 
 The table gives baseline positions for *Memory Limits in Delayed Prediction* in PDF points from the top of each sheet.
 

@@ -168,6 +168,7 @@ By @thm:duplicate, duplicating the whole image leaves the kite's share unchanged
 
 - `paper` formats the document. Each author record contains a name, affiliation and email. Use `running-title` to shorten long headers where supported.
 - `bib-style` supplies the bibliography style. The starter calls `#bibliography("references.bib", style: bib-style)`.
+- A plain `#figure` stays in the text. Use `placement: top`, `bottom` or `auto` to float it. Set `gap` on an individual figure to adjust the space between the content and its caption.
 {extra}
 ## Theorems and proofs
 

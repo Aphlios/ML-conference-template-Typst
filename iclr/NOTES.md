@@ -2,9 +2,15 @@
 
 Based on the [author guidelines](https://iclr.cc/Conferences/2027/AuthorGuidelines) and the [official style archive](https://media.iclr.cc/Conferences/ICLR2027/iclr-2027-style-files.zip). Use the required LaTeX source for submission.
 
-The first header baseline is at 35.4 PDF points, with a thin rule at 39.15. The 5.5 × 9 in body uses Times and simulated small caps for headings. Review places a fixed 54-line gray ruler in the left margin beginning at 000. This ruler runs independently of the text. The named preview removes the ruler and updates the header.
+The first header baseline is at 35.4 PDF points, with a thin rule at 39.15. The 5.5 × 9 in body uses Times and native small caps for headings. Review places a fixed 54-line gray ruler in the left margin beginning at 000. This ruler runs independently of the text. The named preview removes the ruler and updates the header.
 
 The sample includes unnumbered AI use and reproducibility statements before the references. Replace the disclosure with one that accurately describes the work and consider an ethics statement. Keep `iclr.csl` beside the template. Font metrics, math, bibliography punctuation and page breaks can differ from the conference PDF.
+
+## Figures and spacing
+
+The ICLR kit uses a 10-point caption skip and a 7-point display skip. An image caption starts on a fresh line, so its default Typst `gap` adds the normal leading to the 10 TeX points. Table titles retain a 10-point gap. Short captions are centered. Longer captions use the full line width and justified text. Headings use Typst’s `smallcaps` with the selected font. Word spacing and kerning follow the font and Typst’s paragraph settings.
+
+A plain `#figure` stays in the text with 12 TeX points of outer spacing. Set `placement: top`, `bottom` or `auto` for a native float with 20 TeX points of clearance. Table titles go above the table. Cells have 6 TeX points of horizontal padding on each side. An explicit `gap` on a figure overrides its caption spacing.
 
 ## Appendices
 
@@ -32,9 +38,11 @@ Typst 0.15 bundles DejaVu Sans Mono as its only sans-serif family. Use TeX Gyre 
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
-## Native LaTeX differences
+## Historical LaTeX comparison
 
-The review header and the two levels of small-cap headings use separate size and spacing rules. The test bibliography spells out author names and uses DOI labels. Citation text is black as in the reference PDF. Headings use 80% capitals with 0.025 em of space on either side of each letter, matching the Times virtual font. Kerning across a change of case is approximate. Inline code retains the surrounding point size and default equation tags use the body face. Word spacing approximates TeX sentence spacing. The gray ruler stays fixed when the text reflows.
+These figures and the linked comparison PDF describe the earlier layout. See the [gallery](../previews/README.md) for the current templates.
+
+The review header and the two levels of small-cap headings use separate size and spacing rules. The test bibliography spells out author names and uses DOI labels. Citation text is black as in the reference PDF. Inline code retains the surrounding point size and default equation tags use the body face. The gray ruler stays fixed when the text reflows.
 
 The table gives baseline positions for *Memory Limits in Delayed Prediction* in PDF points from the top of each sheet.
 

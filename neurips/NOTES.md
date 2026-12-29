@@ -30,6 +30,12 @@ Edit the `answers` array at the end of `main.typ`. Entries are ordered pairs of 
 
 The US Letter body is 5.5 × 9 in with 10 TeX point Times and approximately 11 TeX point line spacing. For a one-line title the 4 pt top bar starts at 79.2 PDF points and the title baseline is at 113.0. The abstract is inset by half an inch per side. The footer changes after page one. Differences from LaTeX include line numbering around equations, font metrics, float placement and citation details. The example uses numeric citations.
 
+## Figures and spacing
+
+The NeurIPS style leaves 7 TeX points before an image caption or after a table title. An image caption starts on a fresh text line, so its default Typst `gap` includes the normal leading as well. Short captions are centered and longer captions use the full text width with justified lines. Display equations use a 7-point skip. Review line numbers skip figure and table contents.
+
+A plain `#figure` stays in the text with 12 TeX points of outer spacing. Set `placement: top`, `bottom` or `auto` for a native float with 20 TeX points of clearance. Table titles go above the table. Cells have 6 TeX points of horizontal padding on each side. An explicit `gap` on a figure overrides its caption spacing.
+
 ## Appendices
 
 Place `#show: appendix` once after the references and before the paper checklist. The rule keeps the current page and switches section numbering to letters.
@@ -56,7 +62,9 @@ Typst 0.15 bundles DejaVu Sans Mono as its only sans-serif family. Use TeX Gyre 
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
-## Native LaTeX differences
+## Historical LaTeX comparison
+
+These figures and the linked comparison PDF describe the earlier layout. See the [gallery](../previews/README.md) for the current templates.
 
 The LaTeX sample embeds Nimbus Roman and Nimbus Sans. The TeX Live comparison uses TeX Gyre Termes for prose, TeX Gyre Heros for review numbers and Latin Modern Mono for email and inline code. Latin Modern Math approximates the Computer Modern equation glyphs. The default equation numbers use the text face. Inline code follows the surrounding font size, including inside footnotes.
 

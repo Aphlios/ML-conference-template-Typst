@@ -6,6 +6,22 @@ The template uses 6.5 × 9 in of text on US Letter, bold sans-serif headings and
 
 `review: false` (or `--input mode=final` in the example) shows a named preprint until you supply `publication-date` as a month/year string. Add the public forum URL with `openreview` when assigned. Explicit `preprint: true` suppresses both the publication header and the forum link even when a date is present. Keep `tmlr.csl` with the source. Line wrapping, math and some bibliography fields differ from LaTeX.
 
+## Figures and spacing
+
+A plain `#figure` stays in the text. Set `placement: top` or
+`placement: bottom` to let Typst float it. Use `gap` to override the
+caption gap on one figure. In-flow figures and tables use 12 TeX points
+of surrounding space. Explicit floats use 20 TeX points of clearance.
+Table cells have 6 TeX points of horizontal padding on each side.
+
+The template follows `tmlr.sty` and the instructions in its `main.tex`.
+Image captions start a fresh line after a 10 TeX point skip. Their
+default `gap` includes the normal leading. Table titles sit one line
+above the table. Short captions are centered and longer ones justified.
+The 10pt article class restores its 10 TeX point display skips and 4 TeX
+point list item separation at the start of the document. TMLR reserves
+a three-pica list margin including the marker.
+
 ## Appendices
 
 Place `#show: appendix` once after the references. The rule keeps the current page and switches section numbering to letters.
@@ -34,9 +50,10 @@ Typst 0.15 bundles DejaVu Sans Mono as its only sans-serif family. For proportio
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
-## Native LaTeX differences
+## Historical LaTeX comparison
 
-The gap below a table caption leaves room for descending letters above the first table rule.
+The measurements and linked comparison PDF predate the changes to figure
+placement and spacing. New drafts can have different page and line breaks.
 
 The comparison uses Latin Modern Roman for body text, Latin Modern Sans Bold for the title and headings, and Latin Modern Math for formulas. It matches the black citations, full bibliographic names and DOI labels in the LaTeX sample. The title baseline is within 0.01 PDF points of the native sample. The two systems break lines near display math and set bibliography entries differently. Switching to the bundled fonts may also shift the page breaks.
 

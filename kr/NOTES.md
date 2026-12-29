@@ -15,6 +15,22 @@ The [KR 2026 submission instructions](https://kr.org/KR2026/submission.html) pro
 #proof[This follows from the definition of a strict order.]
 ```
 
+## Figures and spacing
+
+A plain `#figure` stays in the text. Use `placement: top` for a column float or
+`placement: top, scope: "parent"` to span both columns. Typst handles
+pagination. The 10-point `article` class supplies 12 TeX points around
+in-text illustrations and 20 points between floats and text. The default
+caption gap is 10 TeX points. Set `gap` on an individual figure to change
+that distance.
+
+Following `kr.sty` and the kit’s sample, both figure and table
+captions go below their content in 9-point roman type. Short captions are
+centered. Longer captions are justified across the available width. Tables
+use 6 TeX points of horizontal cell padding. The template adds 2 TeX
+points to the line gap between list items and uses the regular 7-point
+skip around display equations.
+
 ## Appendices
 
 Place appendices after the main text and any acknowledgments, before the references. They count toward the page limit. Upload any supplementary material separately.
@@ -40,7 +56,10 @@ Inline code follows the surrounding text size. Equation numbers use the body fac
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
-## Native LaTeX differences
+## Historical LaTeX comparison
+
+The measurements and linked PDF below predate the native figure placement
+and spacing changes. Page breaks and line positions may differ in new builds.
 
 The anonymous draft of *Memory Limits in Delayed Prediction* produced two US Letter pages in pdfLaTeX with `kr.sty` and Typst 0.15.1 with TeX Gyre Termes. Body text uses a 10.96-point baseline interval. Section and subsection numbers use the kit's one-em gap. Third-level headings run into the next paragraph in plain manuscript text. The positions below are PDF points from the top of each page.
 
@@ -55,7 +74,7 @@ The anonymous draft of *Memory Limits in Delayed Prediction* produced two US Let
 | Figure caption | 2 | 105.6 | 112.9 |
 | References | 2 | 481.2 | 481.2 |
 
-The kit uses Nimbus Roman. Fonts, math and TeX's flexible column spacing affect wrapping. The hand-built chart places its caption 7.3 points lower in the sample. Figures normally float to the top, with early illustrations kept below the abstract. Set `placement` on an individual figure to change that.
+The kit uses Nimbus Roman. Fonts, math and TeX's flexible column spacing affect wrapping. The hand-built chart places its caption 7.3 points lower in the sample.
 
 The bundled `references.csl` uses all three names in three-author citations, following the supplied `kr.bst`. Check title capitalization and name delimiters for longer bibliographies. Typst does not emit the publisher's custom PDF template tag. Use the required official source format for publication.
 

@@ -25,6 +25,21 @@ NeurIPS 需另行[添加投稿检查清单](neurips/NOTES.md#required-checklist)
 
 在附录前加 `#show: appendix`，再用 `=` 和 `==` 分节，具体位置见各模板的 `main.typ`。[RLJ](rlj/NOTES.md#appendices)、CVPR 和 ICCV 还支持 `#show: supplementary`。
 
+## 图表与间距
+
+直接用 Typst 的 `#figure` 即可。默认按源码顺序排，当前栏放不下时自然换栏或换页。图注和表题的位置、字号、间距由各模板设置，具体数值见对应的 `NOTES.md`。
+
+```typst
+#figure(image("result.pdf", width: 100%), caption: [实验结果。]) <result>
+#figure(table(columns: 2, [方法], [得分], [A], [92]), caption: [评测得分。])
+```
+
+需要浮动时，给该图加 `placement: top`、`bottom` 或 `auto`。双栏通栏图用 `placement: top, scope: "parent"`。单独调整图注距离用 `gap: 4pt`。要调整后续所有图片的图注距离，在正文里写 `#show figure.where(kind: image): set figure(gap: 4pt)`。Typst 决定断行和分页，页数可能与 LaTeX 不同。
+
+模板按各自的行高换算 TeX 间距。`gap` 控制图片与图注文本框之间的距离，从图片下缘量到图注首行基线时，还要算上文字本身的高度。一级标题后可直接写二级标题，连续标题沿用前一个标题的后距，无需手动加 `#v`。
+
+同一篇扩展稿已用 18 套模板分别排版，见[审稿版合集](previews/papers-review.pdf)和[署名版合集](previews/papers-final.pdf)。点击首页目录中的页码，直接查看每篇的首页、定理或三联图。运行 `python3 scripts/render_papers.py --tex` 可在 `build/papers/` 重新生成合集和各套单独的 PDF。省略 `--tex` 使用内置字体。
+
 ## 定理与证明
 
 各模板随附 [amsthmst](https://github.com/Aphlios/amsthmst) 0.1.0。复制模板时保留 `amsthmst/` 子目录即可，无需另行安装。模板的 `paper` 规则会自动启用排版。在 `paper.typ` 的章节标题后加入以下示例。
@@ -50,6 +65,8 @@ By @thm:sum, adding an even integer preserves evenness.
 这些设置供示例使用。调整样式时，在模板 `lib.typ` 的 `statements` 中调用[公共 API](https://github.com/Aphlios/amsthmst#template-authors)。运行 `python3 scripts/check_theorems.py --builtin` 可检查定理排版。维护者可用 Python 3.11+ 运行 `python3 scripts/sync_amsthmst.py --check /path/to/amsthmst` 核对各模板随附的源码，去掉 `--check` 即可同步。
 
 ## 模板与版本
+
+预览和[新版 LaTeX 同稿对照](previews/LaTeX-Typst-18.pdf)使用当前模板。「对照」链接保留了改用原生间距前的同稿排版，供查阅历史测量结果。
 
 | 模板 | 版本 | PDF 预览 | 详情 |
 | --- | --- | --- | --- |
@@ -77,7 +94,7 @@ By @thm:sum, adding an even integer preserves evenness.
 
 模板会自动选择可用字体，优先级见各目录的 `NOTES.md`。若 Typst 提示缺少字体，可用 `--font-path` 指定字体目录，或用 `--input fonts=builtin` 仅使用内置字体。
 
-安装 Python 3.10 或更高版本、PyMuPDF 和 Typst 后，运行 `python3 scripts/check.py --builtin` 即可检查全部 36 份 PDF。加上 `--appendices` 可同时测试附录和补充材料。已安装 TeX Live 时，可将 `--builtin` 换成 `--tex` 核对嵌入字体。
+安装 Python 3.10 或更高版本、PyMuPDF 和 Typst 后，运行 `python3 scripts/check.py --builtin` 即可检查全部 36 份 PDF。加上 `--appendices` 可同时测试附录和补充材料。已安装 TeX Live 时，可将 `--builtin` 换成 `--tex` 核对嵌入字体。运行 `python3 scripts/check_layout.py` 可检查图表间距、题注、浮动与分页，加 `--tex` 可在 TeX Live 字体下复测。
 
 </details>
 

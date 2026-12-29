@@ -20,13 +20,14 @@
   names
 }
 
+// TeX lengths use 72.27 points per inch. Typst leading excludes the text box.
+#let tex-pt = 1in / 72.27
+#let leading = (10.95 - 6.8) * tex-pt
+#let paragraph-gap = leading + 5.5 * tex-pt
+
 #let appendix(body) = {
   counter(heading).update(0)
   set heading(numbering: "A.1", supplement: [Appendix])
-  // The natural section skips in the LaTeX sample, without page stretching.
-  show heading.where(level: 1, numbering: "A.1"): set block(above: 20.27pt, below: 16.35pt)
-  show heading.where(level: 2, numbering: "A.1"): set block(above: 17.63pt, below: 13.24pt)
-  show heading.where(level: 3, numbering: "A.1"): set block(above: 16.35pt, below: 11.96pt)
   show heading.where(numbering: "A.1"): it => context {
     let prefix = counter(heading).display(it.numbering) + h(1em)
     block(sticky: true, par(hanging-indent: measure(prefix).width, prefix + it.body))
@@ -42,7 +43,8 @@
 )
 
 #let statements = thm.amsthmst.with(
-  above: 8.12pt, below: 8.12pt, proof: (above: 16.59pt, below: 11.11pt),
+  above: leading + 4 * tex-pt, below: leading + 4 * tex-pt,
+  proof: (above: leading + 6 * tex-pt, below: leading + 6 * tex-pt),
 )
 
 #let paper(
@@ -87,7 +89,7 @@
   show raw: set text(font: mono)
   // Undo Typst's 0.8 scale for inline code, including code inside footnotes.
   show raw.where(block: false): set text(size: 1.25em)
-  set par(justify: true, leading: 4.16pt, spacing: 9.63pt)
+  set par(justify: true, leading: leading, spacing: paragraph-gap)
   set math.equation(numbering: "(1)")
   // LaTeX uses the surrounding text face for the tag. Keep the string
   // numbering pattern so references still use Typst's standard trimming.
@@ -95,13 +97,29 @@
     show regex("^\\([0-9]+\\)$"): set text(font: font)
     it
   }
-  show math.equation.where(block: true): set block(above: 3.5pt, below: 8pt)
+  // Reserve the marker and label separation inside the first-level margin.
+  let item-space = leading + 2 * tex-pt
+  let margin = 36 * tex-pt
+  set list(indent: margin - 1em, body-indent: .5em, spacing: item-space)
+  set enum(indent: margin - 1.25em, body-indent: .5em, spacing: item-space)
+  show selector(list).or(enum): it => block(spacing: paragraph-gap + 4 * tex-pt, it)
+  show math.equation.where(block: true): set block(spacing: 7 * tex-pt)
   set heading(numbering: "1.1")
   show heading: set text(size: 9.963pt, hyphenate: false, weight: "bold")
   show heading: set par(justify: false)
-  show heading: set block(above: 16.4pt, below: 13.25pt, sticky: true)
-  show heading.where(level: 1): set text(size: 11.955pt)
-  show heading.where(level: 1): set block(above: 20pt, below: 16.4pt)
+  // The section skips are specified in Times x-heights (0.45em at 10pt).
+  let ex = 4.5 * tex-pt
+  // A 12pt section title sits on a 14pt baseline.
+  let section-leading = (14 - 12 * .68) * tex-pt
+  let section-gap = section-leading + (paragraph-gap - leading) + 2 * ex
+  show heading.where(level: 1): set par(leading: section-leading)
+  // Adjacent headings use the preceding heading's own trailing space.
+  show heading: set par(spacing: paragraph-gap + 1.5 * ex)
+  show heading: set block(above: auto, below: paragraph-gap + .5 * ex, sticky: true)
+  show heading.where(level: 2): set par(spacing: paragraph-gap + 1.8 * ex)
+  show heading.where(level: 2): set block(below: paragraph-gap + .8 * ex)
+  show heading.where(level: 1): set text(size: 12 * tex-pt)
+  show heading.where(level: 1): set block(above: section-gap, below: paragraph-gap + 1.5 * ex)
   show heading: it => block(sticky: true, {
     if it.numbering != none {
       counter(heading).display(it.numbering)
@@ -109,54 +127,99 @@
     }
     it.body
   })
-  set figure(gap: 9pt)
-  show figure.where(kind: image): set figure(gap: 4pt)
-  show table: set text(top-edge: .51em)
-  show figure.where(kind: table): set block(above: 13pt, below: 11pt)
-  // lineno skips the contents of floats, including their captions.
-  show figure: set par.line(numbering: none)
-  show figure: set par(spacing: 2pt)
-  set figure.caption(separator: [: ])
+
+  // Keep in-flow spacing outside the artwork. Typst handles all placements,
+  // including parent-scoped floats. Theorem anchors use a separate kind.
+  let visuals = selector(figure.where(kind: image)).or(figure.where(kind: table))
+  let captions = selector(figure.caption.where(kind: image)).or(figure.caption.where(kind: table))
+  // The image caption starts on a fresh baseline after the class's caption skip.
+  show figure.where(kind: image): set figure(gap: 7 * tex-pt + leading)
+  show figure.where(kind: table): set figure(gap: 7 * tex-pt)
+  show visuals: set place(clearance: 20 * tex-pt)
+  // Body boxes end at the baseline. Allow for descenders before the art and leading after it.
+  let in-text = 12 * tex-pt
+  show visuals: it => {
+    if it.placement == none {
+      block(above: in-text + .2em, below: in-text + leading, it)
+    } else { it }
+  }
+  set table(inset: (x: 6 * tex-pt, y: leading / 2))
+  show table: set par(first-line-indent: 0pt, justify: false)
   show figure.where(kind: table): set figure.caption(position: top)
-  set footnote.entry(separator: line(length: 144pt, stroke: .4pt))
+  show visuals: set par.line(numbering: none)
+  show visuals: set figure.caption(separator: [: ])
+  show captions: set par(first-line-indent: 0pt, justify: true)
+  show captions: it => layout(region => {
+    if measure(it).width <= region.width {
+      align(center, it)
+    } else {
+      align(start, block(width: 100%, it))
+    }
+  })
+
+  set footnote.entry(separator: line(length: 144 * tex-pt, stroke: .4pt), clearance: 9 * tex-pt, gap: 4 * tex-pt)
   show footnote: set super(typographic: false, size: 6.974pt, baseline: -3.615pt)
   show footnote.entry: set super(typographic: false, size: 5.978pt, baseline: -2.81pt)
   show footnote.entry: set text(size: 7.970pt)
   show footnote.entry: set par(leading: 4.04pt)
   show bibliography: set text(size: 8.966pt)
-  show bibliography: set par(leading: 3.87pt, spacing: 11.8pt)
+  show bibliography: set par(leading: (10 - 9 * .68) * tex-pt, spacing: paragraph-gap)
 
-  // The title rules sit at 79.2 and 132.4 pt for a single-line title.
-  block(width: 100%, inset: (top: 7.2pt), below: 16.8pt, {
-    set align(center)
-    set par(justify: false, leading: 8.2pt, spacing: 0pt)
-    rect(width: 100%, height: 4pt, fill: black, stroke: none)
-    v(18.1pt)
-    text(size: 17.215pt, weight: "bold", hyphenate: false, title)
-    v(18.9pt)
-    rect(width: 100%, height: 1pt, fill: black, stroke: none)
-    v(29.1pt)
-    set par(leading: 4.18pt)
-    if anonymous {
-      [*Anonymous Author(s)* \ Affiliation \ Address \ #text(font: mono)[email]]
-    } else if authors.len() > 0 {
-      grid(columns: (1fr,) * calc.min(2, authors.len()), gutter: 10pt,
-        ..authors.map(a => [
-          *#a.name* \ #a.affiliation
-          #if "address" in a { linebreak() + a.address }
-          #if a.email != "" { linebreak() + text(font: mono, a.email) }
-        ]))
-    }
-    v(33pt)
-    text(weight: "bold", size: 11.955pt)[Abstract]
-  })
   set par.line(
     numbering: n => text(font: sans, size: 5.978pt, weight: "regular", str(n)),
     number-margin: left, number-align: right, number-clearance: 9.963pt,
   ) if submission
-  pad(bottom: 15.6pt, x: 36pt, abstract)
-  // Keep first-page floats below the title and abstract. Within this single
-  // column a column break has the effect of a physical page break.
-  show pagebreak: it => colbreak(weak: it.weak)
-  columns(1, statements(body))
+  // Put the title before any top figures, leaving page styles and breaks
+  // in the manuscript under the author's control.
+  let quote-skip = (4 + 1) * tex-pt // topsep + partopsep
+  let has-abstract = abstract != none and abstract != []
+  let front = block(width: 100%, {
+    // Title rules and author strut from the NeurIPS title box.
+    block(width: 100%, inset: (top: .1in), below: paragraph-gap + quote-skip + .5 * ex, {
+      set align(center)
+      set par.line(numbering: none)
+      set par(justify: false, leading: 8.2pt, spacing: 0pt)
+      rect(width: 100%, height: 4 * tex-pt, fill: black, stroke: none)
+      v(.25in)
+      text(size: 17.215pt, weight: "bold", hyphenate: false, title)
+      // Text ends on its baseline. Reserve the title descenders before the rule.
+      let parskip = paragraph-gap - leading
+      v(.29in - parskip + .2 * 17.28 * tex-pt)
+      rect(width: 100%, height: 1 * tex-pt, fill: black, stroke: none)
+      if anonymous or authors.len() > 0 {
+        // The first author baseline includes the kit's 24pt tabular strut.
+        v(.09in + parskip + (24 - 6.8) * tex-pt)
+      }
+      set par(leading: 4.18pt)
+      if anonymous {
+        [*Anonymous Author(s)* \ Affiliation \ Address \ #text(font: mono)[email]]
+      } else if authors.len() > 0 {
+        grid(columns: (1fr,) * calc.min(2, authors.len()), gutter: 10pt,
+          ..authors.map(a => [
+            *#a.name* \ #a.affiliation
+            #if "address" in a { linebreak() + a.address }
+            #if a.email != "" { linebreak() + text(font: mono, a.email) }
+          ]))
+      }
+      if has-abstract {
+        v(.3in + .075in + parskip)
+        text(weight: "bold", size: 11.955pt)[Abstract]
+      }
+    })
+    if has-abstract {
+      pad(x: 36pt, bottom: quote-skip, abstract)
+    }
+  })
+  context {
+    let margin = page.margin
+    let width = page.width - margin.left.length - margin.right.length
+    let height = page.height - margin.top.length - margin.bottom.length
+    if measure(front, width: width).height + section-gap <= height {
+      place(top + start, float: true, clearance: section-gap, front)
+    } else {
+      // Let a long author list or abstract break across pages.
+      front
+    }
+  }
+  statements(body)
 }

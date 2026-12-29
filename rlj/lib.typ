@@ -30,16 +30,17 @@
   names
 }
 
+// Typst leading excludes the height of the text box.
+#let tex-pt = 1in / 72.27
+#let leading = (12 - 10 * .68) * tex-pt
+#let paragraph-gap = leading + 6 * tex-pt
+
 // Like \appendix in article.cls, change only the section counter and its format.
 #let appendix(body) = {
   counter(heading).update(0)
   set heading(numbering: "A.1", supplement: [Appendix])
-  // Natural section skips in rlj.sty, independent of page stretching.
-  show heading.where(level: 1, numbering: "A.1"): set block(above: 20.76pt, below: 17.88pt)
-  show heading.where(level: 2, numbering: "A.1"): set block(above: 19.23pt, below: 14.75pt)
-  show heading.where(level: 3, numbering: "A.1"): set block(above: 17.88pt, below: 13.40pt)
   show heading.where(numbering: "A.1"): it => context {
-    let prefix = text(tracking: 0pt, counter(heading).display(it.numbering)) + h(1em)
+    let prefix = counter(heading).display(it.numbering) + h(1em)
     block(sticky: true, par(hanging-indent: measure(prefix).width, prefix + it.body))
   }
   body
@@ -49,14 +50,13 @@
 // section, equation, page or review line numbers.
 #let supplementary(body) = {
   pagebreak(weak: true)
-  block(width: 100%, breakable: false, sticky: true, below: 11.35pt, inset: (top: .116pt), {
+  block(width: 100%, breakable: false, sticky: true, below: paragraph-gap, {
     set align(center)
-    set text(spacing: 100%, tracking: 0pt)
     set par(spacing: 0pt, justify: false)
     text(size: 17.215pt, weight: "bold")[Supplementary Materials]
-    v(8.02pt)
+    v(leading + 1mm)
     emph[The following content was not necessarily subject to peer review.]
-    v(9.54pt)
+    v(leading + 4 * tex-pt)
     box(width: 100%, height: 0pt, line(length: 100%, stroke: .4pt))
   })
   body
@@ -69,13 +69,14 @@
   proof, qedhere, qed-square, new-theorem,
 )
 
-#let compact(head) = text(spacing: 100%, tracking: 0pt, weight: "bold", style: "normal", head)
+#let compact = thm.plain-style.format-head
 #let tight = (
   plain: thm.plain-style + (format-head: compact),
   definition: thm.definition-style + (format-head: compact),
 )
 #let statements = thm.amsthmst.with(
-  above: 9.17pt, below: 9.17pt, proof: (above: 19.13pt, below: 13.15pt),
+  above: leading + 8 * tex-pt, below: leading + 8 * tex-pt,
+  proof: (above: leading + 6 * tex-pt, below: leading + 6 * tex-pt),
   base-styles: tight,
 )
 
@@ -94,7 +95,7 @@
   show raw: set text(font: mono)
   // Match inline \texttt at the surrounding size, undoing Typst's 80% scaling.
   show raw.where(block: false): set text(size: 1.25em)
-  set par(justify: true, leading: 5.18pt, spacing: 11.16pt)
+  set par(justify: true, leading: leading, spacing: paragraph-gap)
   let short = if running-title == none { title } else { running-title }
   let warning = [In submission – Do not distribute]
   let header(content) = {
@@ -139,20 +140,35 @@
   show cite: set text(fill: rgb("#0000b3"))
   show ref: set text(fill: rgb("#0000b3"))
   show link: set text(fill: rgb("#0000b3"))
+  // The enumitem settings in rlj.sty combine 6pt parsep with -2pt itemsep.
+  let item-gap = leading + 4 * tex-pt
+  set list(indent: 0pt, body-indent: .5em, spacing: item-gap)
+  set enum(indent: 0pt, body-indent: .5em, spacing: item-gap)
+  show selector(list).or(enum): it => block(spacing: paragraph-gap, it)
   set math.equation(numbering: "(1)")
   // TeX uses the surrounding text face for the equation tag.
   show math.equation.where(block: true, numbering: "(1)"): it => {
     show regex("^\\([0-9]+\\)$"): set text(font: font)
     it
   }
-  show math.equation.where(block: true): set block(above: 10pt, below: 13pt)
+  show math.equation.where(block: true): set block(spacing: 10 * tex-pt)
   show cite: set text(hyphenate: false)
   set heading(numbering: "1.1")
   show heading: set text(size: 9.963pt, weight: "bold", hyphenate: false)
   show heading: set par(justify: false)
-  show heading: set block(above: 18.7pt, below: 15.25pt, sticky: true)
+  // The kit expresses section skips in the body font's x-height.
+  let ex = 4.5 * tex-pt
+  // A 12pt section title sits on a 14pt baseline.
+  let section-leading = (14 - 12 * .68) * tex-pt
+  let section-gap = section-leading + (paragraph-gap - leading) + 2 * ex
+  show heading.where(level: 1): set par(leading: section-leading)
+  // Adjacent headings use the preceding heading's own trailing space.
+  show heading: set par(spacing: paragraph-gap + 1.5 * ex)
+  show heading: set block(sticky: true, above: auto, below: paragraph-gap + .5 * ex)
   show heading.where(level: 1): set text(size: 11.955pt)
-  show heading.where(level: 1): set block(above: 22.1pt, below: 18.7pt)
+  show heading.where(level: 1): set block(above: section-gap, below: paragraph-gap + 1.5 * ex)
+  show heading.where(level: 2): set par(spacing: paragraph-gap + 1.8 * ex)
+  show heading.where(level: 2): set block(below: paragraph-gap + .8 * ex)
   show heading: it => block(sticky: true, {
     if it.numbering != none {
       counter(heading).display(it.numbering)
@@ -160,46 +176,91 @@
     }
     it.body
   })
-  set footnote.entry(separator: line(length: 144pt, stroke: .4pt))
-  show footnote.entry: set text(size: 8pt)
-  // lineno skips the contents of floats, including their captions.
-  show figure: set par.line(numbering: none)
-  show figure: set par(spacing: 2pt)
-  set figure.caption(separator: [: ])
-  set figure(gap: 10pt)
-  show figure.where(kind: table): set block(above: 17pt, below: 15pt)
-  show table: set text(top-edge: 0.6em)
-  show figure.where(kind: table): set figure(gap: 13.3pt)
+
+  set footnote.entry(separator: line(length: 2in, stroke: .4pt), clearance: 9 * tex-pt, gap: 4 * tex-pt)
+  show footnote.entry: set text(size: 8 * tex-pt)
+  show footnote.entry: set par(leading: (9.5 - 8 * .68) * tex-pt, spacing: 4 * tex-pt)
+
+  // Scope article's intextsep and textfloatsep to native illustrations and tables.
+  // The outer block leaves the spacing inside any embedded plot untouched.
+  let visuals = selector(figure.where(kind: image)).or(figure.where(kind: table))
+  show visuals: set place(clearance: 20 * tex-pt)
+  // Body boxes end at the baseline. Reserve the normal depth here and
+  // leave it in the caption leading so it is counted only once.
+  let body-depth = .2 * 10 * tex-pt
+  let in-text = 12 * tex-pt
+  show visuals: it => {
+    if it.placement == none {
+      block(above: in-text + body-depth, below: in-text + leading, it)
+    } else { it }
+  }
+  show visuals: set par.line(numbering: none)
+  // The kit loads subcaption with the article class's default caption skip.
+  show visuals: set figure(gap: 10 * tex-pt)
+  set table(inset: (x: 6 * tex-pt, y: leading / 2))
+  show table: set par(first-line-indent: 0pt, justify: false)
   show figure.where(kind: table): set figure.caption(position: top)
-  block(width: 100%, inset: (top: 16.9pt), below: 16.2pt, {
-    set par(justify: false, leading: 8.2pt, spacing: 0pt)
-    text(size: 17.215pt, weight: "bold", hyphenate: false, title)
-    set par(leading: 5.18pt)
-    if review {
-      v(29.1pt)
-      [*Anonymous authors* \ Paper under double-blind review]
+  show visuals: set figure.caption(separator: [: ])
+  let captions = selector(figure.caption.where(kind: image)).or(figure.caption.where(kind: table))
+  // The caption strut uses a 70/30 split above and below its baseline.
+  let caption-line = 12 * tex-pt
+  show captions: set text(top-edge: .7 * caption-line, bottom-edge: body-depth - .3 * caption-line)
+  show captions: set par(leading: body-depth, first-line-indent: 0pt, justify: true)
+  show captions: it => layout(region => {
+    if measure(it).width <= region.width {
+      align(center, it)
     } else {
-      v(20pt)
-      let institutions = authors.map(a => a.affiliation).dedup()
-      let mark(a) = super(str(1 + institutions.position(i => i == a)))
-      text(size: 11.955pt, authors.map(a => [*#a.name*#mark(a.affiliation)]).join([, ]))
-      v(6pt)
-      text(font: mono, size: 9.963pt, authors.map(a => a.email).join(", "))
-      v(12pt)
-      institutions.map(a => [#mark(a)#a]).join(linebreak())
+      align(start, block(width: 100%, it))
     }
-    v(41pt)
-    align(center, text(size: 11.955pt, weight: "bold")[Abstract])
   })
+
   set par.line(
     numbering: n => text(font: sans, size: 8.966pt, fill: rgb("#7f7f7f"), weight: "regular", str(n)),
     number-margin: left, number-align: right, number-clearance: 10.96pt,
   ) if review
-  pad(bottom: 22.5pt, x: 24.9pt, abstract)
-  // Keep first-page floats below the title and abstract. Within this single
-  // column a column break has the effect of a physical page break.
-  show pagebreak: it => colbreak(weak: it.weak)
-  // Allow for the wider sentence spaces in TeX prose.
-  set text(spacing: 110%, tracking: .0035em) if font == "Times New Roman" or font == font-order.serif
-  columns(1, statements(body))
+  // Put the title before any top figures, leaving page styles and breaks
+  // in the manuscript under the author's control.
+  let quote-skip = (8 + 2) * tex-pt // topsep + partopsep
+  let has-abstract = abstract != none and abstract != []
+  let front = block(width: 100%, {
+    block(width: 100%, inset: (top: .15in + 6 * tex-pt), below: paragraph-gap + quote-skip - 1.5 * ex, {
+      set par.line(numbering: none)
+      set par(justify: false, leading: 8.2pt, spacing: 0pt)
+      text(size: 17.215pt, weight: "bold", hyphenate: false, title)
+      set par(leading: 5.18pt)
+      if review {
+        v(.25in + paragraph-gap)
+        [*Anonymous authors* \ Paper under double-blind review]
+      } else {
+        v(.2in + 6 * tex-pt)
+        let institutions = authors.map(a => a.affiliation).dedup()
+        let mark(a) = super(str(1 + institutions.position(i => i == a)))
+        text(size: 11.955pt, authors.map(a => [*#a.name*#mark(a.affiliation)]).join([, ]))
+        v(paragraph-gap - .06in)
+        text(font: mono, size: 9.963pt, authors.map(a => a.email).join(", "))
+        v(leading + .1in)
+        institutions.map(a => [#mark(a)#a]).join(linebreak())
+      }
+      if has-abstract {
+        // The anonymous byline ends with an extra line break in rlj.sty.
+        v(.3in + .05in + (12 - 12 * .68) * tex-pt + if review { 12 * tex-pt } else { 0pt })
+        align(center, text(size: 11.955pt, weight: "bold")[Abstract])
+      }
+    })
+    if has-abstract {
+      pad(x: 24.9pt, bottom: quote-skip, abstract)
+    }
+  })
+  context {
+    let margin = page.margin
+    let width = page.width - margin.left.length - margin.right.length
+    let height = page.height - margin.top.length - margin.bottom.length
+    if measure(front, width: width).height + section-gap <= height {
+      place(top + start, float: true, clearance: section-gap, front)
+    } else {
+      // Let a long author list or abstract break across pages.
+      front
+    }
+  }
+  statements(body)
 }

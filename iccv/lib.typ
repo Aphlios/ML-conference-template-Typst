@@ -1,4 +1,7 @@
 // ICCV 2025. Dimensions in PDF points unless an inch unit is explicit.
+// Typst leading excludes the text box between the top edge and the baseline.
+#let tex-pt = 1in / 72.27
+#let leading = (12 - 7) * tex-pt
 #let bib-style = read("cvf.csl", encoding: none)
 #let link-color = rgb("#367dbd")
 #let review-color = rgb("#8080ff")
@@ -22,10 +25,17 @@
   names
 }
 
-// Natural heading skips in the kit, before two-column page stretching.
+// Use the same heading skips for the main text, appendices and supplement.
 #let backmatter(body) = {
-  show heading.where(level: 1): set block(above: 15.54pt, below: 11.95pt)
-  show heading.where(level: 2): set block(above: 12.26pt, below: 9.96pt)
+  // Keep the body leading and use 14pt and 12pt heading baselines.
+  show heading.where(level: 1): set text(top-edge: 14 * tex-pt - leading)
+  show heading.where(level: 1): set block(above: leading + 10 * tex-pt, below: leading + 7 * tex-pt)
+  // Adjacent headings use the preceding heading's own trailing space.
+  show heading.where(level: 2): set text(top-edge: 12 * tex-pt - leading)
+  show heading.where(level: 2): set par(spacing: leading + 8 * tex-pt)
+  show heading.where(level: 2): set block(above: auto, below: leading + 5 * tex-pt)
+  show heading.where(level: 3): set par(spacing: leading + 6 * tex-pt)
+  show heading.where(level: 3): set block(above: auto, below: leading + 3 * tex-pt)
   body
 }
 
@@ -38,14 +48,14 @@
 // The kit's supplementary title spans both columns without a byline.
 #let supplementary(body) = {
   pagebreak(weak: true)
-  place(top + center, scope: "parent", float: true, clearance: 19.05pt, block(width: 100%)[
+  let size = 14.4 * tex-pt
+  place(top + center, scope: "parent", float: true, clearance: size + leading, block(width: 100%)[
     #set align(center)
-    #set par(justify: false, first-line-indent: 0pt, leading: 7.89pt)
+    #set par(justify: false, first-line-indent: 0pt, leading: 18 * tex-pt - .7 * size)
     #set par.line(numbering: none)
-    #set text(size: 14.346pt, spacing: 100%, tracking: 0pt, kerning: true)
-    #v(-3.16pt)
+    #set text(size: size)
     #context text(weight: "bold", document.title)
-    #v(7.89pt)
+    #v(.5em)
     Supplementary Material
   ])
   backmatter(body)
@@ -58,13 +68,14 @@
   proof, qedhere, qed-square, new-theorem,
 )
 
-#let compact(head) = text(spacing: 100%, tracking: 0pt, weight: "bold", style: "normal", head)
+#let compact = thm.plain-style.format-head
 #let tight = (
   plain: thm.plain-style + (format-head: compact),
   definition: thm.definition-style + (format-head: compact),
 )
 #let statements = thm.amsthmst.with(
-  above: 12.95pt, below: 12.95pt, proof: (above: 12.95pt, below: 12.95pt),
+  above: leading + 8 * tex-pt, below: leading + 8 * tex-pt,
+  proof: (above: leading + 6 * tex-pt, below: leading + 6 * tex-pt),
   base-styles: tight,
 )
 
@@ -88,7 +99,12 @@
   // Undo Typst's 0.8 scale for inline code, including code inside footnotes.
   show raw.where(block: false): set text(size: 1.25em)
   set text(overhang: false)
-  set par(leading: .5em, spacing: .5em, justify: true, first-line-indent: 12pt)
+  set par(justify: true, leading: leading, spacing: leading, first-line-indent: 12 * tex-pt)
+  // CVF uses compact lists with the marker at the left margin.
+  set list(indent: 0pt, body-indent: .5em, spacing: leading)
+  set enum(indent: 0pt, body-indent: .5em, spacing: leading)
+  set table(stroke: .4 * tex-pt, inset: (x: 6 * tex-pt, y: leading / 2))
+  show table: set par(first-line-indent: 0pt, justify: false)
   set columns(gutter: .3125in)
   let marks = {
     set text(font: sans, fill: review-color, size: 8.966pt)
@@ -113,39 +129,46 @@
   show heading.where(level: 1): set text(size: 11.955pt)
   show heading.where(level: 2): set text(size: 10.959pt)
   show heading.where(level: 3): set text(size: 9.963pt)
-  show heading.where(level: 1): set block(above: 15.75pt, below: 12.05pt)
-  show heading.where(level: 2): set block(above: 13pt, below: 10pt)
-  show heading.where(level: 3): set block(above: 11pt, below: 8pt)
   show heading: it => block(sticky: true)[
     #if it.numbering != none { counter(heading).display(it.numbering) + h(.25em) }#it.body
   ]
   show link: set text(fill: link-color)
   show ref: set text(fill: link-color)
   show cite: set text(fill: link-color)
-  // Keep the outer margins out of charts, legends and other nested blocks.
-  show figure.where(placement: none): it => {
-    v(if it.kind == table { 20.8pt } else { 12pt }, weak: true)
-    it
-    v(if it.kind == image { 19pt } else { 12pt }, weak: true)
+
+  // Article defaults from size10.clo and the caption package.
+  let illustrations = selector(figure.where(kind: image)).or(figure.where(kind: table))
+  let captions = selector(figure.caption.where(kind: image)).or(figure.caption.where(kind: table))
+  show illustrations: set figure(gap: 10 * tex-pt)
+  show illustrations: set place(clearance: 20 * tex-pt)
+  show illustrations: set par.line(numbering: none)
+  show figure.where(kind: table): set figure.caption(position: top)
+  show illustrations: set figure.caption(separator: [. ])
+  // Body boxes end at the baseline. Reserve the normal depth here and
+  // leave it in the caption leading so it is counted only once.
+  let body-depth = .2 * 10 * tex-pt
+  let in-text = 12 * tex-pt
+  show illustrations: it => {
+    if it.placement == none {
+      block(above: in-text + body-depth, below: in-text + leading, it)
+    } else { it }
   }
-  show figure: set par.line(numbering: none)
-  show figure.caption: set text(size: 8.966pt)
-  show figure.caption: set par(first-line-indent: 0pt, leading: 4.7pt)
-  set figure.caption(separator: [. ])
-  // Center single-line captions and justify longer ones.
-  show figure.caption: it => layout(size => {
-    let caption = it
+  // The caption strut uses a 70/30 split above and below its baseline.
+  let caption-line = 11 * tex-pt
+  show captions: set text(
+    size: 9 * tex-pt, weight: "regular", style: "normal",
+    top-edge: .7 * caption-line, bottom-edge: body-depth - .3 * caption-line,
+  )
+  show captions: set par(first-line-indent: 0pt, leading: body-depth)
+  show captions: caption => layout(size => {
     if measure(caption).width > size.width {
-      set par(justify: true, first-line-indent: 0pt)
-      align(left, caption)
+      set par(justify: true)
+      align(start, block(width: 100%, caption))
     } else {
       align(center, caption)
     }
   })
-  set figure(gap: 10pt)
-  show table: set text(top-edge: 0.6em)
-  show figure.where(kind: table): set figure(gap: 13pt)
-  show figure.where(kind: table): set figure.caption(position: top)
+
   // The local CSL appends a key marker to each entry. Both @key and
   // explicit #cite calls produce cite locations. Link once per printed page.
   show bibliography: it => {
@@ -165,32 +188,37 @@
     }
     it
   }
-  show bibliography: set text(size: 8.966pt)
-  show bibliography: set par(leading: 4.7pt, spacing: 5.7pt, first-line-indent: 0pt)
-  show footnote.entry: set text(size: 7.970pt)
+  let bib-leading = (11 - 9 * .7) * tex-pt
+  show bibliography: set text(size: 9 * tex-pt)
+  show bibliography: set par(leading: bib-leading, spacing: bib-leading + 1 * tex-pt, first-line-indent: 0pt)
+  set footnote.entry(
+    separator: line(length: 40%, stroke: .4 * tex-pt),
+    clearance: 9 * tex-pt, indent: 1em, gap: 3.9 * tex-pt,
+  )
+  show footnote.entry: set text(size: 8 * tex-pt)
+  show footnote.entry: set par(first-line-indent: 0pt, leading: 3.9 * tex-pt)
   set math.equation(numbering: "(1)")
   // Keep equation tags in the body face and preserve reference numbering.
   show math.equation.where(block: true, numbering: "(1)"): it => {
     show regex("^\\([0-9]+\\)$"): set text(font: serif)
     it
   }
-  show math.equation.where(block: true): set block(above: 12pt, below: 13pt)
-  show figure.where(kind: image): set figure(gap: 6pt)
-  show figure.where(kind: image): set par(spacing: 2.1pt)
+  show math.equation.where(block: true): set block(spacing: 10 * tex-pt)
 
-  place(top + center, scope: "parent", float: true, clearance: 32.78pt, block(width: 100%)[
+  place(top + center, scope: "parent", float: true, clearance: 33 * tex-pt, block(width: 100%)[
     #set align(center)
     #set par(justify: false, first-line-indent: 0pt, leading: 6.9pt)
-    #v(31.85pt)
+    #v(.375in + leading)
     #text(size: 14.346pt, weight: "bold", title)
-    #v(22.3pt)
-    #set text(size: 11.955pt)
+    #let author-leading = (14 - 12 * .7) * tex-pt
+    #set par(leading: author-leading, spacing: author-leading)
+    #if review or authors.len() > 0 { v(24 * tex-pt) }
+    #set text(size: 12 * tex-pt)
     #if review {
       [Anonymous ICCV submission]
-      v(14.5pt)
+      v((14 + 1) * tex-pt) // one empty author row plus 1pt
       [Paper ID #paper-id]
     } else if authors.len() > 0 {
-      set par(leading: 5.6pt)
       for row in authors.chunks(2) {
         grid(
           columns: (1fr,) * row.len(), gutter: 10pt,
@@ -206,7 +234,7 @@
 
   if abstract != none and abstract != [] {
     align(center, text(size: 11.955pt, weight: "bold")[Abstract])
-    v(11.04pt)
+    v(12 * tex-pt)
   }
   set par.line(
     // The two outer margins in the kit have slightly different offsets.
@@ -216,11 +244,8 @@
     number-clearance: 19.56pt,
   ) if review
   if abstract != none and abstract != [] {
-    block(below: 27.85pt, text(style: "italic", abstract))
+    // The kit adds one blank line before the regular section spacing.
+    block(inset: (bottom: 12 * tex-pt), text(style: "italic", abstract))
   }
-  // Approximate the kit’s word spacing in justified Times text.
-  set text(spacing: 110%, kerning: false, tracking: .0015em) if (
-    serif == "Times New Roman" or serif == font-order.serif
-  )
-  statements(body)
+  backmatter(statements(body))
 }

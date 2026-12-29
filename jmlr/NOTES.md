@@ -2,9 +2,29 @@
 
 References include the [journal submission policy](https://www.jmlr.org/author-info.html), [formatting instructions](https://www.jmlr.org/format/format.html), and [jmlr2e class and sample](https://github.com/JmlrOrg/jmlr-style-file). The journal requires its LaTeX style for submission.
 
-The LaTeX class sets the 6 × 8.5 in body in Computer Modern. The Typst layout selects the matching Latin Modern designs when available. The sample places the first-page header at 48.0 PDF points, title baseline at 112.8 and first author at 143.9. Even running heads show surnames and odd heads show the short title.
+The LaTeX class sets the 6 × 8.5 in body in Computer Modern. The Typst layout selects the matching Latin Modern designs when available. Even running heads show surnames and odd heads show the short title.
 
 The journal example retains author names. Use `anonymous: true` separately to hide them. Set `short-authors` for compound surnames. With `review: false`, add the confirmed `editor`, `volume`, `year`, `history` (date line) and `article-url` only after assignment. The footer uses the sample's CC BY 4.0 license when a publication year and authors are supplied. Verify the license for your paper. Font metrics, email capitals and the author–year citation format approximate the published style.
+
+## Figures and spacing
+
+A plain `#figure` stays in the text. Set `placement: top` or
+`placement: bottom` to let Typst float it. Use `gap` to override the
+caption gap on one figure. In-flow figures and tables use 12 TeX points
+of surrounding space. Explicit floats use 20 TeX points of clearance.
+Table cells have 6 TeX points of horizontal padding on each side.
+
+The template follows `jmlr2e.sty` with the 11pt article class. Image and
+table captions both go below the content. Tables use a 10 TeX point gap.
+Image captions start a fresh line after that skip, so their default
+`gap` also includes the normal leading. Short captions are centered.
+Long numbered captions use a hanging indent based on the label width.
+Their list uses a 12 TeX point opening skip in place of the usual 10.
+An explicit `gap` overrides the opening skip.
+
+The 11 TeX point display skips and 4.5 TeX point list item separation
+follow the class. Paragraphs use the normal line spacing and a 17 TeX
+point first-line indent.
 
 ## Appendices
 
@@ -31,7 +51,10 @@ The `paper` show rule selects fonts in the following order. Each list ends with 
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
-## Native LaTeX differences
+## Historical LaTeX comparison
+
+The measurements and linked comparison PDF predate the changes to figure
+placement and spacing. New drafts can have different page and line breaks.
 
 As in the comparison driver, a named manuscript reserves an `Editor: Unassigned` line. Set `editor: none` to omit it. An anonymous manuscript suppresses the line, and review mode hides any assigned editor name. The LaTeX fixture prints dashes in unassigned publication fields and a license footer. The Typst draft leaves those details out. The title, Abstract and top-level headings use the 12-point optical design at their own sizes. Running heads, email addresses and third-level headings prefer Latin Modern Roman Caps. A custom `font` also applies to these roles. The default equation tags and inline code follow the surrounding text size. Top floats and equations can cause different page breaks.
 

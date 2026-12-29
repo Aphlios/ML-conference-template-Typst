@@ -25,61 +25,21 @@
 #let serif = families("serif")
 #let display = families("display")
 
-// On a short final page reserve space below both columns. Pin the float
-// to the first heading of the last page, before balancing moves later text.
-#let balance-short-page(it, top-margin, bottom-margin) = context {
-  let end = query(<acm-end>)
-  if end.len() == 0 { return }
-  let pos = end.last().location().position()
-  if pos.page <= 1 { return }
-  let heads = query(heading)
-  let self = heads.position(h => h.location() == it.location())
-  if self == none { return }
-  let saved = query(<acm-break>)
-  let choice = if saved.len() > 0 {
-    let old = saved.first().value
-    // Back out if an indivisible float or bibliography would add a page.
-    if pos.page > old.page { old.reserve = 0pt }
-    old
-  } else if pos.x < 306pt {
-    let height = pos.y - top-margin
-    let goal = height / 2 + 8pt
-    let idx = heads.position(h => h.location().page() == pos.page)
-    // Require room for a few lines on either side of the split.
-    if idx != none and height > 120pt and heads.at(idx).location().position().y < top-margin + goal - 60pt {
-      (page: pos.page, id: idx, reserve: 792pt - bottom-margin - top-margin - goal)
-    }
-  }
-  if choice != none and choice.id == self {
-    [#metadata(choice) <acm-break>]
-    if choice.reserve > 0pt {
-      place(bottom, float: true, scope: "parent", clearance: 0pt, block(height: choice.reserve))
-    }
-  }
-}
+// aamas uses amsart's 9 TeX point body on an 11 point baseline.
+// Typst block skips replace the normal leading between text runs.
+#let tex-pt = 1in / 72.27
+#let baseline = 11 * tex-pt
+#let leading = baseline - .9 * 9 * tex-pt
+#let paragraph-indent = 10 * tex-pt
+#let medium-skip = leading + .35 * baseline
+#let half-line-skip = leading + .5 * baseline
+#let proof-space = leading + 6 * tex-pt
 
 // Use once before the first appendix. Keep figure, table and equation counters.
 #let appendix(body) = {
   counter(heading).update(0)
   set heading(numbering: "A.1", supplement: [Appendix])
-  // In acmart a third-level title shares a line with its first paragraph.
-  show heading.where(level: 3): it => {
-    block(height: 0pt, sticky: true, above: 8.4pt, below: 0pt)[]
-    text(font: display, size: 8.97pt, weight: "regular", style: "italic", {
-      if it.numbering != none { context counter(heading).display(it.numbering) + h(1em) }
-      it.body
-      if it.body.func() != text or not it.body.text.ends-with(regex("[.?!]$")) { [.] }
-    })
-    h(3.49pt)
-  }
-  if body.func() != [].func() { return body }
-  let run-in = false
-  for node in body.children {
-    if run-in and node.func() in (parbreak, [ ].func()) { continue }
-    run-in = node.func() == heading and (node.at("level", default: auto) == 3
-      or node.at("depth", default: 1) == 3)
-    node
-  }
+  body
 }
 
 // The standalone copy of amsthmst uses the same public API as the package.
@@ -90,7 +50,7 @@
 )
 
 // acmart uses a shared sequence per section and indents theorem heads.
-#let theorem-indent = 9.96pt
+#let theorem-indent = paragraph-indent
 #let acm-plain = thm.plain-style + (
   format-head: smallcaps, format-note: smallcaps, indent: theorem-indent,
 )
@@ -98,35 +58,45 @@
   format-note: thm.remark-style.format-head, indent: theorem-indent,
 )
 #let statements = thm.amsthmst.with(
-  shared: true, within: 1, above: 8.39pt, below: 8.39pt,
+  shared: true, within: 1, above: half-line-skip, below: half-line-skip,
   base-styles: (plain: acm-plain, definition: acm-definition, remark: acm-definition),
-  proof: (format-head: smallcaps, indent: theorem-indent, above: 8.93pt, below: 8.93pt),
+  proof: (format-head: smallcaps, indent: theorem-indent, above: proof-space, below: proof-space),
 )
+
+// Add a period after a title or run-in heading only when its last
+// visible text lacks punctuation. Keep the original formatting intact.
+#let period-after(part) = {
+  if type(part) == content {
+    if part.func() == [].func() {
+      return period-after(part.children.rev().find(c => c.func() != [ ].func()))
+    }
+    if part.has("child") { return period-after(part.child) }
+    if part.has("body") { return period-after(part.body) }
+    if part.func() == text { part = part.text }
+  }
+  if type(part) != str or not part.trim().ends-with(regex("[.?!]$")) { [.] }
+}
+
+// Keep older imports working without inserting a balancing float.
+#let balance-short-page(it, top-margin, bottom-margin) = it
 
 #let paper(
   title: [], authors: (), abstract: [], keywords: (), review: true,
   paper-id: "0000", running-title: none,
   track: [Research Paper Track],
-  rights: none, print-reference: true, balance: true, body,
+  rights: none, print-reference: true,
+  // Kept for existing callers. Typst fills the last page in reading order.
+  balance: false, body,
 ) = {
   let names = authors.map(a => a.name)
   let byline = if review { [Anonymous Author(s)] } else { names.join(", ", last: " and ") }
-  let plain-title = if type(title) == str { title } else if title.func() == text { title.text } else { "" }
-  let title-end = if plain-title.ends-with(regex("[.?!]$")) {
-    []
-  } else {
-    [.]
-  }
   set document(title: title, author: if review { () } else { names }, keywords: keywords)
-  set text(font: serif, size: 8.97pt, top-edge: 0.7em, bottom-edge: -0.2em, lang: "en")
+  set text(font: serif, size: 9 * tex-pt, top-edge: 0.7em, bottom-edge: -0.2em, lang: "en")
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: families("mono"))
   // Match inline \texttt at the surrounding size, undoing Typst's 80% scaling.
   show raw.where(block: false): set text(size: 1.25em)
-  set par(
-    justify: true, leading: 2.89pt, spacing: 2.89pt,
-    first-line-indent: 9.96pt,
-  )
+  set par(justify: true, leading: leading, spacing: leading, first-line-indent: paragraph-indent)
   set columns(gutter: 23.91pt)
   set page(
     paper: "us-letter", columns: 2,
@@ -137,46 +107,91 @@
 
   set heading(numbering: "1.1")
   show heading: set text(size: 10.91pt, weight: "bold")
-  show heading: it => context {
-    if balance { balance-short-page(it, 87.3pt, 82.7pt) }
-    // A subsection immediately following a section uses the compact skip.
-    let point = it.location().position()
-    let previous = query(selector(heading).before(it.location(), inclusive: false))
-    let compact = if it.level > 1 and previous.len() > 0 {
-      let p = previous.last().location().position()
-      p.page == point.page and p.x == point.x and point.y - p.y < 25pt
-    } else { false }
-    let space = if compact { 5.9pt } else { 12.4pt }
-    block(sticky: true, above: space, below: 5.2pt, {
-      set par(first-line-indent: 0pt, justify: false)
-      let num = if it.numbering != none {
-        counter(heading).display(it.numbering) + h(1em)
-      }
-      if it.level < 3 {
+  // Use the body's descender depth so that the 13pt heading baseline
+  // and the 11pt body baseline also hold at a change of text size.
+  let depth = .2 * 9 * tex-pt
+  let heading-top = 13 * tex-pt - leading - depth
+  let before-heading = leading + .75 * baseline
+  let after-heading = leading + .25 * baseline
+  // Use the subsection skip after text and the section's own space after a heading.
+  show heading.where(level: 2): set par(spacing: before-heading)
+  show heading: it => {
+    let num = if it.numbering != none { context counter(heading).display(it.numbering) + h(1em) }
+    if it.level < 3 {
+      let above = if it.level == 1 { before-heading } else { auto }
+      block(sticky: true, above: above, below: after-heading, {
+        set text(top-edge: heading-top, bottom-edge: -depth)
+        set par(first-line-indent: 0pt, justify: false)
         num
         it.body
-      } else {
-        text(font: display, size: 8.97pt, weight: "regular", style: "italic")[#num#it.body.]
+      })
+    } else {
+      // Run in with the next line, respecting explicit paragraph breaks.
+      // Scope the paragraph skip to the anchor so the heading stays run-in.
+      {
+        set par(spacing: half-line-skip)
+        block(height: 0pt, sticky: true, above: auto, below: 0pt)[]
       }
-    })
-  }
-  show math.equation.where(block: true): set block(above: 7pt, below: 7pt)
-  // Keep the space around a figure outside its internal grids and plots.
-  show figure: set block(above: 0pt, below: 0pt)
-  show figure: it => {
-    if it.placement == none { v(16.1pt, weak: true) }
-    it
-    if it.placement == none {
-      v(if it.kind == table { 22.16pt } else { 16.1pt }, weak: true)
+      text(font: display, size: 9 * tex-pt, weight: "regular", style: "italic", {
+        num
+        it.body
+        period-after(it.body)
+      })
+      h(3.5 * tex-pt, weak: true)
     }
   }
-  show figure.where(kind: table): set figure(gap: 14.75pt)
-  show table: set text(top-edge: .555em, bottom-edge: 0pt)
+
+  // First-level labels start at or after the paragraph indent. Nested items
+  // need only their own marker width and the four-point label separation.
+  set list(
+    marker: ([•], [*–*], [∗], [·]),
+    indent: paragraph-indent + 6.5 * tex-pt, body-indent: 4 * tex-pt, spacing: leading,
+  )
+  set enum(numbering: "(1.a.i.A)", indent: paragraph-indent, body-indent: 4 * tex-pt, spacing: leading)
+  let lists = selector(list).or(enum)
+  show lists: it => {
+    set list(indent: 0pt)
+    set enum(indent: 0pt)
+    block(spacing: leading + .175 * baseline, it)
+  }
+  set footnote.entry(
+    separator: line(length: 48 * tex-pt, stroke: .4 * tex-pt),
+    clearance: 7 * tex-pt, gap: 1.7 * tex-pt,
+  )
+  show footnote.entry: set text(size: 7 * tex-pt)
+  show footnote.entry: set par(leading: 1.7 * tex-pt, first-line-indent: 0pt)
+  show math.equation.where(block: true): set block(spacing: medium-skip)
+
+  // Use the natural amsart skips. Keep the outer space out of the
+  // illustration's own blocks, and leave placement and scope to the author.
+  let figures = selector(figure.where(kind: image)).or(figure.where(kind: table))
+  show figures: set figure(gap: 12 * tex-pt)
+  show figures: set place(clearance: 15 * tex-pt)
+  // The body box already includes the descender. Restore leading on return to text.
+  let in-text = 12 * tex-pt
+  show figures: it => {
+    if it.placement == none {
+      block(width: 100%, above: in-text, below: in-text + leading, it)
+    } else { it }
+  }
+  set table(inset: (x: 5 * tex-pt, y: leading / 2), stroke: .4 * tex-pt)
+  show table: set par(first-line-indent: 0pt, justify: false)
   show figure.where(kind: table): set figure.caption(position: top)
-  show figure.caption: set text(size: 8.97pt, weight: "bold")
-  show figure.caption: set par(first-line-indent: 0pt, justify: true)
-  show figure.caption: it => layout(region => {
-    if measure(it, width: region.width).height > 12pt { align(left, it) } else { it }
+  let captions = selector(figure.caption.where(kind: image)).or(figure.caption.where(kind: table))
+  show captions: set figure.caption(separator: [: ])
+  // The caption strut uses a 70/30 split above and below its baseline.
+  let caption-line = 11 * tex-pt
+  show captions: set text(
+    size: 9 * tex-pt, weight: "bold",
+    top-edge: .7 * caption-line, bottom-edge: -.3 * caption-line,
+  )
+  show captions: set par(leading: 0pt, first-line-indent: 0pt, justify: true)
+  show captions: it => layout(region => {
+    if measure(it).width > region.width {
+      align(start, block(width: 100%, it))
+    } else {
+      align(center, it)
+    }
   })
   show bibliography: set text(size: 6.97pt)
   show bibliography: set par(first-line-indent: 0pt, leading: 1.70pt, spacing: 1.70pt)
@@ -187,21 +202,28 @@
     it
   }
 
-  place(top + center, float: true, scope: "parent", clearance: if review { 7.7pt } else { 10.4pt }, {
+  // Author boxes are separated by 1pc. The byline ends with a bigskip.
+  let author-gap = 12 * tex-pt
+  // The first column starts a topskip below the title box. Its first heading
+  // already contributes its own ascender.
+  let title-gap = .7 * baseline + 10 * tex-pt - heading-top
+  place(top + center, float: true, scope: "parent", clearance: title-gap, {
     set align(center)
     set par(justify: false, first-line-indent: 0pt, leading: 8.19pt, spacing: 0pt)
     text(font: display, size: 17.215pt, top-edge: 8.3pt, weight: "bold", title)
-    v(12.2pt)
-    set text(size: 11.96pt)
-    set par(leading: 3.19pt)
+    if review or authors.len() > 0 { v(12 * tex-pt) }
+    set text(size: 12 * tex-pt)
+    set par(leading: (14 - 12 * .9) * tex-pt)
     if review {
+      set text(bottom-edge: "bounds")
       [#byline #linebreak() Submission Id: #paper-id]
     } else if authors.len() > 0 {
       // Center a short last row, including the common four-author case.
       let width = if authors.len() == 4 { 2 } else { calc.min(3, authors.len()) }
       for (i, row) in authors.chunks(width).enumerate() {
-        block(width: 100% * row.len() / width, above: if i == 0 { 0pt } else { 8pt }, below: 0pt, grid(
-          columns: (1fr,) * row.len(), column-gutter: 8pt,
+        let row-width = (100% - author-gap) * row.len() / width - author-gap
+        block(width: row-width, above: if i == 0 { 0pt } else { author-gap }, below: 0pt, grid(
+          columns: (1fr,) * row.len(), column-gutter: author-gap,
           ..row.map(a => {
             set par(leading: 3pt)
             a.name
@@ -226,17 +248,19 @@
   }))
 
   let front-heading(title) = block(
-    sticky: true, above: 13.3pt, below: 5.2pt,
-    text(size: 10.91pt, weight: "bold", title),
+    sticky: true, above: before-heading, below: after-heading,
+    text(size: 10.95 * tex-pt, weight: "bold", top-edge: heading-top, bottom-edge: -depth, title),
   )
-  front-heading[Abstract]
-  abstract
+  if abstract != none and abstract != [] {
+    front-heading[Abstract]
+    abstract
+  }
   if keywords.len() > 0 {
     front-heading[Keywords]
     keywords.join(", ")
   }
   if print-reference {
-    block(above: 9.6pt, below: 17.3pt, {
+    block(above: medium-skip, below: leading + .7 * baseline, {
       set text(size: 7.97pt)
       set par(leading: 2.79pt, first-line-indent: 0pt)
       let pages = context {
@@ -244,15 +268,8 @@
         [#n #if n == 1 [page] else [pages].]
       }
       [*ACM Reference Format:* #linebreak()
-        #byline. 2027. #title#title-end In _#publication, Hanoi, Vietnam, 3–7 May 2027_, IFAAMAS, #pages]
+        #byline. 2027. #title#period-after(title) In _#publication, Hanoi, Vietnam, 3–7 May 2027_, IFAAMAS, #pages]
     })
   }
   statements(body)
-  if balance {
-    // Wait until citations and bibliography entries have been laid out.
-    context {
-      if query(heading).len() > 0 { [#metadata(true) <acm-measuring>] }
-      if query(<acm-measuring>).len() > 0 { [#metadata(true) <acm-end>] }
-    }
-  }
 }

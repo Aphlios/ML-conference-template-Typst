@@ -2,20 +2,26 @@
 
 [中文说明](README.zh-CN.md) · [Templates](../README.md) · [Raw coordinates](measurements.csv) · [LaTeX build instructions](tex/README.md)
 
+**Historical comparison.** The PDFs and measurements linked in the tables predate the change to native spacing. The current templates allow natural page breaks. Run `python3 scripts/check_layout.py` to verify current figure spacing and placement.
+
+The [current side-by-side PDF](../previews/LaTeX-Typst-18.pdf) uses the archived LaTeX panels and newly rendered Typst pages. The 18 examples take 44 pages in LaTeX and 45 in Typst. The ECCV references extend to a fourth page. The other 17 page counts match.
+
 These comparisons keep the original manuscript *Memory Limits in Delayed Prediction*. The [preview gallery](../previews/README.md) now shows *When Attention Sees Double*. The measurements below apply only to the original manuscript.
 
 Select a venue to inspect each page. The left side shows pdfLaTeX with the venue style and the right side shows Typst at the same physical scale. **All 18 review examples match their LaTeX page counts, totaling 44 pages.** The mean absolute offset of the first line of body text fell from 11.00 to 0.07 PDF points. The references heading has a mean absolute offset of 1.55 points and a maximum of 5.30 points.
 
 [Font names and title widths](typography.csv) come from the same 18 pairs. With TeX Live fonts, every title width differs by less than 0.42% from its LaTeX counterpart on this manuscript. The test permits a 1% relative difference in this single-line title. It also checks position and page count independently.
 
-## Reproduce the comparison
+## Render the same manuscript with current templates
 
 Build the [LaTeX sources](tex/README.md) into `build/native/`. From the project root, run the following commands with Python 3.10+, PyMuPDF, Typst 0.15.1 and TeX Live on your path.
 
 ```sh
 python3 comparison/render.py --out build/typst
-python3 scripts/compare.py build/native --typst build/typst --out build/comparison --check
+python3 scripts/compare.py build/native --typst build/typst --out build/comparison
 ```
+
+The optional `--check` flag enforces the historical page counts and coordinate tolerances. Omit it for the current templates.
 
 The [Typst entry point](typst/main.typ) combines each current `lib.typ` with the [preserved manuscript](typst/paper.typ) and the [bibliography shared with LaTeX](tex/references.bib). This works in an extracted project archive without Git. The commands leave the gallery, tracked pairs and measurements unchanged. Open `build/typst/<venue>-review.pdf` to test links and `build/comparison/<venue>.pdf` to compare page layouts.
 

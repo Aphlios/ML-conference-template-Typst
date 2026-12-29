@@ -169,9 +169,11 @@ def verify_faces(doc, venue, mode, tex):
     if mode == "review" and venue in RULERS:
         size, native, builtin = RULERS[venue]
         face = native if tex else builtin
-        # Exclude section numbers and the centered folio.
+        # The cropped ECCV review page has 12 mm margins. A fraction at the
+        # edge of its text area can have the same point size as a line number.
+        left, right = (12 * 72 / 25.4,) * 2 if venue == "eccv" else (99, 54)
         lines = [s for s in spans if s["text"].strip().isdigit()
-                 and (s["origin"][0] < 99 or s["origin"][0] > doc[0].rect.width - 54)
+                 and (s["origin"][0] < left or s["origin"][0] > doc[0].rect.width - right)
                  and abs(s["size"] - size) < .01]
         require(len(lines) > 10 and all(s["font"] == face for s in lines),
                 f"{venue} line numbers must use {face} at {size} pt")

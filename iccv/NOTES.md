@@ -7,8 +7,24 @@ Run `typst compile main.typ` for a review draft. Replace `paper-id` with your su
 - Keep `cvf.csl` with `lib.typ` for numeric citations and full author names in the alphabetized reference list.
 - Only the named proof includes `keywords` in its PDF metadata. The ICCV layout has no visible keyword list.
 - Set `serif`, `sans` and `mono` in `paper.with` to override the default font lists.
-- The type area measures 6.875 × 8.875 inches with a 0.3125-inch gutter. The one-line-title review sample reproduces the compiled kit's title, ID and abstract heading baselines at 116.9, 183.7 and 224.7 PDF points from the top.
+- The type area measures 6.875 × 8.875 inches with a 0.3125-inch gutter.
 - Page links after each entry point to the first citation on each cited page. Set `backrefs: false` in `paper.with` to hide these links. Keep the bundled `cvf.csl` paired with the template, as it supplies citation keys to the page-link code.
+
+## Figures and spacing
+
+A plain `#figure` stays in the text. Use `placement: top` for a column float or
+`placement: top, scope: "parent"` to span both columns. Typst handles
+pagination. The 10-point `article` class supplies 12 TeX points around
+in-text illustrations and 20 points between floats and text. The default
+caption gap is 10 TeX points. Set `gap` on an individual figure to change
+that distance.
+
+Following `iccv.sty` and the kit’s example, 9-point roman captions
+appear above tables and below figures. The label ends in a period. Short
+captions are centered and longer captions are justified. Tables use 6 TeX
+points of horizontal cell padding. Lists use regular line spacing with
+no extra space between items. Display equations use the regular 10-point
+skip. Section headings have the same spacing in the body and appendices.
 
 ## Appendices
 
@@ -31,9 +47,12 @@ Typst 0.15 bundles DejaVu Sans Mono as its only sans-serif family. Use TeX Gyre 
 
 No fonts are downloaded. Use `typst fonts` to check available families and `--font-path` to expose an additional directory. In the web app, use fonts available to the project. Typst may report `unknown font family` for a missing candidate even when an earlier font is used. To restrict the template to bundled faces, compile with `--input fonts=builtin`.
 
-## Native LaTeX differences
+## Historical LaTeX comparison
 
-The review draft of *Memory Limits in Delayed Prediction* occupies two US Letter pages in both engines using the TeX Live fonts listed above. The chart follows subsection 3.1 in both versions. Its caption begins at 214.5 points in Typst and 214.2 in LaTeX. Set `placement: auto` to let a figure float. The line counters end at 99 in Typst and 100 in LaTeX. Typst numbers paragraph lines and uses its own page-breaking rules. Display math, hyphenation and floating figures can shift the rulers. The local CSL approximates the kit's BibTeX output. Capitalization of hyphenated words and formatting of uncommon entry types can differ. The page links assume ordinary, continuously numbered pages.
+The measurements and linked PDF below predate the native figure placement
+and spacing changes. Page breaks and line positions may differ in new builds.
+
+The review draft of *Memory Limits in Delayed Prediction* occupies two US Letter pages in both engines using the TeX Live fonts listed above. The chart follows subsection 3.1 in both versions. Its caption begins at 214.5 points in Typst and 214.2 in LaTeX. The line counters end at 99 in Typst and 100 in LaTeX. Typst numbers paragraph lines and uses its own page-breaking rules. Display math, hyphenation and floating figures can shift the rulers. The local CSL approximates the kit's BibTeX output. Capitalization of hyphenated words and formatting of uncommon entry types can differ. The page links assume ordinary, continuously numbered pages.
 
 Use the official kit for submission. This unofficial template is for drafting and visual checks.
 

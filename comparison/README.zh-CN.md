@@ -2,6 +2,10 @@
 
 [English](README.md) · [回到模板](../README.zh-CN.md) · [原始坐标](measurements.csv) · [LaTeX 复现说明](tex/README.md)
 
+**历史对照。** 下方表格链接的 PDF 和测量值保留了改用 Typst 原生间距之前的版面。新版模板允许自然分页。运行 `python3 scripts/check_layout.py` 可验证当前间距和浮动行为。
+
+[新版同稿对照 PDF](../previews/LaTeX-Typst-18.pdf) 左侧沿用存档中的 LaTeX 原页，右侧使用当前 Typst 模板重新排版。18 套样稿合计 LaTeX 44 页，Typst 45 页。ECCV 的参考文献延续到第 4 页，其余 17 套页数一致。
+
 这里保留原始测试稿 *Memory Limits in Delayed Prediction*。[预览图库](../previews/README.md) 已改用 *When Attention Sees Double*。下列测量结果仅适用于原始测试稿。
 
 点击模板名逐页查看，左侧是用各会样式编译的 LaTeX，右侧是 Typst。两侧均保留页面原尺寸。**18 套审稿样稿的页数都与 LaTeX 相同，共 44 页。** 同一篇测试稿的引言首行平均绝对偏差从 11.00 降至 0.07 PDF 点。参考文献标题平均绝对偏差为 1.55 点，最大为 5.30 点。
@@ -14,8 +18,10 @@
 
 ```sh
 python3 comparison/render.py --out build/typst
-python3 scripts/compare.py build/native --typst build/typst --out build/comparison --check
+python3 scripts/compare.py build/native --typst build/typst --out build/comparison
 ```
+
+旧选项 `--check` 要求这篇稿件满足历史样稿的坐标和页数限制。复测新模板时省略它。
 
 [Typst 入口](typst/main.typ) 会调用各目录当前的 `lib.typ`，排版[原稿正文](typst/paper.typ)，并和 LaTeX 共用[参考文献](tex/references.bib)。直接解压项目即可运行，无需 Git 历史。复测不会覆盖预览、对照 PDF 或原始坐标。要检查链接，打开 `build/typst/<venue>-review.pdf`。要比较版面，打开 `build/comparison/<venue>.pdf`。
 

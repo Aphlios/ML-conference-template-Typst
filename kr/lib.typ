@@ -1,5 +1,8 @@
 // KR 2026, based on the published KR author kit.
 // Typesetting dimensions use PDF points (1/72 in). TeX's 10 pt is 9.963 pt.
+// Typst leading excludes the text box between the top edge and the baseline.
+#let tex-pt = 1in / 72.27
+#let leading = (11 - 6.8) * tex-pt
 #let bib-style = read("references.csl", encoding: none)
 
 #let byline(authors, review, keywords) = {
@@ -27,51 +30,21 @@
 }
 
 // Use this for a third-level heading that shares a line with its paragraph.
-#let run-in(title, body) = block(above: 10.2pt, below: 4.185pt)[
+#let run-in(title, body) = block(above: leading + 6 * tex-pt, below: leading)[
   #strong(title)#h(1em)#body
 ]
 
-// Match LaTeX's reduced gap for consecutive headings and indentation after
-// displays. Descend only through plain sequences, leaving custom blocks intact.
+// Keep ordinary markup headings on the same line as their first sentence.
+// Leave paragraphs, equations and figures to Typst.
 #let manuscript(body) = {
   if body.func() != [].func() { return body }
-  let previous = none
-  let new-par = false
+  let run-in = false
   for node in body.children {
-    let kind = node.func()
-    if kind == parbreak or kind == [ ].func() {
-      if previous != "run-in" { node }
-      if kind == parbreak { new-par = true }
-      continue
-    }
-    if previous == "display" and new-par and kind in (text, strong, emph, cite, ref) {
-      h(9.963pt)
-    }
-    new-par = false
-    if kind == heading {
-      if previous == "heading" {
-        show heading: set block(above: 7.35pt)
-        node
-      } else {
-        node
-      }
-      previous = if node.at("level", default: auto) == 3 or node.at("depth", default: 1) == 3 {
-        "run-in"
-      } else { "heading" }
-    } else {
-      if kind == [].func() { manuscript(node) }
-      else if kind == figure and node.body.func() != table and not node.has("placement") {
-        // Avoid floating an early illustration above the abstract.
-        context {
-          let pos = here().position()
-          set figure(placement: if pos.page == 1 and pos.x < 306pt { none } else { top })
-          node
-        }
-      } else { node }
-      let table-block = kind == figure and node.body.func() == table and node.at("placement", default: none) == none
-      let equation = kind == math.equation and node.at("block", default: false)
-      previous = if table-block or equation { "display" }
-    }
+    if run-in and node.func() in (parbreak, [ ].func()) { continue }
+    run-in = node.func() == heading and (
+      node.at("level", default: auto) == 3 or node.at("depth", default: 1) == 3
+    )
+    if node.func() == [].func() { manuscript(node) } else { node }
   }
 }
 
@@ -115,7 +88,8 @@
 
 #let statements = thm.amsthmst.with(
   base-styles: (definition: thm.plain-style, remark: thm.plain-style),
-  above: 8.17pt, below: 8.17pt, proof: (above: 11.16pt, below: 11.16pt),
+  above: leading + 4 * tex-pt, below: leading + 4 * tex-pt,
+  proof: (above: leading + 6 * tex-pt, below: leading + 6 * tex-pt),
 )
 
 #let paper(
@@ -134,81 +108,119 @@
   show raw: set text(font: families("mono"))
   // Undo Typst's 0.8 scale for inline code, including code inside footnotes.
   show raw.where(block: false): set text(size: 1.25em)
-  set par(justify: true, leading: 4.185pt, spacing: 4.185pt, first-line-indent: 9.963pt)
-  set list(indent: 4pt, body-indent: 5pt, spacing: 4pt)
-  set enum(body-indent: 5pt, spacing: 4pt)
+  set par(justify: true, leading: leading, spacing: leading, first-line-indent: 10 * tex-pt)
+  let item-gap = leading + 2 * tex-pt
+  set list(indent: tex-pt, body-indent: .5em, spacing: item-gap)
+  set enum(indent: 0pt, body-indent: .5em, spacing: item-gap)
+  show selector(list).or(enum): it => block(spacing: leading + 4 * tex-pt, it)
+  set table(stroke: .4 * tex-pt, inset: (x: 6 * tex-pt, y: leading / 2))
+  show table: set par(first-line-indent: 0pt, justify: false)
   set math.equation(numbering: "(1)")
   // Keep equation tags in the body face and preserve reference numbering.
   show math.equation.where(block: true, numbering: "(1)"): it => {
     show regex("^\\([0-9]+\\)$"): set text(font: font)
     it
   }
-  show math.equation.where(block: true): set block(spacing: 10pt)
-  set footnote.entry(separator: line(length: 59.78pt, stroke: 0.4pt), clearance: 8pt, indent: 11.1pt, gap: 3.86pt)
-  show footnote.entry: set text(size: 8.966pt)
-  show footnote.entry: set par(leading: 3.866pt)
-  set figure(gap: 11.1pt)
-  show table: set text(top-edge: 0.52em)
-  show table: set par(leading: 5.78pt)
-  show figure.where(kind: image): set figure(gap: 7pt)
-  show figure.where(kind: image): set place(clearance: 20pt)
-  show figure: set block(above: 13pt, below: 20pt)
-  show figure: set par(spacing: 0pt)
-  show figure: it => {
-    show grid: set block(spacing: 2.05pt)
-    it
+  show math.equation.where(block: true): set block(spacing: 7 * tex-pt)
+  set footnote.entry(
+    separator: line(length: 60 * tex-pt, stroke: .4 * tex-pt),
+    clearance: 9 * tex-pt, indent: 1em, gap: 3.88 * tex-pt,
+  )
+  show footnote.entry: set text(size: 9 * tex-pt)
+  show footnote.entry: set par(first-line-indent: 0pt, leading: 3.88 * tex-pt)
+
+  // Article defaults from size10.clo and the caption package.
+  let illustrations = selector(figure.where(kind: image)).or(figure.where(kind: table))
+  let captions = selector(figure.caption.where(kind: image)).or(figure.caption.where(kind: table))
+  show illustrations: set figure(gap: 10 * tex-pt)
+  show illustrations: set place(clearance: 20 * tex-pt)
+  show illustrations: set figure.caption(separator: [: ])
+  // Body boxes end at the baseline. Reserve the normal depth here and
+  // leave it in the caption leading so it is counted only once.
+  let body-depth = .2 * 10 * tex-pt
+  let in-text = 12 * tex-pt
+  show illustrations: it => {
+    if it.placement == none {
+      block(above: in-text + body-depth, below: in-text + leading, it)
+    } else { it }
   }
-  show figure.caption: set align(left)
-  show figure.caption: set par(justify: true)
-  show figure.caption: set figure.caption(position: bottom, separator: [: ])
-  show figure.caption: set text(size: 8.966pt)
-  show figure.caption: set par(leading: 3.866pt)
+  // The caption strut uses a 70/30 split above and below its baseline.
+  let caption-line = 10 * tex-pt
+  show captions: set text(
+    size: 9 * tex-pt, weight: "regular", style: "normal",
+    top-edge: .7 * caption-line, bottom-edge: body-depth - .3 * caption-line,
+  )
+  show captions: set par(first-line-indent: 0pt, leading: body-depth)
+  show captions: caption => layout(size => {
+    if measure(caption).width > size.width {
+      set par(justify: true)
+      align(start, block(width: 100%, caption))
+    } else {
+      align(center, caption)
+    }
+  })
+
   set heading(numbering: "1.1")
   show heading.where(level: 3): set heading(numbering: none)
-  show bibliography: set par(spacing: 6.8pt)
-  show heading: set block(above: 14.6pt, below: 7.1pt)
-  show heading.where(level: 2): set block(above: 13.2pt)
+  show bibliography: set par(spacing: leading + 2 * tex-pt + .01in)
+  // Keep the body leading and use 14pt and 12pt heading baselines.
+  let before-heading = leading + 9 * tex-pt
+  show heading: set block(above: before-heading, below: leading + 3 * tex-pt)
   show heading.where(level: 1): set par(justify: false)
-  show heading.where(level: 2): set par(justify: false)
+  show heading.where(level: 1): set text(size: 12 * tex-pt, top-edge: 14 * tex-pt - leading)
+  show heading.where(level: 1): set align(center)
+  // After a section, keep its trailing space instead of a second skip.
+  show heading.where(level: 2): set par(justify: false, spacing: before-heading)
+  show heading.where(level: 2): set block(above: auto)
+  show heading.where(level: 2): set text(size: 11 * tex-pt, top-edge: 12 * tex-pt - leading)
   show heading: it => if it.level <= 2 and it.numbering != none {
     block(sticky: true, width: 100%)[
       #text(weight: "bold")[#context counter(heading).display(it.numbering)#h(1em)#it.body]
     ]
   } else { it }
-  show heading.where(level: 1): set text(size: 11.955pt)
-  show heading.where(level: 1): set align(center)
-  show heading.where(level: 2): set text(size: 10.909pt)
   show heading.where(level: 3): it => {
-    block(height: 0pt, sticky: true, above: 10.2pt, below: 0pt)[]
+    // Scope the paragraph skip to the anchor so the heading stays run-in.
+    {
+      set par(spacing: leading + 6 * tex-pt)
+      block(height: 0pt, sticky: true, above: auto, below: 0pt)[]
+    }
     text(size: 9.963pt, weight: "bold", it.body)
     h(1em)
   }
 
   // Reserve the minimum title area, allowing long author lists to expand it.
   place(top + center, scope: "parent", float: true, clearance: 0pt, context {
-    set par(justify: false, first-line-indent: 0pt)
+    set par(justify: false, first-line-indent: 0pt, spacing: 0pt)
     let headline = block(width: 7in, spacing: 0pt)[
       #set text(size: 14.346pt, weight: "bold")
       #set par(leading: 6.185pt)
       #title
     ]
     let names = block(width: 7in, spacing: 0pt, byline(authors, review, keywords))
-    let free = 162pt - 32.94pt - measure(headline).height - measure(names).height
-    let gap = 15.2pt + calc.max(0pt, free - 36pt) / 3
-    block(width: 7in, height: 162pt + calc.max(0pt, 36pt - free), breakable: false)[
-      #v(32.94pt)
+    // The page margin already includes the body baseline offset.
+    let top-space = .5in - 3.2 * tex-pt
+    let name-gap = .2in
+    let tail = .3in
+    let natural = top-space + measure(headline).height + name-gap + measure(names).height + tail
+    block(width: 7in, height: calc.max(2.25in, natural), breakable: false)[
+      #v(top-space)
       #headline
-      #v(gap)
+      #v(name-gap)
+      #v(1fr)
       #names
+      #v(tail)
+      #v(2fr)
     ]
   })
 
   if abstract != [] and abstract != none {
-    block(width: 100%, above: 0pt, below: 19.42pt, inset: (x: 9.963pt))[
-      #align(center)[*Abstract*]
-      #v(6.55pt)
-      #set text(size: 8.966pt)
-      #set par(leading: 3.866pt, first-line-indent: 0pt)
+    let ex = 4.5 * tex-pt
+    let quote-skip = (4 + 1) * tex-pt // topsep + partopsep
+    let small-leading = (10 - 9 * .68) * tex-pt
+    block(width: 100%, above: 0pt, below: ex, inset: (x: 10 * tex-pt, bottom: quote-skip))[
+      #block(below: .5 * ex + quote-skip + small-leading)[#align(center)[*Abstract*]]
+      #set text(size: 9 * tex-pt)
+      #set par(leading: small-leading, first-line-indent: 0pt)
       #abstract
     ]
   }

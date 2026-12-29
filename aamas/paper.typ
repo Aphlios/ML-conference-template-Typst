@@ -28,7 +28,7 @@ position. This leaves every individual score unchanged. The extra copy
 still contributes to the sum that normalizes those scores.
 
 #figure(
-  block(width: 100%, inset: (y: 2pt))[
+  block(width: 100%)[
     #set text(size: 9pt)
     #let bar(m, others) = {
       let ids = range(weights.len()).map(i => (i,) * (if i == 0 { m } else { others })).flatten()
@@ -84,7 +84,7 @@ the kite first receives a majority, compare $m p$ with #box[$1 - p$]. A patch
 with a 40% share needs only two instances to cross this threshold.
 
 #figure(
-  block(width: 100%, inset: (y: 2pt))[
+  block(width: 100%)[
     #set text(size: 9pt)
     #let copies = (2, 3, 4, 8)
     #let cell(p, m) = {
@@ -125,7 +125,6 @@ $ y_m = P_m v + (1 - P_m) u. $ <output>
     columns: (auto, 1fr, 1fr, 1fr),
     align: (left, right, right, right),
     stroke: none,
-    inset: (x: 2pt, y: 3pt),
     table.hline(stroke: 0.8pt),
     table.header([*Copies*], [*Each*], [*Group*], [*Output*]),
     table.hline(stroke: 0.45pt),
