@@ -40,7 +40,7 @@
     if venue == "iclr" { [Ethics statement] } else { [Ethical Statement] }
   } else { [Reproducibility statement] }
   let level = if venue == "iclr" { 2 } else if venue in ("rlj", "tmlr") { 3 } else { 1 }
-  assert(body != [], message: "Supply the text of your statement.")
+  assert(body not in (none, [], ""), message: "Supply the text of your statement.")
   heading(level: level, numbering: none, heading-title)
   body
 }

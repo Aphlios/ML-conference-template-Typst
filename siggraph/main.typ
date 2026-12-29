@@ -14,6 +14,7 @@
     (name: "Mira Chen", affiliation: "Example University", email: "mira@example.org"),
     (name: "Sam Rivera", affiliation: "Example Institute", email: "sam@example.org"),
   ),
+  concepts: ((area: [Computing methodologies], topic: [Neural networks], weight: 500),),
   keywords: ("self-attention", "token merging", "softmax"),
   abstract: [
     A query assigns 40% of its attention to an image patch containing a red

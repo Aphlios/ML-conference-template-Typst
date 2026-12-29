@@ -115,11 +115,11 @@
   title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   font: families("serif", system: "Times New Roman"),
-  notice: auto,
+  notice: auto, preprint: false,
   body,
 ) = {
   // A separate supplement inherits the title and suppresses all author data.
-  let review = review or supplement != none
+  let review = (review and not preprint) or supplement != none
   let title = if supplement == none { title } else { [#title — Supplementary Material] }
   let abstract = if supplement == none { abstract } else { none }
   let body = if supplement == none { body } else { supplement }
@@ -243,7 +243,7 @@
     ]
   })
 
-  if notice != none {
+  if notice != none and (review or not preprint) {
     // The footnote rule sits 3pt above the insert. The notice adds 2pt after it.
     let rule-offset = 3 * tex-pt
     place(bottom + left, float: true, clearance: 9 * tex-pt - rule-offset, block(width: 100%)[

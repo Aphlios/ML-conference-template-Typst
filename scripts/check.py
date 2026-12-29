@@ -297,7 +297,7 @@ def check_variants():
 
     fields = 'publication-date: "01/2026", openreview: "https://example.org/forum"'
     for mode, options, published in (("review", fields, False), ("final", fields, True),
-                                     ("final", fields + ", preprint: true", False)):
+                                     ("preprint", fields, False)):
         first = render("tmlr", starter("tmlr", options), mode)[0]
         require(("Published in Transactions" in first) == published, "TMLR publication status")
         require(("Reviewed on OpenReview" in first) == published, "TMLR forum link")

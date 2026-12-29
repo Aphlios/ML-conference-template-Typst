@@ -78,7 +78,7 @@
 )
 
 #let paper(
-  preprint: sys.inputs.at("mode", default: "") == "preprint",
+  preprint: false,
   title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   editor: auto, volume: none, year: none, history: none, article-url: none,

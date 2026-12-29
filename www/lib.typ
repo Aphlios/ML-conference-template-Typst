@@ -1,3 +1,4 @@
+#import "support/acm.typ" as acm
 #import "support/inspection.typ": report, checkpoint, end-main
 #import "support/manuscript.typ": ai-disclosure, ethics, impact, reproducibility
 #import "support/panels.typ": subfigures, subtables, subfigure, subtable
@@ -114,19 +115,26 @@
   title: [], authors: (), affiliations: (:), abstract: [], keywords: (), review: true,
   paper-id: none, running-title: none,
   concepts: none, doi: none, running-authors: auto,
-  rights: none, print-reference: true,
+  rights: none, print-reference: true, publication-year: 2027,
+  anonymous: auto, isbn: none, booktitle: publication, conference-info: conference,
   // Kept for existing callers. Typst fills the last page in reading order.
   balance: false, body,
 ) = {
   let authors = credits.prepare(authors, affiliations)
+  let concepts = acm.ccs(concepts)
+  let blind = if anonymous == auto { review } else { anonymous }
+  let production = not review and not blind
+  let conference = if production { conference-info } else { conference }
+  let publication = if production { booktitle } else { publication }
+  let year = if production { publication-year } else { 2027 }
   let names = authors.map(a => a.name)
-  let byline = if review { [Anonymous Author(s)] } else { names.join(", ", last: " and ") }
+  let byline = if blind { [Anonymous Author(s)] } else { names.join(", ", last: " and ") }
   // acmart keeps the ID out of the ACM reference block.
-  let submission = if review and paper-id != none and paper-id != "" {
+  let submission = if review and blind and paper-id != none and paper-id != "" {
     [Submission Id: #paper-id]
   }
   let short-title = if running-title == none { title } else { running-title }
-  set document(title: title, author: if review { () } else { names }, keywords: keywords)
+  set document(title: title, author: if blind { () } else { names }, keywords: keywords)
   set text(font: serif, size: 9 * tex-pt, top-edge: 0.7em, bottom-edge: -0.2em, lang: "en")
   show math.equation: set text(font: families("equation"))
   show raw: set text(font: families("mono"))
@@ -136,7 +144,7 @@
   set columns(gutter: 23.91pt)
 
   let short-authors = if submission != none { [Anon. #submission] }
-    else if review { [Anon.] }
+    else if blind { [Anon.] }
     else if running-authors != auto { running-authors }
     else if names.len() > 2 { [#names.first() et al.] }
     else { byline }
@@ -269,10 +277,10 @@
     set align(center)
     set par(justify: false, first-line-indent: 0pt, leading: 8.19pt, spacing: 0pt)
     text(font: display, size: 17.215pt, top-edge: 8.3pt, weight: "bold", title)
-    if review or authors.len() > 0 { v(12 * tex-pt) }
+    if blind or authors.len() > 0 { v(12 * tex-pt) }
     set text(size: 12 * tex-pt)
     set par(leading: (14 - 12 * .9) * tex-pt)
-    if review {
+    if blind {
       set text(bottom-edge: "bounds")
       byline
       if submission != none { linebreak(); submission }
@@ -303,9 +311,10 @@
     set text(size: 6.97pt)
     set par(leading: 1.7pt, spacing: 2pt, first-line-indent: 0pt)
     line(length: 100%, stroke: 0.4pt)
-    if not review and rights != none { rights; parbreak() }
+    if production and rights != none { rights; parbreak() }
     [_#conference._]
-    if not review and doi != none { linebreak(); link("https://doi.org/" + doi) }
+    if production and isbn != none { linebreak(); [ACM ISBN #isbn] }
+    if production and doi != none { linebreak(); acm.doi-link(doi) }
   }))
 
   let front-heading(title) = block(
@@ -333,12 +342,13 @@
         [#n #if n == 1 [page] else [pages].]
       }
       [*ACM Reference Format:* #linebreak()
-        #byline. 2027. #title#period-after(title) In #emph(publication). ACM, New York, NY, USA, #pages]
-      if not review and doi != none { [ #link("https://doi.org/" + doi)] }
+        #byline. #year. #title#period-after(title) In #emph(publication). ACM, New York, NY, USA, #pages]
+      if production and doi != none { [ #acm.doi-link(doi)] }
     })
   }
-  paper-settings.update((venue: "www", private: review))
-  report("www", authors, review, paper-id)
+  paper-settings.update((venue: "www", private: blind))
+  report("www", authors, blind, paper-id,
+    features: (ccs: concepts not in (none, "", []), keywords: keywords.len() > 0))
   show: algo.styles.with(separator: [ ], clearance: 15 * tex-pt)
   statements(body)
 }

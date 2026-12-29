@@ -2,11 +2,12 @@
 
 // Compile with --input mode=final to check the author block.
 #let mode = sys.inputs.at("mode", default: "review")
-#assert(mode in ("review", "final", "supplement"), message: "Invalid mode for this template.")
-#let review = mode != "final"
+#assert(mode in ("review", "final", "preprint", "draft", "supplement"), message: "Invalid mode for this template.")
+#let review = mode in ("review", "supplement")
 
 #show: paper.with(
   review: review,
+  preprint: mode in ("preprint", "draft"),
   supplement: if mode == "supplement" { include "supplement.typ" },
   title: [When Attention Sees Double],
   running-title: [When Attention Sees Double],

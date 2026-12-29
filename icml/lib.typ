@@ -59,7 +59,7 @@
 )
 
 #let paper(
-  preprint: sys.inputs.at("mode", default: "") == "preprint", preprint-date: auto,
+  preprint: false, preprint-date: auto,
   title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   stretch-abstract: auto, volume: none, font: families("serif", system: "Times New Roman"), corresponding: auto,

@@ -18,6 +18,12 @@
     message: "Provide at least one matching " + child-kind + "().")
   assert(numbering != none, message: "A group of referenceable panels needs numbering.")
 
+  // Preserve a description on the outer figure if every panel supplies one.
+  if alt == none and kind == image and children.all(c => type(c.alt) == str and c.alt.trim() != "") {
+    alt = children.enumerate().map(((i, item)) => {
+      std.numbering("(a)", i + 1) + " " + item.alt
+    }).join(" ")
+  }
   figure(kind: kind, caption: caption, alt: alt, placement: placement,
     scope: scope, numbering: numbering, context {
       let venue = paper-settings.get().venue

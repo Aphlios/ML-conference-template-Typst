@@ -1,7 +1,7 @@
 """Exercise author-facing features in all standalone papers, without a network."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import json
 import re
@@ -42,7 +42,12 @@ def inspect_visibility(doc, venue, named):
     if venue in {"kdd", "www", "siggraph", "aamas", "aaai", "icaps"}:
         fields.append("privaterights")
     if venue in {"kdd", "www", "siggraph"}:
-        fields.append("privatedoi")
+        fields.extend(("privatedoi", "2099"))
+        fields.extend(("assignedissue", "edition8855") if venue == "siggraph"
+                      else ("assignedisbn", "proofcity", "proofvolume"))
+        require(text.count("computingmethodologies") == 1 and "robotics" in text and "speech" in text,
+                f"{venue} CCS grouping")
+        require("doi.org/https://" not in all_text, f"{venue} DOI prefix repeated")
     for field in fields:
         require((field in all_text) == named, f"{venue} incorrect visibility for {field}")
     for value in ("northuniversity", "sharedcenter", "equalcontribution", "deltalab",
@@ -70,7 +75,14 @@ def check_paper(venue, mode, out, fonts, strict):
     if venue in {"aamas", "www", "kdd", "siggraph"}:
         options = "rights: [PrivateRights],"
         if venue != "aamas":
-            options += 'doi: "10.0000/PrivateDOI",'
+            options += 'doi: "https://doi.org/10.0000/PrivateDOI", publication-year: 2099,'
+            if venue == "siggraph":
+                options += 'article-number: [Edition8855], publication-date: [AssignedIssue],'
+            else:
+                options += 'isbn: "AssignedISBN", booktitle: [ProofVolume], conference-info: [ProofCity],'
+            source = source.replace("weight: 500),),", """weight: 500),
+             (area: [Computing methodologies], topic: [Robotics], weight: 300),
+             (area: [Science], topic: [Speech], weight: 100),),""")
     if venue in {"aaai", "icaps"}:
         options = "notice: [PrivateRights],"
     if venue == "jmlr":
@@ -133,7 +145,7 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     jobs = [(venue, mode) for venue in venues for mode in ("review", "final")]
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ProcessPoolExecutor(max_workers=4) as pool:
         results = [pool.submit(check_paper, *job, out, fonts, not args.tex) for job in jobs]
         for (venue, mode), result in zip(jobs, results):
             try:

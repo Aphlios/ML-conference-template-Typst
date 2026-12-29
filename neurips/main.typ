@@ -3,10 +3,11 @@
 // Compile with --input mode=final to check the author block.
 #let mode = sys.inputs.at("mode", default: "review")
 #assert(mode in ("review", "final", "preprint"), message: "Invalid mode for this template.")
-#let review = mode != "final"
+#let review = mode == "review"
 
 #show: paper.with(
   review: review,
+  preprint: mode == "preprint",
   title: [When Attention Sees Double],
   running-title: [When Attention Sees Double],
   authors: (

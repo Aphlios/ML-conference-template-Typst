@@ -1,4 +1,6 @@
 // Read the official 2026 questionnaire as data. No TeX commands are executed.
+#import "support/inspection.typ": text-of
+
 #let answer(value) = {
   let colors = (Yes: blue, No: orange, "N/A": gray, TODO: red)
   assert(value in colors, message: "Use Yes, No or N/A for each checklist item.")
@@ -40,7 +42,7 @@
     assert(question != none, message: "Missing checklist question.")
     let (choice, reason) = answers.at(i, default: ("TODO", text(fill: red)[TODO]))
     if strict {
-      let missing = reason == none or reason == [] or (type(reason) == str and reason.trim() == "")
+      let missing = lower(text-of(reason).trim()) in ("", "todo", "[todo]")
       assert(choice != "TODO" and not missing, message: "Missing answer or justification for item " + str(i + 1))
     }
     let items = ()

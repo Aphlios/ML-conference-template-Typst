@@ -1,3 +1,4 @@
+#import "support/acm.typ" as acm
 #import "support/inspection.typ": report, checkpoint, end-main
 #import "support/manuscript.typ": ai-disclosure, ethics, impact, reproducibility
 #import "support/panels.typ": subfigures, subtables, subfigure, subtable
@@ -115,12 +116,18 @@
   paper-id: "0000", running-title: none,
   concepts: none, doi: none, running-authors: auto,
   teaser: none, journal: publication,
-  rights: none, print-reference: true,
+  rights: none, print-reference: true, publication-year: 2027,
+  volume: none, issue: none, article-number: none, publication-date: none,
   // Kept for existing callers. Typst fills the last page in reading order.
   balance: false, body,
 ) = {
   let authors = credits.prepare(authors, affiliations)
-  let journal = if review { publication } else { journal }
+  let concepts = acm.ccs(concepts)
+  let production = not review
+  let journal = if review { publication } else {
+    acm.journal-info(journal, volume, issue, article-number, publication-date)
+  }
+  let year = if production { publication-year } else { 2027 }
   let names = authors.map(a => a.name)
   let byline = if review { [Anonymous Author(s)] } else { names.join(", ", last: " and ") }
   let short-title = if running-title == none { title } else { running-title }
@@ -290,13 +297,13 @@
     set text(size: 6.97pt)
     set par(leading: 1.7pt, spacing: 2pt, first-line-indent: 0pt)
     line(length: 100%, stroke: 0.4pt)
-    if not review and rights != none { rights; parbreak() }
+    if production and rights != none { rights; parbreak() }
     [#emph(journal)]
     if not review {
       let emails = authors.map(a => a.at("email", default: "")).filter(e => e != "")
       if emails.len() > 0 { [ Authors’ addresses: #emails.join(", ").] }
     }
-    if not review and doi != none { linebreak(); link("https://doi.org/" + doi) }
+    if production and doi != none { linebreak(); acm.doi-link(doi) }
   }))
 
   {
@@ -315,12 +322,13 @@
         [#n #if n == 1 [page] else [pages].]
       }
       [*ACM Reference Format:* #linebreak()
-        #byline. 2027. #title#period-after(title) #emph(journal) #pages]
-      if not review and doi != none { [ #link("https://doi.org/" + doi)] }
+        #byline. #year. #title#period-after(title) #emph(journal) #pages]
+      if production and doi != none { [ #acm.doi-link(doi)] }
     })
   }
   paper-settings.update((venue: "siggraph", private: review))
-  report("siggraph", authors, review, paper-id)
+  report("siggraph", authors, review, paper-id,
+    features: (ccs: concepts not in (none, "", []), keywords: keywords.len() > 0))
   show: algo.styles.with(separator: [ ], clearance: 15 * tex-pt)
   statements(body)
 }

@@ -3,10 +3,11 @@
 // JMLR keeps names in the manuscript. Add editorial details when assigned.
 #let mode = sys.inputs.at("mode", default: "review")
 #assert(mode in ("review", "final", "preprint"), message: "Invalid mode for this template.")
-#let review = mode != "final"
+#let review = mode == "review"
 
 #show: paper.with(
   review: review,
+  preprint: mode == "preprint",
   anonymous: false,
   // editor: "...", volume: 27, year: 2026, history: [Submitted ...],
   title: [When Attention Sees Double],

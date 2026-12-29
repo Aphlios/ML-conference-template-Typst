@@ -62,7 +62,7 @@
 #let paper(
   title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
-  publication-date: none, openreview: none, preprint: sys.inputs.at("mode", default: "") == "preprint",
+  publication-date: none, openreview: none, preprint: false,
   font: families("serif"),
   sans: families("sans"),
   body,

@@ -12,19 +12,25 @@ def sync(check=False):
     if not sources or len(papers) != 18:
         raise ValueError("Expected shared sources and 18 standalone templates")
     stale = []
+    acm = {"kdd", "www", "siggraph"}
+    # The two AAAI-format kits use the same checklist parser.
+    copies = [(ROOT / "aaai/reproducibility.typ", ROOT / "icaps/reproducibility.typ")]
     for folder in papers:
         for src in sources:
-            dest = folder / "support" / src.name
-            if dest.is_file() and dest.read_bytes() == src.read_bytes():
+            if src.name == "acm.typ" and folder.name not in acm:
                 continue
-            if check:
-                stale.append(str(dest.relative_to(ROOT)))
-            else:
-                dest.parent.mkdir(exist_ok=True)
-                dest.write_bytes(src.read_bytes())
+            copies.append((src, folder / "support" / src.name))
+    for src, dest in copies:
+        if dest.is_file() and dest.read_bytes() == src.read_bytes():
+            continue
+        if check:
+            stale.append(str(dest.relative_to(ROOT)))
+        else:
+            dest.parent.mkdir(exist_ok=True)
+            dest.write_bytes(src.read_bytes())
     if stale:
         raise ValueError("Out of sync: " + ", ".join(stale))
-    print(f"{len(sources)} support modules match in {len(papers)} standalone templates.")
+    print(f"{len(copies)} support files match in {len(papers)} standalone templates.")
 
 
 if __name__ == "__main__":

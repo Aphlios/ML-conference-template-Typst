@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import unicodedata
+from urllib.parse import unquote
 
 import pymupdf
 
@@ -65,21 +66,25 @@ def limits(venue, mode, track, short=False):
 
 
 def inspect_pdf(doc, info, mode, warnings, errors):
-    text = normalize(" ".join(page.get_text() for page in doc))
+    raw_text = " ".join(page.get_text() for page in doc)
+    text = normalize(raw_text)
     if info["blind"]:
         links = [link.get("uri", "") for page in doc for link in page.get_links()]
-        data = text + normalize(str(doc.metadata) + doc.get_xml_metadata() + " ".join(links))
+        other = [str(doc.metadata), doc.get_xml_metadata(), str(doc.get_toc()), *links]
+        other += info["descriptions"]
+        data = text + normalize(unquote(" ".join(other)))
         if doc.metadata.get("author"):
             errors.append("Blind copy contains author metadata.")
         if any(normalize(s) in data for s in info["identities"] if len(normalize(s)) >= 4):
-            warnings.append("An author name, email or ORCID may appear in text, metadata or links.")
+            warnings.append("Check for an author name, affiliation, email or ORCID in the blind PDF.")
         if any("orcid.org/" in u or u.startswith("mailto:") for u in links):
             warnings.append("Check ORCID or email links in the blind copy.")
         if any(normalize(h["title"]) in {"acknowledgments", "authorcontributions",
                 "contributionstatement", "funding", "acknowledgmentsanddisclosureoffunding"}
                for h in info["headings"]):
             warnings.append("Review a potentially identifying credit section in the blind copy.")
-    if "todo" in text or "replacethis" in text or "whenattentionseesdouble" in text:
+    if (re.search(r"\bTODO\b", raw_text, re.I) or "replacethis" in text
+            or "whenattentionseesdouble" in text or "codexgeneratedthis" in text):
         warnings.append("Sample text or a TODO may still be present.")
     if info["undescribed"]:
         pages = ", ".join(map(str, sorted(set(info["undescribed"]))))
@@ -87,10 +92,17 @@ def inspect_pdf(doc, info, mode, warnings, errors):
     if info["venue"] in {"iccv", "eccv", "aamas", "siggraph", "ijcai"} and (
         mode in {"review", "rebuttal"} and str(info["id"]) in {"0000", "0042", "*****", ""}):
         warnings.append("Verify the submission ID. It matches a placeholder.")
-    if info["venue"] == "ijcai" and mode in {"review", "final"}:
+    # Only the source kits can certify their template versions. The AAAI
+    # submission option deliberately disables the example's pdfinfo block.
+    venue = info["venue"]
+    expected = {"ijcai": "IJCAI.2027.1", "kr": "KR.2026.0"}.get(venue)
+    if venue in {"aaai", "icaps"} and mode == "final":
+        expected = "2027.2"
+    if expected and mode in {"review", "final"}:
         kind, value = doc.xref_get_key(-1, "Info")
-        if kind != "xref" or doc.xref_get_key(int(value.split()[0]), "TemplateVersion")[1] != "IJCAI.2027.1":
-            errors.append("Missing /TemplateVersion (IJCAI.2027.1). Use the official IJCAI author kit.")
+        if kind != "xref" or doc.xref_get_key(int(value.split()[0]), "TemplateVersion")[1] != expected:
+            issues = warnings if venue in {"aaai", "icaps"} else errors
+            issues.append(f"Missing /TemplateVersion ({expected}). Check the official {venue.upper()} author kit.")
     if "\ufffd" in text or "\x00" in text:
         warnings.append("Check for missing or unextractable glyphs.")
     for page in doc:
@@ -146,6 +158,10 @@ def check(path, args):
         from check import tex_paths
         flags = tex_paths()
     info, records, pdf = typeset(path, args.mode, args.input, flags)
+    return assess(info, records, pdf, args)
+
+
+def assess(info, records, pdf, args):
     venue = info["venue"]
     main_limit, total_limit = limits(venue, args.mode, info["track"], args.short)
     if args.max_pages is not None:
@@ -167,19 +183,26 @@ def check(path, args):
             errors.append(f"Main text uses {main_pages} pages, limit {main_limit}.")
     if total_limit is not None and total > total_limit:
         errors.append(f"The PDF has {total} pages, limit {total_limit}.")
+    if venue in {"siggraph", "kdd", "www"} and args.mode in {"review", "final"}:
+        if args.mode == "review" and not info["blind"]:
+            warnings.append("Named ACM review. Confirm that this track permits author names.")
+        if total > 2:
+            for key, name in (("ccs", "CCS concepts"), ("keywords", "keywords")):
+                if not info["features"].get(key):
+                    warnings.append(f"ACM papers over two pages should include {name}.")
     if venue == "siggraph" and args.mode == "review" and main_pages and main_pages > 9:
         warnings.append("Check the nine-page threshold for the Conference Paper outcome.")
-    if args.mode in {"review", "final"} and any(r["paper-check"] == "supplement" for r in records):
-        if venue in {"cvpr", "iccv"}:
-            warnings.append("Separate the supplementary pages from the main submission.")
+    if (args.mode in {"review", "final"} and venue in {"cvpr", "iccv"}
+            and any(r["paper-check"] == "supplement" for r in records)):
+        warnings.append("Separate the supplementary pages from the main submission.")
     return dict(venue=venue, mode=args.mode, pages=total, main_pages=main_pages,
                 main_limit=main_limit, total_limit=total_limit, errors=errors, warnings=warnings)
 
 
-def main():
+def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paper", type=Path, nargs="?", default=Path("main.typ"))
-    parser.add_argument("--mode", choices=["review", "final", "preprint", "rebuttal", "supplement"],
+    parser.add_argument("--mode", choices=["review", "final", "preprint", "draft", "rebuttal", "supplement"],
                         default="review")
     parser.add_argument("--input", action="append", default=[], metavar="KEY=VALUE")
     parser.add_argument("--short", action="store_true", help="Short track for ICAPS, KR or WWW")
@@ -192,6 +215,11 @@ def main():
     fonts.add_argument("--builtin", action="store_true")
     parser.add_argument("--strict", action="store_true", help="Fail on warnings too")
     parser.add_argument("--json", action="store_true")
+    return parser
+
+
+def main():
+    parser = arguments()
     args = parser.parse_args()
     try:
         result = check(args.paper, args)
