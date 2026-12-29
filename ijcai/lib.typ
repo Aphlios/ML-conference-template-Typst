@@ -1,3 +1,5 @@
+#import "support/inspection.typ": report, checkpoint, end-main
+#import "support/manuscript.typ": ai-disclosure, ethics, impact, reproducibility
 #import "support/panels.typ": subfigures, subtables, subfigure, subtable
 #import "support/references.typ": refs
 #import "support/listing.typ": listing
@@ -34,6 +36,7 @@
 
 // Use once before the first appendix. Keep figure, table and equation counters.
 #let appendix(body) = {
+  checkpoint("appendix")
   counter(heading).update(0)
   set heading(numbering: "A.1", supplement: [Appendix])
   body
@@ -53,14 +56,20 @@
 )
 
 #let paper(
+  supplement: none,
   title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   anonymous: auto, serif: families("serif", system: "Times New Roman"),
   sans: families("sans", system: "Arial"),
   body,
 ) = {
+  // A separate supplement inherits the title and suppresses all author data.
+  let review = review or supplement != none
+  let title = if supplement == none { title } else { [#title — Supplementary Material] }
+  let abstract = if supplement == none { abstract } else { none }
+  let body = if supplement == none { body } else { supplement }
   let authors = credits.prepare(authors, affiliations)
-  let blind = if anonymous == auto { review } else { anonymous }
+  let blind = supplement != none or if anonymous == auto { review } else { anonymous }
   // IJCAI keeps the title and names out of PDF metadata in both modes.
   set document(
     title: none, author: (),
@@ -216,6 +225,7 @@
     block(inset: (x: 2em, bottom: quote-skip), below: ex, abstract)
   }
   paper-settings.update((venue: "ijcai", private: blind))
+  report("ijcai", authors, blind, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 16 * tex-pt, wide: 18 * tex-pt)
   statements(body)
 }

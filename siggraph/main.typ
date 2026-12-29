@@ -1,7 +1,9 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix
+#import "lib.typ": paper, bib-style, bib-data, appendix, end-main, acknowledgments
 
 // Compile with --input mode=final to check the author block.
-#let review = sys.inputs.at("mode", default: "review") != "final"
+#let mode = sys.inputs.at("mode", default: "review")
+#assert(mode in ("review", "final"), message: "Invalid mode for this template.")
+#let review = mode != "final"
 
 #show: paper.with(
   review: review,
@@ -25,6 +27,10 @@
 )
 
 #include "paper.typ"
+
+#end-main()
+
+// #acknowledgments[Add acknowledgments and funding here.]
 
 #bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
 

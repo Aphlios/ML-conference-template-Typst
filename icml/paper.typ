@@ -51,6 +51,7 @@ still contributes to the sum that normalizes those scores.
       ).flatten(),
     )
   ],
+  alt: "The kite receives 40 percent of attention initially, 57 percent when only it is doubled, and 40 percent when all patches are doubled.",
   caption: [Attention to the kite (A) and sky (B, C, D). Each segment spans
     one key's share. The percentages sum the segments labeled A in each row.],
 ) <patches>
@@ -106,6 +107,7 @@ with a 40% share needs only two instances to cross this threshold.
       ..(0.1, 0.2, 0.4, 0.6).map(p => ([#calc.round(100 * p)%], ..copies.map(m => cell(p, m)))).flatten(),
     )
   ],
+  alt: "Each row shows a larger group share as the copy count increases. A gray cell denotes exactly half the attention.",
   caption: [Group share by copy count, rounded to whole percentages. Gray marks a tie.],
 ) <thresholds>
 

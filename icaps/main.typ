@@ -1,10 +1,13 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix
+#import "lib.typ": paper, bib-style, bib-data, appendix, end-main, ethics, acknowledgments
 
 // Compile with --input mode=final to check the author block.
-#let review = sys.inputs.at("mode", default: "review") != "final"
+#let mode = sys.inputs.at("mode", default: "review")
+#assert(mode in ("review", "final", "supplement"), message: "Invalid mode for this template.")
+#let review = mode != "final"
 
 #show: paper.with(
   review: review,
+  supplement: if mode == "supplement" { include "supplement.typ" },
   title: [When Attention Sees Double],
   running-title: [When Attention Sees Double],
   authors: (
@@ -25,6 +28,11 @@
 )
 
 #include "paper.typ"
+
+#end-main()
+
+// #ethics[Discuss any ethical considerations here.]
+// #acknowledgments[Add acknowledgments and funding here.]
 
 #bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
 

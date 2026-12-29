@@ -27,6 +27,7 @@ THEOREM_API = [
 SUPPORT_API = ["named-only", "acknowledgments", "funding", "author-contributions"]
 SUPPORT_API += ["algo", "algorithm", "input", "output", "step", "for-loop", "while-loop", "if-else", "repeat-until", "return-value", "comment"]
 SUPPORT_API += ["subfigures", "subtables", "subfigure", "subtable", "refs", "listing"]
+SUPPORT_API += ["ai-disclosure", "ethics", "impact", "reproducibility"]
 HELPERS = {
     "run-in": "`run-in(title, body)` starts a paragraph with an inline heading.",
     "checklist": "`checklist(source, answers: ())` takes the official questionnaire as a string and an array of answer and justification pairs.",
@@ -233,6 +234,13 @@ def stage(row, destination):
     (destination / "README.md").write_text(readme(row))
     (destination / "LICENSE").write_text(licenses())
     api = starter_api(v) + THEOREM_API + [n for n in EXTRAS.get(v, []) if n != "checklist"]
+    if v in {"cvpr", "iccv"}:
+        api.append("rebuttal")
+    if v in {"aaai", "icaps"}:
+        api.append("reproducibility-checklist")
+        shutil.copyfile(source / "reproducibility.typ", destination / "reproducibility.typ")
+        checklist = (source / "checklist.typ").read_text().replace('#import "lib.typ": ', f'#import "{row["spec"]}": ')
+        (tpl / "checklist.typ").write_text(checklist)
     api = list(dict.fromkeys([*api, *SUPPORT_API]))
     entry = '#import "layout.typ": ' + ", ".join(api) + "\n"
     if v == "neurips":
@@ -263,6 +271,10 @@ def stage(row, destination):
                             'editor: "Assigned name", volume: 27, year: 2026, history: [Submitted May 2026]')
     (tpl / "main.typ").write_text(main)
     require("NOTES.md" not in main, f"{v} starter refers to an unpackaged file")
+    for extra in ("response.typ", "supplement.typ"):
+        if (source / extra).exists():
+            data = (source / extra).read_text().replace('#import "lib.typ": ', f'#import "{row["spec"]}": ')
+            (tpl / extra).write_text(data)
     shutil.copyfile(source / "paper.typ", tpl / "paper.typ")
     shutil.copyfile(source / "references.bib", tpl / "references.bib")
 
@@ -287,7 +299,14 @@ def build_one(row, out, compiler, font_paths):
         project = tmp / "project"
         flags = ["--package-path", packages, "--package-cache-path", tmp / "cache"]
         init_project([compiler, "init", *flags, row["spec"], project], tmp)
-        require({p.name for p in project.iterdir()} == {"main.typ", "paper.typ", "references.bib"},
+        expected = {"main.typ", "paper.typ", "references.bib"}
+        if v in {"cvpr", "iccv"}:
+            expected.add("response.typ")
+        if v in {"aaai", "icaps", "aamas", "kr", "ijcai"}:
+            expected.add("supplement.typ")
+        if v in {"aaai", "icaps"}:
+            expected.add("checklist.typ")
+        require({p.name for p in project.iterdir()} == expected,
                 "Unexpected project contents")
         for file in project.iterdir():
             require(file.read_bytes() == (pkg / "template" / file.name).read_bytes(), file.name)

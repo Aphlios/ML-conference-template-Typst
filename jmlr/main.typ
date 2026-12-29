@@ -1,7 +1,9 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix
+#import "lib.typ": paper, bib-style, bib-data, bib-short, appendix, end-main, acknowledgments
 
 // JMLR keeps names in the manuscript. Add editorial details when assigned.
-#let review = sys.inputs.at("mode", default: "review") != "final"
+#let mode = sys.inputs.at("mode", default: "review")
+#assert(mode in ("review", "final", "preprint"), message: "Invalid mode for this template.")
+#let review = mode != "final"
 
 #show: paper.with(
   review: review,
@@ -27,10 +29,14 @@
 
 #include "paper.typ"
 
+// #acknowledgments[Add acknowledgments and funding here.]
+
 // Optional appendices. Switch numbering once before the first appendix.
 // #show: appendix
 // = Proofs <app:proofs>
 // == Lemmas
 // = Additional experiments
 
-#bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
+#end-main()
+
+#bibliography(bib-data(read("references.bib")), style: if sys.inputs.at("bib", default: "") == "short" { bib-short } else { bib-style }, title: [References])

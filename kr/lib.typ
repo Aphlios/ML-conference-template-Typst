@@ -1,3 +1,5 @@
+#import "support/inspection.typ": report, checkpoint, end-main
+#import "support/manuscript.typ": ai-disclosure, ethics, impact, reproducibility
 #import "support/panels.typ": subfigures, subtables, subfigure, subtable
 #import "support/references.typ": refs
 #import "support/listing.typ": listing
@@ -78,6 +80,7 @@
 
 // Use once before the first appendix. Keep figure, table and equation counters.
 #let appendix(body) = {
+  checkpoint("appendix")
   counter(heading).update(0)
   set heading(numbering: "A.1", supplement: [Appendix])
   manuscript(body)
@@ -103,11 +106,17 @@
 )
 
 #let paper(
+  supplement: none,
   title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   font: families("serif", system: "Times New Roman"),
   body,
 ) = {
+  // A separate supplement inherits the title and suppresses all author data.
+  let review = review or supplement != none
+  let title = if supplement == none { title } else { [#title — Supplementary Material] }
+  let abstract = if supplement == none { abstract } else { none }
+  let body = if supplement == none { body } else { supplement }
   let authors = credits.prepare(authors, affiliations)
   set bibliography(style: bib-style)
   set document(title: title, author: if review { () } else { authors.map(a => a.name) })
@@ -236,6 +245,7 @@
     ]
   }
   paper-settings.update((venue: "kr", private: review))
+  report("kr", authors, review, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
   statements(manuscript(body))
 }

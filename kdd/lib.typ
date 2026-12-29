@@ -1,3 +1,5 @@
+#import "support/inspection.typ": report, checkpoint, end-main
+#import "support/manuscript.typ": ai-disclosure, ethics, impact, reproducibility
 #import "support/panels.typ": subfigures, subtables, subfigure, subtable
 #import "support/references.typ": refs
 #import "support/listing.typ": listing
@@ -64,6 +66,7 @@
 
 // Use once before the first appendix. Keep figure, table and equation counters.
 #let appendix(body) = {
+  checkpoint("appendix")
   counter(heading).update(0)
   set heading(numbering: "A.1", supplement: [Appendix])
   body
@@ -335,6 +338,7 @@
     })
   }
   paper-settings.update((venue: "kdd", private: review))
+  report("kdd", authors, review, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 15 * tex-pt)
   statements(body)
 }

@@ -1,3 +1,5 @@
+#import "support/inspection.typ": report, checkpoint, end-main
+#import "support/manuscript.typ": ai-disclosure, ethics, impact, reproducibility
 #import "support/panels.typ": subfigures, subtables, subfigure, subtable
 #import "support/references.typ": refs
 #import "support/listing.typ": listing
@@ -8,6 +10,7 @@
 #import "support/manuscript.typ": paper-settings, named-only, acknowledgments, funding, author-contributions
 
 // Journal of Machine Learning Research. Journal metadata is supplied by the editor.
+#let bib-short = read("short.csl", encoding: none)
 #let bib-style = read("references.csl", encoding: none)
 // The last family in each list ships with Typst. The default searches in order.
 #let font-order = (
@@ -35,6 +38,7 @@
 #let leading = (13.6 - 10.95 * .68) * tex-pt
 
 #let appendix(body) = {
+  checkpoint("appendix")
   counter(heading).update(0)
   set heading(numbering: "A.1", supplement: [Appendix])
   show heading.where(numbering: "A.1"): it => context {
@@ -74,6 +78,7 @@
 )
 
 #let paper(
+  preprint: sys.inputs.at("mode", default: "") == "preprint",
   title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   editor: auto, volume: none, year: none, history: none, article-url: none,
@@ -82,7 +87,7 @@
   body,
 ) = {
   let authors = credits.prepare(authors, affiliations)
-  assert(volume == none or year != none, message: "Supply year together with volume.")
+  assert(preprint or volume == none or year != none, message: "Supply year together with volume.")
   let names = authors.map(a => a.name)
   let short = if running-title == none { title } else { running-title }
   let byline = if anonymous { [Anonymous] } else if short-authors != none { short-authors } else {
@@ -109,21 +114,21 @@
     header-ascent: 0pt, footer-descent: 0pt,
     header: context {
       let p = counter(page).get().first()
-      if p == 1 {
+      if p == 1 and not preprint {
         place(top + left, dy: 42.6pt, block(width: 100%)[
           #set text(size: 7.97pt)
           Journal of Machine Learning Research#h(.5em)
           #if not review and volume != none [#volume (#year) 1–#counter(page).final().first()]
           #h(1fr)#if not review [#history]
         ])
-      } else {
+      } else if p > 1 {
         place(top + center, dy: 41.2pt, text(font: caps, size: 9.963pt, features: ("smcp",),
           if calc.even(p) { byline } else { short }))
       }
     },
     footer: context {
       if counter(page).get().first() == 1 {
-        if not review and not anonymous and year != none {
+        if not review and not anonymous and not preprint and year != none {
           place(top + left, dy: 24.5pt, block(width: 100%)[
             #set text(size: 7.97pt)
             #set par(leading: 4pt)
@@ -245,7 +250,7 @@
         }
         credits.notes(authors)
       }
-      if not anonymous and editor != none {
+      if not anonymous and not preprint and editor != none {
         v(before-editor)
         text(size: 10 * tex-pt, bottom-edge: "bounds")[*Editor:* #if review or editor == auto [Unassigned] else [#editor]]
       }
@@ -277,6 +282,7 @@
     }
   }
   paper-settings.update((venue: "jmlr", private: anonymous))
+  report("jmlr", authors, anonymous, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
   statements(body)
 }

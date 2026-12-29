@@ -1,3 +1,6 @@
+#import "reproducibility.typ": reproducibility-checklist
+#import "support/inspection.typ": report, checkpoint, end-main
+#import "support/manuscript.typ": ai-disclosure, ethics, impact, reproducibility
 #import "support/panels.typ": subfigures, subtables, subfigure, subtable
 #import "support/references.typ": refs
 #import "support/listing.typ": listing
@@ -88,6 +91,7 @@
 
 // AAAI Press leaves headings unnumbered unless the author enables numbering.
 #let appendix(body) = context {
+  checkpoint("appendix")
   counter(heading).update(0)
   let numbered = heading.numbering != none
   set heading(numbering: if numbered { "A.1" }, supplement: [Appendix])
@@ -107,12 +111,18 @@
 )
 
 #let paper(
+  supplement: none,
   title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   font: families("serif", system: "Times New Roman"),
   notice: auto,
   body,
 ) = {
+  // A separate supplement inherits the title and suppresses all author data.
+  let review = review or supplement != none
+  let title = if supplement == none { title } else { [#title — Supplementary Material] }
+  let abstract = if supplement == none { abstract } else { none }
+  let body = if supplement == none { body } else { supplement }
   let authors = credits.prepare(authors, affiliations)
   set bibliography(style: bib-style)
   set document(
@@ -256,6 +266,7 @@
     ]
   }
   paper-settings.update((venue: "icaps", private: review))
+  report("icaps", authors, review, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
   statements(manuscript(body))
 }

@@ -73,6 +73,7 @@ its score. The two calculations give the same points in @sweep.
     panel(.1, rgb("#146574")), panel(.2, rgb("#665596")), panel(.4, rgb("#af421c"))),
   placement: top,
   scope: if sys.inputs.at("wide", default: "no") == "yes" { "parent" } else { "column" },
+  alt: "Three rising curves start at 10, 20 and 40 percent. Only the last crosses half after the first duplication.",
   caption: [Share of attention in percent as the number of instances increases.
     Each dot represents an integer count. The middle horizontal line marks
     half the attention budget. Only the rightmost head crosses that line
@@ -105,6 +106,7 @@ The rows of @pair-weights show how much of the group each patch receives.
       percent(b / (a + b)),
     )).flatten(),
   ),
+  alt: "The heavier the second patch, the more it should influence the merged value.",
   caption: [Weight of the second patch.],
 ) <pair-weights>
 

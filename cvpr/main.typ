@@ -1,10 +1,13 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix, supplementary
+#import "lib.typ": paper, bib-style, bib-data, appendix, supplementary, end-main, ai-disclosure, acknowledgments
 
 // Compile with --input mode=final to check the author block.
-#let review = sys.inputs.at("mode", default: "review") != "final"
+#let mode = sys.inputs.at("mode", default: "review")
+#assert(mode in ("review", "final", "rebuttal"), message: "Invalid mode for this template.")
+#let review = mode != "final"
 
 #show: paper.with(
   review: review,
+  response: if mode == "rebuttal" { include "response.typ" },
   title: [When Attention Sees Double],
   running-title: [When Attention Sees Double],
   authors: (
@@ -31,9 +34,14 @@
 // = Proofs <app:proofs>
 // == Additional lemmas
 
-#heading(numbering: none)[LLM Usage Statement]
-OpenAI Codex generated this example manuscript to test the template.
-The authors and affiliations are fictional.
+#end-main()
+
+// #acknowledgments[Add acknowledgments and funding here.]
+
+#ai-disclosure[
+  OpenAI Codex generated this example manuscript to test the template.
+  The authors and affiliations are fictional.
+]
 
 #bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
 

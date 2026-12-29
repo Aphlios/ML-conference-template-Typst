@@ -1,7 +1,9 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix
+#import "lib.typ": paper, bib-style, bib-data, appendix, end-main, author-contributions, acknowledgments, impact
 
 // Compile with --input mode=final for a named preprint.
-#let review = sys.inputs.at("mode", default: "review") != "final"
+#let mode = sys.inputs.at("mode", default: "review")
+#assert(mode in ("review", "final", "preprint"), message: "Invalid mode for this template.")
+#let review = mode != "final"
 
 #show: paper.with(
   review: review,
@@ -25,6 +27,13 @@
 )
 
 #include "paper.typ"
+
+// #impact[Describe the potential repercussions of this work.]
+
+#end-main()
+
+// #acknowledgments[Add acknowledgments and funding here.]
+// #author-contributions[Specify author roles here.]
 
 #bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
 

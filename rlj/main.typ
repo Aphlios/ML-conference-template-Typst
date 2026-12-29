@@ -1,7 +1,9 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix, supplementary
+#import "lib.typ": paper, bib-style, bib-data, appendix, supplementary, end-main, acknowledgments, impact
 
 // Compile with --input mode=final to check the author block.
-#let review = sys.inputs.at("mode", default: "review") != "final"
+#let mode = sys.inputs.at("mode", default: "review")
+#assert(mode in ("review", "final"), message: "Invalid mode for this template.")
+#let review = mode != "final"
 
 #show: paper.with(
   review: review,
@@ -35,11 +37,17 @@
 
 #include "paper.typ"
 
+// #impact[Describe the potential repercussions of this work.]
+
 // Optional, before the references. Cite the first appendix with @app:proofs.
 // #show: appendix
 // = Proofs <app:proofs>
 // == Proof of Lemma 1
 // = Additional experiments
+
+#end-main()
+
+// #acknowledgments[Add acknowledgments and funding here.]
 
 #bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
 

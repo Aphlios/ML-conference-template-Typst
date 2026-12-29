@@ -1,3 +1,5 @@
+#import "support/inspection.typ": report, checkpoint, end-main
+#import "support/manuscript.typ": ai-disclosure, ethics, impact, reproducibility
 #import "support/panels.typ": subfigures, subtables, subfigure, subtable
 #import "support/references.typ": refs
 #import "support/listing.typ": listing
@@ -35,6 +37,7 @@
 #let paragraph-gap = leading + 6 * tex-pt
 
 #let appendix(body) = {
+  checkpoint("appendix")
   counter(heading).update(0)
   set heading(numbering: "A.1", supplement: [Appendix])
   show heading.where(numbering: "A.1"): it => context {
@@ -59,7 +62,7 @@
 #let paper(
   title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
-  publication-date: none, openreview: none, preprint: false,
+  publication-date: none, openreview: none, preprint: sys.inputs.at("mode", default: "") == "preprint",
   font: families("serif"),
   sans: families("sans"),
   body,
@@ -204,6 +207,7 @@
     }
   }
   paper-settings.update((venue: "tmlr", private: anonymous))
+  report("tmlr", authors, anonymous, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
   statements(body)
 }

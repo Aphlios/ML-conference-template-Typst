@@ -1,7 +1,9 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix, acknowledgments
+#import "lib.typ": paper, bib-style, bib-data, appendix, acknowledgments, end-main
 
 // Compile with --input mode=final to check the author block.
-#let review = sys.inputs.at("mode", default: "review") != "final"
+#let mode = sys.inputs.at("mode", default: "review")
+#assert(mode in ("review", "final", "preprint"), message: "Invalid mode for this template.")
+#let review = mode != "final"
 
 #show: paper.with(
   review: review,
@@ -25,6 +27,8 @@
 
 #include "paper.typ"
 
+#end-main()
+
 #acknowledgments[
   This fictional example has no funding or competing interests to report.
 ]
@@ -39,7 +43,7 @@
 
 // The 2026 submission checklist is required. See NOTES.md to load the official
 // text. Each entry is a pair, for example ("Yes", [See Section 2.]).
-#if sys.inputs.at("checklist", default: "off") == "on" {
+#if sys.inputs.at("checklist", default: "off") in ("on", "strict") {
   import "checklist.typ": checklist
-  checklist(read("checklist.tex"), answers: ())
+  checklist(read("checklist.tex"), answers: (), strict: sys.inputs.at("checklist") == "strict")
 }

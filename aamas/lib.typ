@@ -1,3 +1,5 @@
+#import "support/inspection.typ": report, checkpoint, end-main
+#import "support/manuscript.typ": ai-disclosure, ethics, impact, reproducibility
 #import "support/panels.typ": subfigures, subtables, subfigure, subtable
 #import "support/references.typ": refs
 #import "support/listing.typ": listing
@@ -46,6 +48,7 @@
 
 // Use once before the first appendix. Keep figure, table and equation counters.
 #let appendix(body) = {
+  checkpoint("appendix")
   counter(heading).update(0)
   set heading(numbering: "A.1", supplement: [Appendix])
   body
@@ -90,6 +93,7 @@
 #let balance-short-page(it, top-margin, bottom-margin) = it
 
 #let paper(
+  supplement: none,
   title: [], authors: (), affiliations: (:), abstract: [], keywords: (), review: true,
   paper-id: "0000", running-title: none,
   track: [Research Paper Track],
@@ -97,6 +101,11 @@
   // Kept for existing callers. Typst fills the last page in reading order.
   balance: false, body,
 ) = {
+  // A separate supplement inherits the title and suppresses all author data.
+  let review = review or supplement != none
+  let title = if supplement == none { title } else { [#title — Supplementary Material] }
+  let abstract = if supplement == none { abstract } else { none }
+  let body = if supplement == none { body } else { supplement }
   let authors = credits.prepare(authors, affiliations)
   let names = authors.map(a => a.name)
   let byline = if review { [Anonymous Author(s)] } else { names.join(", ", last: " and ") }
@@ -283,6 +292,7 @@
     })
   }
   paper-settings.update((venue: "aamas", private: review))
+  report("aamas", authors, review, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 15 * tex-pt)
   statements(body)
 }

@@ -1,7 +1,9 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix
+#import "lib.typ": paper, bib-style, bib-data, appendix, end-main, ai-disclosure, impact, acknowledgments
 
 // Compile with --input mode=final to check the author block.
-#let review = sys.inputs.at("mode", default: "review") != "final"
+#let mode = sys.inputs.at("mode", default: "review")
+#assert(mode in ("review", "final", "preprint"), message: "Invalid mode for this template.")
+#let review = mode != "final"
 
 #show: paper.with(
   review: review,
@@ -25,14 +27,20 @@
 
 #include "paper.typ"
 
-#heading(numbering: none)[AI Disclosure Statement]
-OpenAI Codex generated this example manuscript to test the template.
-The authors and affiliations are fictional.
+#end-main()
 
-#heading(numbering: none)[Impact Statement]
-Repeated image regions can change the weight a model assigns to an object.
-The calculation isolates one possible effect of a tiling error. Assessing
-its impact on real predictions requires testing the full model.
+// #acknowledgments[Add acknowledgments and funding here.]
+
+#ai-disclosure[
+  OpenAI Codex generated this example manuscript to test the template.
+  The authors and affiliations are fictional.
+]
+
+#impact[
+  Repeated image regions can change the weight a model assigns to an object.
+  The calculation isolates one possible effect of a tiling error. Assessing
+  its impact on real predictions requires testing the full model.
+]
 
 #bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
 

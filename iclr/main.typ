@@ -1,7 +1,9 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix
+#import "lib.typ": paper, bib-style, bib-data, appendix, end-main, ai-disclosure, reproducibility, ethics, author-contributions, acknowledgments
 
 // Compile with --input mode=final to check the author block.
-#let review = sys.inputs.at("mode", default: "review") != "final"
+#let mode = sys.inputs.at("mode", default: "review")
+#assert(mode in ("review", "final"), message: "Invalid mode for this template.")
+#let review = mode != "final"
 
 #show: paper.with(
   review: review,
@@ -25,14 +27,23 @@
 
 #include "paper.typ"
 
-#heading(level: 2, numbering: none)[AI use statement]
-OpenAI Codex generated this fictional example, including its text and
-typesetting code. The illustration uses four hypothetical image patches.
+#end-main()
 
-#heading(level: 2, numbering: none)[Reproducibility statement]
-The bar chart and table in `paper.typ` use weights of 2, 1, 1 and 1.
-The heatmap evaluates the group share for each starting share and copy
-count. Recompile the document to regenerate all three.
+#ai-disclosure[
+  OpenAI Codex generated this fictional example, including its text and
+  typesetting code. The illustration uses four hypothetical image patches.
+]
+
+// #ethics[Discuss any ethical considerations here.]
+
+#reproducibility[
+  The bar chart and table in `paper.typ` use weights of 2, 1, 1 and 1.
+  The heatmap evaluates the group share for each starting share and copy
+  count. Recompile the document to regenerate all three.
+]
+
+// #author-contributions[Specify author roles here.]
+// #acknowledgments[Add acknowledgments and funding here.]
 
 #bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
 

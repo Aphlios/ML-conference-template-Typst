@@ -1,3 +1,5 @@
+#import "support/inspection.typ": report, checkpoint, end-main
+#import "support/manuscript.typ": ai-disclosure, ethics, impact, reproducibility
 #import "support/panels.typ": subfigures, subtables, subfigure, subtable
 #import "support/references.typ": refs
 #import "support/listing.typ": listing
@@ -49,6 +51,7 @@
 }
 
 #let appendix(body) = {
+  checkpoint("appendix")
   counter(heading).update(0)
   set heading(numbering: "A.1.", supplement: [Appendix])
   backmatter(body)
@@ -57,6 +60,7 @@
 // The kit's supplementary title spans both columns without a byline.
 #let supplementary(body) = {
   pagebreak(weak: true)
+  checkpoint("supplement")
   let size = 14.4 * tex-pt
   place(top + center, scope: "parent", float: true, clearance: size + leading, block(width: 100%)[
     #set align(center)
@@ -94,9 +98,15 @@
   serif: families("serif", system: "Times New Roman"),
   sans: families("sans", system: "Arial"),
   mono: families("mono", system: "Courier New"),
-  backrefs: true,
+  backrefs: true, page-numbers: auto, rebuttal: false, response: none,
   body,
 ) = {
+  let reply = rebuttal or response != none
+  let review = review or reply
+  let abstract = if reply { none } else { abstract }
+  let pages = if page-numbers == auto {
+    review and not reply or sys.inputs.at("page-numbers", default: "") == "on"
+  } else { page-numbers }
   let authors = credits.prepare(authors, affiliations)
   set document(
     title: title,
@@ -131,7 +141,7 @@
     margin: (x: .8125in, top: 75pt, bottom: 1.125in),
     background: if review { marks },
     footer-descent: 23pt,
-    footer: if review { context align(center, counter(page).display()) },
+    footer: if pages { context align(center, counter(page).display()) },
   )
   set heading(numbering: "1.1.")
   show heading: set par(justify: false, first-line-indent: 0pt)
@@ -215,34 +225,41 @@
   }
   show math.equation.where(block: true): set block(spacing: 10 * tex-pt)
 
-  place(top + center, scope: "parent", float: true, clearance: 33 * tex-pt, block(width: 100%)[
-    #set align(center)
-    #set par(justify: false, first-line-indent: 0pt, leading: 6.9pt)
-    #v(.375in + leading)
-    #text(size: 14.346pt, weight: "bold", title)
-    #let author-leading = (14 - 12 * .7) * tex-pt
-    #set par(leading: author-leading, spacing: author-leading)
-    #if review or authors.len() > 0 { v(24 * tex-pt) }
-    #set text(size: 12 * tex-pt)
-    #if review {
-      [Anonymous ICCV submission]
-      v((14 + 1) * tex-pt) // one empty author row plus 1pt
-      [Paper ID #paper-id]
-    } else if authors.len() > 0 {
-      for row in authors.chunks(2) {
-        grid(
-          columns: (1fr,) * row.len(), gutter: 10pt,
-          ..row.map(a => [
-            #credits.name(a)
-            #if a.affiliation != "" { linebreak() + a.affiliation }
-            #if a.email != "" { linebreak() + text(font: mono, size: 8.966pt, a.email) }
-          ]),
-        )
+  if reply {
+    // The CVF rebuttal has a compact title without a byline, abstract or folio.
+    set heading(numbering: "A.1.", supplement: [Appendix])
+    place(top + center, scope: "parent", float: true, clearance: 1em,
+      block(width: 100%, align(center, text(size: 12 * tex-pt, weight: "bold", title))))
+  } else {
+    place(top + center, scope: "parent", float: true, clearance: 33 * tex-pt, block(width: 100%)[
+      #set align(center)
+      #set par(justify: false, first-line-indent: 0pt, leading: 6.9pt)
+      #v(.375in + leading)
+      #text(size: 14.346pt, weight: "bold", title)
+      #let author-leading = (14 - 12 * .7) * tex-pt
+      #set par(leading: author-leading, spacing: author-leading)
+      #if review or authors.len() > 0 { v(24 * tex-pt) }
+      #set text(size: 12 * tex-pt)
+      #if review {
+        [Anonymous ICCV submission]
+        v((14 + 1) * tex-pt) // one empty author row plus 1pt
+        [Paper ID #paper-id]
+      } else if authors.len() > 0 {
+        for row in authors.chunks(2) {
+          grid(
+            columns: (1fr,) * row.len(), gutter: 10pt,
+            ..row.map(a => [
+              #credits.name(a)
+              #if a.affiliation != "" { linebreak() + a.affiliation }
+              #if a.email != "" { linebreak() + text(font: mono, size: 8.966pt, a.email) }
+            ]),
+          )
+        }
+        credits.notes(authors)
       }
-      credits.notes(authors)
-    }
-  ])
+    ])
 
+  }
   if abstract != none and abstract != [] {
     align(center, text(size: 11.955pt, weight: "bold")[Abstract])
     v(12 * tex-pt)
@@ -259,6 +276,9 @@
     block(inset: (bottom: 12 * tex-pt), text(style: "italic", abstract))
   }
   paper-settings.update((venue: "iccv", private: review))
+  report("iccv", authors, review, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
-  backmatter(statements(body))
+  backmatter(statements(if response == none { body } else { response }))
 }
+
+#let rebuttal = paper.with(rebuttal: true)

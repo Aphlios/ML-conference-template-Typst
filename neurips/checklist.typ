@@ -24,7 +24,7 @@
   s.slice(pos)
 }
 
-#let checklist(source, answers: ()) = {
+#let checklist(source, answers: (), strict: false) = {
   let parts = source.split("%%% END INSTRUCTIONS %%%").last().split("\\item {\\bf ").slice(1)
   assert(parts.len() == 16, message: "Expected the 16-item NeurIPS 2026 checklist.tex.")
   assert(answers.len() <= parts.len(), message: "Too many answers.")
@@ -39,6 +39,10 @@
     let question = lines.find(line => line.starts-with("\\item[] Question:"))
     assert(question != none, message: "Missing checklist question.")
     let (choice, reason) = answers.at(i, default: ("TODO", text(fill: red)[TODO]))
+    if strict {
+      let missing = reason == none or reason == [] or (type(reason) == str and reason.trim() == "")
+      assert(choice != "TODO" and not missing, message: "Missing answer or justification for item " + str(i + 1))
+    }
     let items = ()
     let sub = ()
     let nested = false

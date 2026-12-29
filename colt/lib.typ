@@ -1,3 +1,5 @@
+#import "support/inspection.typ": report, checkpoint, end-main
+#import "support/manuscript.typ": ai-disclosure, ethics, impact, reproducibility
 #import "support/panels.typ": subfigures, subtables, subfigure, subtable
 #import "support/references.typ": refs
 #import "support/listing.typ": listing
@@ -62,6 +64,7 @@
 #let manuscript(body) = body
 
 #let appendix(body) = {
+  checkpoint("appendix")
   counter(heading).update(0)
   set heading(numbering: "A.1.", supplement: [Appendix])
   show heading.where(numbering: "A.1."): it => context {
@@ -344,6 +347,7 @@
     }
   }
   paper-settings.update((venue: "colt", private: review))
+  report("colt", authors, review, paper-id)
   show: algo.styles.with(separator: [: ], clearance: 20 * tex-pt)
   statements(body)
 }

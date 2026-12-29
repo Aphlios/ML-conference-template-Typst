@@ -1,3 +1,5 @@
+#import "support/inspection.typ": report, checkpoint, end-main
+#import "support/manuscript.typ": ai-disclosure, ethics, impact, reproducibility
 #import "support/panels.typ": subfigures, subtables, subfigure, subtable
 #import "support/references.typ": refs
 #import "support/listing.typ": listing
@@ -33,6 +35,7 @@
 #let paragraph-gap = leading + 6 * tex-pt
 
 #let appendix(columns: 1, body) = {
+  checkpoint("appendix")
   assert(columns in (1, 2), message: "Choose one or two appendix columns.")
   pagebreak(weak: true)
   set page(columns: columns)
@@ -56,11 +59,13 @@
 )
 
 #let paper(
+  preprint: sys.inputs.at("mode", default: "") == "preprint", preprint-date: auto,
   title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   stretch-abstract: auto, volume: none, font: families("serif", system: "Times New Roman"), corresponding: auto,
   body,
 ) = {
+  let review = review and not preprint
   let authors = credits.prepare(authors, affiliations)
   set document(title: title, keywords: keywords, author: if review { () } else { authors.map(a => a.name) })
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
@@ -221,7 +226,12 @@
       if contacts.len() > 0 { [Correspondence to: #contacts.join([, ]).] }
     }
     v(9 * tex-pt)
-    if review {
+    if preprint {
+      let date = if preprint-date == auto {
+        datetime.today().display("[month repr:long] [day], [year]")
+      } else { preprint-date }
+      emph([Preprint.#if date != none [ #date.]])
+    } else if review {
       [Preliminary work. Under review by the International Conference on Machine Learning (ICML). Do not distribute.]
     } else {
       [_Proceedings of the 44th International Conference on Machine Learning_, Rio de Janeiro, Brazil.
@@ -238,6 +248,7 @@
     if stretch-abstract == true { v(1fr) }
   }
   paper-settings.update((venue: "icml", private: review))
+  report("icml", authors, review, paper-id)
   show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
   statements(body)
 }
