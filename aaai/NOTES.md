@@ -12,6 +12,14 @@ The [AAAI-27 submission instructions](https://aaai.org/conference/aaai/aaai-27/s
 
 The named preview reserves space for a rights statement without claiming a particular license. Before release, confirm the wording with the proceedings team and supply it through `notice`.
 
+## Manuscript tools
+
+For a named draft without a copyright block use `--input mode=preprint` or `mode=draft`. For an anonymous companion document edit `supplement.typ` and use `mode=supplement`. An assigned `notice` is only printed in the named final proof. The submission style ignores the PDF version tag. Use the official kit for the camera-ready tag.
+
+For the 31-item reproducibility form, place the original `ReproducibilityChecklist.tex` beside `checklist.typ` and edit the latter. Run `typst compile --input checklist=strict checklist.typ answers.pdf`. Replace only the permitted response fields when transferring your answers to the official form.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 A plain `#figure` stays in the text. Use `placement: top` for a column float or

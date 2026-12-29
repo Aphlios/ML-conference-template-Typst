@@ -20,7 +20,7 @@
     "topic": "machine learning",
     "zh": "用随机梯度下降训练模型，投稿时也得接受一点随机性。",
     "name_note": "Stochastic is a nod to stochastic gradient descent and the occasional unpredictable review.",
-    "options": "The first column reserves space for affiliations and the publication notice. Set `corresponding` to the zero-based contact author index. The abstract uses natural spacing by default. Set `stretch-abstract: true` to share extra first-column space around it.",
+    "options": "The first column reserves space for affiliations and the publication notice. Use `corresponding` for one or more zero-based contact indices. The abstract uses natural spacing by default. Set `stretch-abstract: true` to share extra first-column space around it.",
     "caveat": "Replace the AI disclosure and impact statement. The review ruler has 55 positions per page. Check the official font and source requirements before submitting."
   },
   {
@@ -44,7 +44,7 @@
     "topic": "artificial intelligence",
     "zh": "看到惊艳的 AI 成果，先感叹三声 A，再说出最后的 I。",
     "name_note": "Awestruck imagines the three As in AAAI as one long exclamation of surprise.",
-    "options": "The technical-track layout includes a two-column abstract area, an anonymous review notice and run-in headings. Supply `notice` to override the notice.",
+    "options": "The technical-track layout includes a two-column abstract area, an anonymous review notice and run-in headings. Use `notice` to supply authorized wording in the named proof.",
     "caveat": "The sample notice is illustrative. Replace it with the assigned wording when applicable. Verify the conference rules on links, footnotes and final files."
   },
   {

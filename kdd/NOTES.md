@@ -27,6 +27,12 @@ This unofficial preview omits unassigned publication identifiers and legal
 notices. Check the current call and use the publisher's production sources
 when required.
 
+## Manuscript tools
+
+For a track requiring a named review use `anonymous: false` while retaining `review: true`. The default research-track review stays anonymous. For CCS use `concepts: ((area: [Computing methodologies], topic: [Neural networks], weight: 500),)` or plain content. The named final proof accepts `conference-info`, `booktitle`, `publication-year`, `isbn`, `rights` and `doi`. Use the local numeric `acm.csl`.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 The layout follows `acmart` 2.22 in `sigconf` mode and its `amsart` base.

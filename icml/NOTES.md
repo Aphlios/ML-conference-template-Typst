@@ -8,6 +8,12 @@ The named preview deduplicates affiliation strings. Set `corresponding` to the z
 
 Keep `icml.csl` beside the manuscript. The official kit specifies its own style and Type 1 font workflow. Typst uses embedded OpenType fonts. Check bibliography, float order, line breaks and footnotes when moving the draft to the official source.
 
+## Manuscript tools
+
+Run `typst compile --input mode=preprint main.typ preprint.pdf` for a dated named preprint. Set `preprint-date: none` to omit the date or supply your own date as text. Specify multiple contacts with `corresponding: (0, 1)` or set `corresponding: true` on the relevant authors. The default uses the first author when no one is marked. Use `corresponding: none` to omit the contact line. Replace both the AI disclosure and the impact statement in the regular-paper starter.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 The ICML kit leaves 0.1 in between a figure and its caption or a table and its title. Labels are italic with a period. Short captions are centered and longer ones start at the left margin in 9-point type. The 10-point article class restores a 12-point baseline and a 10-point display skip at the start of the document.

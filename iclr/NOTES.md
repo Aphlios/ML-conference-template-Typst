@@ -6,6 +6,12 @@ The first header baseline is at 35.4 PDF points, with a thin rule at 39.15. The 
 
 The sample includes unnumbered AI use and reproducibility statements before the references. Replace the disclosure with one that accurately describes the work and consider an ethics statement. Keep `iclr.csl` beside the template. Font metrics, math, bibliography punctuation and page breaks can differ from the conference PDF.
 
+## Manuscript tools
+
+Use `ai-disclosure`, `ethics` and `reproducibility` to create unnumbered statements before references. Write them for the actual study. Put identifying acknowledgments and roles inside `acknowledgments` and `author-contributions`. These two helpers omit the entire section in blind review.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 The ICLR kit uses a 10-point caption skip and a 7-point display skip. An image caption starts on a fresh line, so its default Typst `gap` adds the normal leading to the 10 TeX points. Table titles retain a 10-point gap. Short captions are centered. Longer captions use the full line width and justified text. Headings use Typst’s `smallcaps` with the selected font. Word spacing and kerning follow the font and Typst’s paragraph settings.

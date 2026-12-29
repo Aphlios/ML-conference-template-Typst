@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 import tomllib
 
 from PIL import Image
+from check_modes import MODES
 import pymupdf
 from check import (BASELINES, PROOF_KEYWORDS, check_appendix, compile_checked, font_order,
                    tex_paths, validate, verify_faces)
@@ -111,6 +112,8 @@ def readme(row):
     else:
         params = ""
     notes = (ROOT / v / "NOTES.md").read_text()
+    usage = notes.partition("## Manuscript tools\n")[2].split("\n\nKeep the complete `support/`", 1)[0].strip()
+    require(usage, f"Missing authoring instructions for {v}")
     appendix = notes.partition("## Appendices\n")[2].split("\n## ", 1)[0].strip()
     require(appendix, f"No appendix usage documented for {v}")
     # The registry checker compiles each example in a fresh document.
@@ -174,6 +177,31 @@ By @thm:duplicate, duplicating the whole image leaves the kite's share unchanged
 - `bib-style` supplies the bibliography style. The starter calls `#bibliography(bib-data(read("references.bib")), style: bib-style)`.
 - A plain `#figure` stays in the text. Use `placement: top`, `bottom` or `auto` to float it. Set `gap` on an individual figure to adjust the space between the content and its caption.
 {extra}
+## Writing tools
+
+Keep the `paper.with` rule in `main.typ`. In `paper.typ` import the functions you use.
+
+```typst
+#import "{spec}": paper, algorithm, input, step, return-value, listing
+
+#show: paper.with(title: [Counting copies],{params} review: true)
+= Method
+We check @count using @code.
+
+#algorithm(caption: [Count copies], line-numbers: true)[
+  #input[Positive weights $a$ and $b$]
+  #step[$m <- ceil(b/a)$]
+  #return-value[$m$]
+] <count>
+
+#listing("def count(a, b):\\n    return (b + a - 1) // a",
+  lang: "python", caption: [Integer division.], line-numbers: true) <code>
+```
+
+For multiple affiliations supply `affiliations: (lab: "Example Lab", uni: "Example University")` in `paper.with`. Refer to the keys as `affiliations: ("lab", "uni")` in an author record. Optional author fields include `equal`, `corresponding`, `note` and `orcid`. Wrap identifying credits in `acknowledgments`, `author-contributions`, `funding` or `named-only`. Check the rest of the text and links separately.
+
+Use `subfigures` with labeled `subfigure` entries, or `subtables` with `subtable`. Use `refs` to group labels. The starter imports `end-main` for local page checks. These helpers preserve Typst's figure placement.
+
 ## Theorems and proofs
 
 `paper` applies the venue's theorem settings automatically. To use the example in the starter, put its import and statements in `paper.typ` and keep the existing `paper.with` in `main.typ`. Imports in `main.typ` are local to that file.
@@ -185,6 +213,8 @@ The package exports {", ".join(f"`{item}`" for item in THEOREM_API)}. Use `#lemm
 {row['options']}
 
 {row['caveat']}
+
+{usage}
 
 ## Appendices
 
@@ -285,6 +315,26 @@ def init_project(cmd, cwd):
             f"{cwd.name} / {cmd[1]}\n{result.stderr or result.stdout}")
 
 
+def check_authoring(row, compile_cmd, project, tmp):
+    """Verify the exports and additional starter files through the package boundary."""
+    venue = row["key"]
+    features = (ROOT / "scripts/authoring.typ").read_text().replace(
+        '#import "lib.typ": ', f'#import "{row["spec"]}": ')
+    main = (project / "main.typ").read_text()
+    source = main.replace('#include "paper.typ"', features + '\n#include "paper.typ"')
+    cmd = [*compile_cmd, "--ignore-system-fonts", "--input", "fonts=builtin"]
+    dest = tmp / "authoring.pdf"
+    compile_checked([*cmd, "-", dest], project, venue, source=source, strict=True)
+    with pymupdf.open(dest) as doc:
+        text = "".join("".join(page.get_text().split()) for page in doc)
+        require(all(key in text for key in ("Algorithm1", "Listing1", "1(a)")), "Authoring exports")
+    extras = [m for m, venues in MODES.items() if m not in ("review", "final") and venue in venues]
+    for mode in extras:
+        compile_checked([*cmd, "--input", "mode=" + mode, "main.typ", tmp / f"{mode}.pdf"],
+                        project, venue, strict=True)
+    return extras
+
+
 def build_one(row, out, compiler, font_paths):
     v = row["key"]
     packages = out / "packages"
@@ -330,6 +380,7 @@ def build_one(row, out, compiler, font_paths):
                 if font_paths:
                     verify_faces(doc, v, mode, True)
                 report[mode + "_pages"] = len(doc)
+        report["additional_modes"] = check_authoring(row, compile_cmd, project, tmp)
         report["unavailable_optional_fonts"] = sorted(missing)
         # Test the explicit bundled-only mode independently, with no warnings.
         compile_checked([*compile_cmd, "--ignore-system-fonts", "--input", "fonts=builtin",

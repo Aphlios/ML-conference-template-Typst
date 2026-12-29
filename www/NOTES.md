@@ -28,6 +28,12 @@ This unofficial preview omits unassigned publication identifiers and legal
 notices. Check the current call and use the publisher's production sources
 when required.
 
+## Manuscript tools
+
+The research-track default is anonymous. If another track explicitly requires names, set `anonymous: false` to retain the review rulers. Pass structured CCS entries with `area`, `topic` and numeric `weight`, or use free-form `concepts`. Supply `conference-info`, `booktitle`, `isbn`, `publication-year`, `doi` and `rights` only when assigned. The local `acm.csl` provides numeric citations.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 The layout follows `acmart` 2.22 in `sigconf` mode and its `amsart` base.

@@ -10,6 +10,12 @@ Run `typst compile main.typ` for the review draft. Change `paper-id`, supply key
 - Keep `lncs.csl` beside `lib.typ`. It orders references by author and supplies citation keys for page links. By default, page links appear only in review. Override this with `backrefs: true` or `backrefs: false`. Links target the first citation on each continuously numbered page.
 - A final author record can include an `orcid` field with a hyphenated iD or a full HTTPS ORCID URL. The template checks the format only. Supply `orcid-icon: image("orcid.svg", width: 7pt)` with a local [official icon](https://info.orcid.org/documentation/integration-guide/orcid-id-display-guidelines/) if desired. Without an icon the link reads “ORCID”. Blind review suppresses both the label and the link.
 
+## Manuscript tools
+
+Each author can supply a hyphenated `orcid` or its full HTTPS URL. The named proof links the ID. Use `refs` for abbreviated multi-target references and `style: "long"` for full names. Keep the in-paper appendix above the end-of-main-text marker.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 A plain `#figure` stays in the text. Use `placement: top` or `placement: auto`

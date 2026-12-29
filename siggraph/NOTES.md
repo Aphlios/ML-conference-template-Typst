@@ -26,6 +26,12 @@ layout. Optional `journal`, `doi` and `rights` fields accept publication
 details, a bare DOI and a notice. No article number, rights grant or DOI
 is assumed. Use the assigned publisher template for production.
 
+## Manuscript tools
+
+Pass CCS entries as `concepts: ((area: [Computing methodologies], topic: [Neural networks], weight: 500),)` or supply preformatted content. The named proof accepts assigned `volume`, `issue`, `article-number`, `publication-date`, `publication-year`, `journal`, `doi` and `rights`. Keep the author–year `siggraph.csl` with the template.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 The layout follows `acmart` 2.22 in `acmtog` mode and its `amsart` base.

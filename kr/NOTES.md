@@ -15,6 +15,12 @@ The [KR 2026 submission instructions](https://kr.org/KR2026/submission.html) pro
 #proof[This follows from the definition of a strict order.]
 ```
 
+## Manuscript tools
+
+Edit `supplement.typ` and compile `main.typ` with `--input mode=supplement` for a separate anonymous document. The KR 2026 kit requires `/TemplateVersion (KR.2026.0)`. This Typst draft omits the custom field. Prepare the submission using the official sources.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 A plain `#figure` stays in the text. Use `placement: top` for a column float or

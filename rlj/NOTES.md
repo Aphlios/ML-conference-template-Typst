@@ -6,6 +6,12 @@ The first sheet is a cover with keywords, summary and contextualized contributio
 
 In review, the manuscript starts on the next sheet with logical page number 1, alternating running heads and line numbers. Named mode removes the headers, rules, visible pagination and line numbers, leaving pagination to RLJ. The two panels and the main text use the 5.5 in measure. Math, list spacing, line numbering near figures and citation punctuation can differ from LaTeX.
 
+## Manuscript tools
+
+Keep `#end-main()` after all counted appendices. Local page checks exclude the cover from the main-text count. Put acknowledgments before the bibliography and separate supporting material after it. The `impact` helper supplies an unnumbered heading when needed.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 A plain `#figure` stays in the text. Set `placement: top` or

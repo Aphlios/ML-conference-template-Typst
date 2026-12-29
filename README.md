@@ -1,6 +1,6 @@
 # ML Conference Templates for Typst
 
-[中文说明](README.zh-CN.md) · [Templates](#template-index) · [Preview gallery](previews/README.md) · [LaTeX comparison](comparison/README.md)
+[中文说明](README.zh-CN.md) · [Templates](#template-index) · [Writing guide](AUTHORING.md) · [Preview gallery](previews/README.md) · [LaTeX comparison](comparison/README.md)
 
 Typst templates for **15 conferences and 3 journals**. Copy a single folder to start writing.
 
@@ -25,12 +25,18 @@ For NeurIPS, [add the required checklist](neurips/NOTES.md#required-checklist) s
 
 Use `#show: appendix` before your first appendix, then write headings with `=` and `==`. See each starter for placement. [RLJ](rlj/NOTES.md#appendices), CVPR and ICCV also support `#show: supplementary`.
 
+## Writing tools
+
+Keep `support/` and `amsthmst/` when copying a template. See the [writing guide](AUTHORING.md) for shared affiliations, ORCID, blind-review credits, disclosures, bibliography fields and additional editions. It includes examples of `algorithm`, `listing`, `subfigures`, `subtables` and `refs`.
+
+Use `python3 scripts/preflight.py icml --builtin` to check a draft locally. Replace `icml` with a template directory or a path to `main.typ`. The checker reports main and total pages separately. It flags possible identity leaks, missing statements and selected PDF requirements. Confirm the actual track and source rules before submitting.
+
 ## Figures and spacing
 
 Use Typst’s `#figure` for both images and tables. By default each stays in source order and moves to the next column or page if needed. The venue’s `NOTES.md` describes caption placement, type and spacing.
 
 ```typst
-#figure(image("result.pdf", width: 100%), caption: [Experimental results.]) <result>
+#figure(image("result.pdf", width: 100%), alt: "Accuracy improves across three trials.", caption: [Experimental results.]) <result>
 #figure(table(columns: 2, [Method], [Score], [A], [92]), caption: [Test scores.])
 ```
 
@@ -38,7 +44,7 @@ Set `placement: top`, `bottom` or `auto` to float a figure. Use `placement: top,
 
 The templates account for line height when converting TeX skips to Typst spacing. A caption’s first baseline sits below its top edge, so the distance from the image to that baseline includes more than `gap`. Consecutive headings use the preceding heading’s trailing space. You can put a subsection directly after a section without adding a manual `#v`.
 
-See the longer sample across all 18 templates in the [review collection](previews/papers-review.pdf) or the [named collection](previews/papers-final.pdf). The first page links to each paper, its theorem and its three-panel chart. To rebuild both collections, run `python3 scripts/render_papers.py --tex`. Omit `--tex` to use bundled fonts. Output goes to `build/papers/`.
+See the longer sample across all 18 templates in the [review collection](previews/papers-review.pdf) or the [named collection](previews/papers-final.pdf). The first page links to each paper, its theorem, three-panel chart, algorithm and code listing. To rebuild both collections, run `python3 scripts/render_papers.py --tex`. Omit `--tex` to use bundled fonts. Output goes to `build/papers/`.
 
 ## Theorems and proofs
 
@@ -104,6 +110,8 @@ The previews and the [current LaTeX comparison](previews/LaTeX-Typst-18.pdf) use
 Templates select available fonts automatically. See `NOTES.md` for each template’s font preferences. If Typst warns about missing fonts, add a directory with `--font-path` or use `--input fonts=builtin` for bundled fonts.
 
 To check all 36 PDFs, install Python 3.10+, PyMuPDF and Typst, then run `python3 scripts/check.py --builtin`. Add `--appendices` to test appendices and supplements. With TeX Live installed, use `--tex` to check embedded fonts. Run `python3 scripts/check_layout.py` for relative spacing, captions, floats and page breaks. Add `--tex` to repeat the checks with TeX Live fonts.
+
+Use `python3 scripts/check_features.py --builtin` for authoring examples and `python3 scripts/check_modes.py` for editions, questionnaires and failure cases. Run `python3 scripts/sync_support.py --check` to verify standalone copies against `shared/`.
 
 </details>
 

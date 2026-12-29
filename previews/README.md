@@ -2,7 +2,7 @@
 
 Select a page to open *When Attention Sees Double* in that venue’s review layout. The [template index](../README.md) links to named versions and source folders. The [LaTeX comparisons](../comparison/README.md) preserve the earlier template layout and manuscript *Memory Limits in Delayed Prediction*.
 
-The [review collection](papers-review.pdf) and [named collection](papers-final.pdf) add a [worked example](../scripts/extended.typ) with a theorem and proof, a wide chart, a footnote and consecutive figures and tables. Their contents pages link to each paper, theorem and chart. The [updated comparison](LaTeX-Typst-18.pdf) pairs the archived LaTeX pages with current Typst output for the earlier manuscript.
+The [review collection](papers-review.pdf) and [named collection](papers-final.pdf) add a [worked example](../scripts/extended.typ) with a theorem and proof, a chart with three labeled panels, a footnote, pseudocode, a Python listing and consecutive figures and tables. Each contents page links to the paper, theorem, chart, algorithm and listing for all 18 templates. See the [writing guide](../AUTHORING.md) to try the helpers. The [updated comparison](LaTeX-Typst-18.pdf) pairs the archived LaTeX pages with current Typst output for the earlier manuscript.
 
 | NeurIPS 2026 | ICML 2027 | ICLR 2027 |
 | :---: | :---: | :---: |

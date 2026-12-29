@@ -10,6 +10,12 @@ Use `typst compile main.typ` for the anonymous draft or `typst compile --input m
 - The type area is 6.875 × 8.875 inches, with a 0.3125-inch gutter.
 - Page links after each entry point to the first citation on each cited page. Set `backrefs: false` in `paper.with` to hide these links. Keep the bundled `cvf.csl` paired with the template, as it supplies citation keys to the page-link code.
 
+## Manuscript tools
+
+For a one-page anonymous response edit `response.typ`, then run `typst compile --input mode=rebuttal main.typ response.pdf`. In an existing document use `#show: rebuttal.with(title: [Paper title])`. Use `page-numbers: true` or `--input page-numbers=on` for visible folios. Backlinks distinguish the main and supplementary page labels. Place `#ai-disclosure[...]` before the main references, even if the statement reports no use.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 A plain `#figure` stays in the text. Use `placement: top` for a column float or

@@ -1,6 +1,6 @@
 # 机器学习会议与期刊 Typst 模板
 
-[English](README.md) · [模板列表](#模板与版本) · [全部预览](previews/README.md) · [LaTeX 对照](comparison/README.zh-CN.md)
+[English](README.md) · [模板列表](#模板与版本) · [写作指南](AUTHORING.zh-CN.md) · [全部预览](previews/README.md) · [LaTeX 对照](comparison/README.zh-CN.md)
 
 收录 **15 套会议模板和 3 套期刊模板**。复制任一模板目录即可开始写作。
 
@@ -25,12 +25,18 @@ NeurIPS 需另行[添加投稿检查清单](neurips/NOTES.md#required-checklist)
 
 在附录前加 `#show: appendix`，再用 `=` 和 `==` 分节，具体位置见各模板的 `main.typ`。[RLJ](rlj/NOTES.md#appendices)、CVPR 和 ICCV 还支持 `#show: supplementary`。
 
+## 写作功能
+
+复制模板时请保留 `support/` 和 `amsthmst/`。参见[写作指南](AUTHORING.zh-CN.md)，了解多机构作者、ORCID、双盲致谢、声明、文献字段和其他稿件版本。指南包含 `algorithm`、`listing`、`subfigures`、`subtables` 和 `refs` 的用法。
+
+在仓库根目录运行 `python3 scripts/preflight.py icml --builtin` 可做本地检查。把 `icml` 换成模板目录或自己的 `main.typ` 路径即可。脚本分开报告正文和 PDF 总页数，并检查可能的身份泄漏、缺少的声明和部分 PDF 字段。投稿前还需核对相应赛道和源文件要求。
+
 ## 图表与间距
 
 直接用 Typst 的 `#figure` 即可。默认按源码顺序排，当前栏放不下时自然换栏或换页。图注和表题的位置、字号、间距由各模板设置，具体数值见对应的 `NOTES.md`。
 
 ```typst
-#figure(image("result.pdf", width: 100%), caption: [实验结果。]) <result>
+#figure(image("result.pdf", width: 100%), alt: "三轮试验的准确率逐步提升。", caption: [实验结果。]) <result>
 #figure(table(columns: 2, [方法], [得分], [A], [92]), caption: [评测得分。])
 ```
 
@@ -38,7 +44,7 @@ NeurIPS 需另行[添加投稿检查清单](neurips/NOTES.md#required-checklist)
 
 模板按各自的行高换算 TeX 间距。`gap` 控制图片与图注文本框之间的距离，从图片下缘量到图注首行基线时，还要算上文字本身的高度。一级标题后可直接写二级标题，连续标题沿用前一个标题的后距，无需手动加 `#v`。
 
-同一篇扩展稿已用 18 套模板分别排版，见[审稿版合集](previews/papers-review.pdf)和[署名版合集](previews/papers-final.pdf)。点击首页目录中的页码，直接查看每篇的首页、定理或三联图。运行 `python3 scripts/render_papers.py --tex` 可在 `build/papers/` 重新生成合集和各套单独的 PDF。省略 `--tex` 使用内置字体。
+同一篇扩展稿已用 18 套模板分别排版，见[审稿版合集](previews/papers-review.pdf)和[署名版合集](previews/papers-final.pdf)。点击首页目录中的页码，直接查看每篇的首页、定理、三联图、算法或代码清单。运行 `python3 scripts/render_papers.py --tex` 可在 `build/papers/` 重新生成合集和各套单独的 PDF。省略 `--tex` 使用内置字体。
 
 ## 定理与证明
 
@@ -95,6 +101,8 @@ By @thm:sum, adding an even integer preserves evenness.
 模板会自动选择可用字体，优先级见各目录的 `NOTES.md`。若 Typst 提示缺少字体，可用 `--font-path` 指定字体目录，或用 `--input fonts=builtin` 仅使用内置字体。
 
 安装 Python 3.10 或更高版本、PyMuPDF 和 Typst 后，运行 `python3 scripts/check.py --builtin` 即可检查全部 36 份 PDF。加上 `--appendices` 可同时测试附录和补充材料。已安装 TeX Live 时，可将 `--builtin` 换成 `--tex` 核对嵌入字体。运行 `python3 scripts/check_layout.py` 可检查图表间距、题注、浮动与分页，加 `--tex` 可在 TeX Live 字体下复测。
+
+运行 `python3 scripts/check_features.py --builtin` 测试写作功能，`python3 scripts/check_modes.py` 测试版本、问卷与报错。运行 `python3 scripts/sync_support.py --check` 核对各模板的公共代码是否与 `shared/` 同步。
 
 </details>
 

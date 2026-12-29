@@ -21,6 +21,12 @@ copyright and license text are omitted from the draft. An optional
 `rights` content block reserves space for a notice. Keep the official
 copyright block unchanged in the required LaTeX source.
 
+## Manuscript tools
+
+For a separate anonymous appendix, edit `supplement.typ` and compile `main.typ` with `--input mode=supplement`. Keep the submission ID current. Use `rights` for an assigned publication notice in the named proof. The local `acm.csl` uses numeric references.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 The layout follows the 2027 kit’s `aamas.cls` (v2.19) and its `amsart` base.

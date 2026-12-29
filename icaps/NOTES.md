@@ -12,6 +12,14 @@ The [ICAPS-27 call for papers](https://icaps27.icaps-conference.org/calls/cfp/) 
 
 The named preview reserves space for a rights statement without claiming a particular license. Before release, confirm the wording with the proceedings team and supply it through `notice`.
 
+## Manuscript tools
+
+Use `--input mode=preprint` or `mode=draft` for a named draft without the first-column notice. Edit `supplement.typ` and compile `main.typ` with `mode=supplement` for a separate anonymous appendix. Review the AAAI kit's source and version requirements before publication.
+
+The optional checklist uses the original AAAI `ReproducibilityChecklist.tex` beside `checklist.typ`. Edit the answers in `checklist.typ` and run `typst compile --input checklist=strict checklist.typ answers.pdf` to check applicable items.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 A plain `#figure` stays in the text. Use `placement: top` for a column float or

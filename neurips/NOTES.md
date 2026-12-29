@@ -30,6 +30,12 @@ Edit the `answers` array at the end of `main.typ`. Entries are ordered pairs of 
 
 The US Letter body is 5.5 × 9 in with 10 TeX point Times and approximately 11 TeX point line spacing. For a one-line title the 4 pt top bar starts at 79.2 PDF points and the title baseline is at 113.0. The abstract is inset by half an inch per side. The footer changes after page one. Differences from LaTeX include line numbering around equations, font metrics, float placement and citation details. The example uses numeric citations.
 
+## Manuscript tools
+
+Use `--input mode=preprint` for the named preprint. The acknowledgments block is hidden in submissions, including tracks that show author names. After supplying the official form and replacing the sample answers, use `--input checklist=strict` to reject missing answers and justifications.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 The NeurIPS style leaves 7 TeX points before an image caption or after a table title. An image caption starts on a fresh text line, so its default Typst `gap` includes the normal leading as well. Short captions are centered and longer captions use the full text width with justified lines. Display equations use a 7-point skip. Review line numbers skip figure and table contents.

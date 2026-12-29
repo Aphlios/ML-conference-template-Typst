@@ -10,6 +10,12 @@ Run `typst compile main.typ` for an anonymous draft or `typst compile --input mo
 - The teaching example *When Attention Sees Double* is for layout testing only. IJCAI requires authors to write the manuscript themselves. Replace the sample and provide your own Use of AI disclosure when required. Follow the [conference policy](https://ijcai.org/generative_ai_policy/) and your track's instructions.
 - Two 3.375-inch columns are separated by a quarter-inch gutter. The title area grows beyond 2.25 inches if needed.
 
+## Manuscript tools
+
+Use the starter's order for `ethics`, `acknowledgments`, `author-contributions`, `ai-disclosure` and the bibliography. Only include applicable sections. Author credits are hidden in blind review. A required AI statement stays visible. Edit `supplement.typ` and use `--input mode=supplement` to generate an independent anonymous document.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 A plain `#figure` stays in the text. Use `placement: top` for a column float or

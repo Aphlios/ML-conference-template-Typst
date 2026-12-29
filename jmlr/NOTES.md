@@ -6,6 +6,12 @@ The LaTeX class sets the 6 × 8.5 in body in Computer Modern. The Typst layout s
 
 The journal example retains author names. Use `anonymous: true` separately to hide them. Set `short-authors` for compound surnames. With `review: false`, add the confirmed `editor`, `volume`, `year`, `history` (date line) and `article-url` only after assignment. The footer uses the sample's CC BY 4.0 license when a publication year and authors are supplied. Verify the license for your paper. Font metrics, email capitals and the author–year citation format approximate the published style.
 
+## Manuscript tools
+
+Use `--input mode=preprint` to omit journal and editorial details. Use `--input bib=short` for the abbreviated bibliography in the starter, or import `bib-short` directly. Keep both CSL files. With `anonymous: true`, the byline, acknowledgments, funding, contributions and author metadata are hidden.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 A plain `#figure` stays in the text. Set `placement: top` or

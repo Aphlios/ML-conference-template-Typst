@@ -6,6 +6,12 @@ The template uses 6.5 × 9 in of text on US Letter, bold sans-serif headings and
 
 `review: false` (or `--input mode=final` in the example) shows a named preprint until you supply `publication-date` as a month/year string. Add the public forum URL with `openreview` when assigned. Explicit `preprint: true` suppresses both the publication header and the forum link even when a date is present. Keep `tmlr.csl` with the source. Line wrapping, math and some bibliography fields differ from LaTeX.
 
+## Manuscript tools
+
+Compile with `--input mode=preprint` to inspect a named copy with no publication claim. Keep `publication-date` and `openreview` for confirmed publication details. Place identifying credits inside `author-contributions`, `funding` or `acknowledgments` to hide them in anonymous review.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 A plain `#figure` stays in the text. Set `placement: top` or

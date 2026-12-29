@@ -10,6 +10,12 @@ Run `typst compile main.typ` for a review draft. Replace `paper-id` with your su
 - The type area measures 6.875 × 8.875 inches with a 0.3125-inch gutter.
 - Page links after each entry point to the first citation on each cited page. Set `backrefs: false` in `paper.with` to hide these links. Keep the bundled `cvf.csl` paired with the template, as it supplies citation keys to the page-link code.
 
+## Manuscript tools
+
+Edit `response.typ` and use `--input mode=rebuttal` on `main.typ` for a compact anonymous response with the submission ID. The same rule is available as `#show: rebuttal.with(title: [Paper title], paper-id: "0042")`. Use `page-numbers: true` or `--input page-numbers=on` to enable folios. Review the response page limit against your kit.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
+
 ## Figures and spacing
 
 A plain `#figure` stays in the text. Use `placement: top` for a column float or

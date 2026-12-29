@@ -4,7 +4,7 @@ The [COLT 2026 author instructions](https://www.learningtheory.org/colt2026/cfp.
 
 ## Drafting
 
-- Run `typst compile main.typ` for double-blind review or `typst compile --input mode=final main.typ final.pdf` for the named preview. Remove any identifying acknowledgments manually from review text.
+- Run `typst compile main.typ` for double-blind review or `typst compile --input mode=final main.typ final.pdf` for the named preview. Use `#acknowledgments[...]` to hide this section in review and check any manually written credits.
 - Set `running-title` for odd pages. In named mode, `running-authors` and `copyright-authors` override the automatically derived surnames and initials. Set `volume` and `editors` from the proceedings instructions if needed.
 - Import `theorem` and `proof` from `lib.typ` for statement numbering and proof-end marks.
 
@@ -13,6 +13,12 @@ The [COLT 2026 author instructions](https://www.learningtheory.org/colt2026/cfp.
 #theorem(kind: "Lemma", title: [A bound])[For $x > 0$, $x < 2x$.]
 #proof[Subtract $x$ from both sides.]
 ```
+
+## Manuscript tools
+
+Use `refs` for grouped cross-references, `subfigures` and `subtables` for individually labeled panels. The byline groups consecutive authors who share the same affiliations. Keep `#end-main()` before the bibliography and the appendix in the starter.
+
+Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
 
 ## Figures and spacing
 
