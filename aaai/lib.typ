@@ -1,3 +1,4 @@
+#import "support/authors.typ" as credits
 #import "support/algorithm.typ" as algo
 #import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
@@ -19,7 +20,7 @@
 ]
 
 #let byline(authors, review) = {
-  let affiliations = authors.map(a => a.at("affiliation", default: "")).filter(a => a != "").dedup()
+  let affiliations = credits.institutions(authors)
   let mark(value) = if affiliations.len() > 1 and value != "" {
     text(weight: "regular", super(str(affiliations.position(a => a == value) + 1)))
   }
@@ -28,7 +29,7 @@
   if review {
     strong[Anonymous submission]
   } else {
-    strong(authors.map(a => [#a.name#mark(a.at("affiliation", default: ""))]).join([, ]))
+    strong(authors.map(a => [#credits.name(a, print-id: true)#text(weight: "regular", credits.marks(a, affiliations))]).join([, ]))
     let institutions = affiliations.map(a => [#mark(a)#a])
     let emails = authors.map(a => a.at("email", default: "")).filter(e => e != "")
     set text(size: 9.963pt)
@@ -41,6 +42,7 @@
       v(4.185pt)
       emails.join(", ")
     }
+    credits.notes(authors)
   }
 }
 
@@ -102,12 +104,13 @@
 )
 
 #let paper(
-  title: [], authors: (), abstract: [], keywords: (),
+  title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   font: families("serif", system: "Times New Roman"),
   notice: auto,
   body,
 ) = {
+  let authors = credits.prepare(authors, affiliations)
   set bibliography(style: bib-style)
   set document(
     title: title,

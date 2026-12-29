@@ -1,3 +1,4 @@
+#import "support/authors.typ" as credits
 #import "support/algorithm.typ" as algo
 #import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
@@ -49,12 +50,13 @@
 )
 
 #let paper(
-  title: [], authors: (), abstract: [], keywords: (),
+  title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   anonymous: auto, serif: families("serif", system: "Times New Roman"),
   sans: families("sans", system: "Arial"),
   body,
 ) = {
+  let authors = credits.prepare(authors, affiliations)
   let blind = if anonymous == auto { review } else { anonymous }
   // IJCAI keeps the title and names out of PDF metadata in both modes.
   set document(
@@ -157,9 +159,9 @@
     if blind {
       if paper-id != none and paper-id != "" { [*Submission #paper-id*] }
     } else {
-      let places = authors.map(a => a.affiliation).dedup()
+      let places = credits.institutions(authors)
       let label(i) = if places.len() > 1 { super(str(i + 1)) }
-      let names = authors.map(a => strong(a.name) + label(places.position(p => p == a.affiliation)))
+      let names = authors.map(a => strong(credits.name(a)) + credits.marks(a, places))
       names.join([, ], last: [ and ])
       for (i, institution) in places.enumerate() {
         if institution != "" {
@@ -173,6 +175,7 @@
         linebreak()
         mail.join([, ])
       }
+      credits.notes(authors)
     }
   }
 

@@ -1,3 +1,4 @@
+#import "support/authors.typ" as credits
 #import "support/algorithm.typ" as algo
 #import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
@@ -86,13 +87,14 @@
 )
 
 #let paper(
-  title: [], authors: (), abstract: [], keywords: (),
+  title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   summary: auto, contributions: (), font: families("serif", system: "Times New Roman"),
   sans: families("sans", system: "Arial"),
   mono: families("mono", system: "Courier New"),
   body,
 ) = {
+  let authors = credits.prepare(authors, affiliations)
   let names = authors.map(a => a.name)
   set document(title: title, keywords: keywords, author: if review { () } else { names })
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
@@ -238,13 +240,14 @@
         [*Anonymous authors* \ Paper under double-blind review]
       } else {
         v(.2in + 6 * tex-pt)
-        let institutions = authors.map(a => a.affiliation).dedup()
+        let institutions = credits.institutions(authors)
         let mark(a) = super(str(1 + institutions.position(i => i == a)))
-        text(size: 11.955pt, authors.map(a => [*#a.name*#mark(a.affiliation)]).join([, ]))
+        text(size: 11.955pt, authors.map(a => [*#credits.name(a)*#credits.marks(a, institutions, always: true)]).join([, ]))
         v(paragraph-gap - .06in)
         text(font: mono, size: 9.963pt, authors.map(a => a.email).join(", "))
         v(leading + .1in)
         institutions.map(a => [#mark(a)#a]).join(linebreak())
+        credits.notes(authors)
       }
       if has-abstract {
         // The anonymous byline ends with an extra line break in rlj.sty.

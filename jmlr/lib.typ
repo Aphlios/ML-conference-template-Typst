@@ -1,3 +1,4 @@
+#import "support/authors.typ" as credits
 #import "support/algorithm.typ" as algo
 #import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
@@ -70,13 +71,14 @@
 )
 
 #let paper(
-  title: [], authors: (), abstract: [], keywords: (),
+  title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   editor: auto, volume: none, year: none, history: none, article-url: none,
   short-authors: none, anonymous: false,
   font: families("serif"),
   body,
 ) = {
+  let authors = credits.prepare(authors, affiliations)
   assert(volume == none or year != none, message: "Supply year together with volume.")
   let names = authors.map(a => a.name)
   let short = if running-title == none { title } else { running-title }
@@ -235,9 +237,10 @@
           let skip = if i == 0 { after-title } else { .08in }
           v(skip + pitch - 10.95 * .68 * tex-pt)
           set par(leading: pitch - 10 * .68 * tex-pt)
-          [*#a.name*#h(1fr)#text(font: caps, size: 9.963pt, features: ("smcp",), a.email)\
+          [*#credits.name(a)*#h(1fr)#text(font: caps, size: 9.963pt, features: ("smcp",), a.email)\
             #text(size: 9.963pt, style: "italic", a.affiliation)]
         }
+        credits.notes(authors)
       }
       if not anonymous and editor != none {
         v(before-editor)

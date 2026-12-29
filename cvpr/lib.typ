@@ -1,3 +1,4 @@
+#import "support/authors.typ" as credits
 #import "support/algorithm.typ" as algo
 #import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
@@ -82,7 +83,7 @@
 )
 
 #let paper(
-  title: [], authors: (), abstract: [], keywords: (),
+  title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   serif: families("serif", system: "Times New Roman"),
   sans: families("sans", system: "Arial"),
@@ -90,6 +91,7 @@
   backrefs: true,
   body,
 ) = {
+  let authors = credits.prepare(authors, affiliations)
   set document(
     title: title,
     author: if review { () } else { authors.map(a => a.name) },
@@ -226,12 +228,13 @@
         grid(
           columns: (1fr,) * row.len(), gutter: 10pt,
           ..row.map(a => [
-            #a.name
+            #credits.name(a)
             #if a.affiliation != "" { linebreak() + a.affiliation }
             #if a.email != "" { linebreak() + text(font: mono, size: 8.966pt, a.email) }
           ]),
         )
       }
+      credits.notes(authors)
     }
   ])
 

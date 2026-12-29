@@ -1,3 +1,4 @@
+#import "support/authors.typ" as credits
 #import "support/algorithm.typ" as algo
 #import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
@@ -51,12 +52,13 @@
 )
 
 #let paper(
-  title: [], authors: (), abstract: [], keywords: (),
+  title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   running-authors: none, serif: families("serif"), sans: families("sans", system: "Arial"),
   mono: families("mono"), backrefs: auto, orcid-icon: none,
   body,
 ) = {
+  let authors = credits.prepare(authors, affiliations)
   let backrefs = if backrefs == auto { review } else { backrefs }
   let display = if serif == font-order.serif { families("display") } else { serif }
   set document(title: title, author: if review { () } else { authors.map(a => a.name) })
@@ -259,20 +261,9 @@
         v(3.5mm + small-leading)
         text(size: 8.966pt)[Paper ID \##paper-id]
       } else if authors.len() > 0 {
-        let places = authors.map(a => a.affiliation).dedup()
+        let places = credits.institutions(authors)
         let label(i) = if places.len() > 1 { super(str(i + 1)) }
-        let identifier(a) = {
-          let id = a.at("orcid", default: none)
-          if id != none and id != "" {
-            let value = id.replace(regex("^https://orcid.org/"), "")
-            assert(value.match(regex("^[0-9]{4}(-[0-9]{4}){2}-[0-9]{3}[0-9X]$")) != none,
-              message: "Use the hyphenated ORCID iD or its https://orcid.org/ URL.")
-            let badge = if orcid-icon != none { orcid-icon } else { super[ORCID] }
-            h(.15em)
-            link("https://orcid.org/" + value, badge)
-          }
-        }
-        authors.map(a => a.name + label(places.position(p => p == a.affiliation)) + identifier(a)).join(
+        authors.map(a => credits.name(a, icon: orcid-icon) + credits.marks(a, places)).join(
           [, ], last: if authors.len() > 2 { [, and ] } else { [ and ] },
         )
         v(3.5mm + small-leading)
@@ -282,12 +273,13 @@
           if i > 0 { linebreak() }
           label(i)
           institution
-          let emails = authors.filter(a => a.affiliation == institution and a.email != "")
+          let emails = authors.filter(a => a.places.at(0, default: none) == institution and a.email != "")
           if emails.len() > 0 {
             linebreak()
             text(font: mono, size: 8.966pt, emails.map(a => a.email).join(", "))
           }
         }
+        credits.notes(authors)
       }
     ]
 

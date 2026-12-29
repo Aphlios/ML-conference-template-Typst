@@ -41,6 +41,18 @@ def inspect_visibility(doc, venue, named):
         fields.append("privatedoi")
     for field in fields:
         require((field in all_text) == named, f"{venue} incorrect visibility for {field}")
+    for value in ("northuniversity", "sharedcenter", "equalcontribution", "deltalab",
+                  "0000-0002-1825-0097", "sam@example.org"):
+        require((value in all_text) == named, f"{venue} visibility for {value}")
+    orcid = any("orcid.org" in l.get("uri", "") for l in links)
+    require(orcid == (named and venue not in {"aaai", "icaps"}), f"{venue} ORCID link")
+    if named:
+        require(text.count("deltalab") == 1, f"{venue} duplicate author note")
+        if venue in {"icml", "ijcai", "rlj", "eccv", "aaai", "icaps", "kr"}:
+            require(text.count("sharedcenter") == 1, f"{venue} duplicated institution")
+        if venue == "icml":
+            require("correspondenceto:mirachen" in text and "alex@example.org" not in text,
+                    "ICML corresponding authors")
     if not named:
         require(not doc.metadata.get("author"), f"{venue} review metadata")
 
@@ -59,6 +71,15 @@ def check_paper(venue, mode, out, fonts, strict):
         options = "notice: [PrivateRights],"
     if venue == "jmlr":
         source = source.replace("anonymous: false", "anonymous: review")
+    authors = """  affiliations: (north: "North University", hub: (institution: "Shared Center", city: "Lima", country: "Peru")),
+  authors: (
+    (name: "Mira Chen", affiliations: ("north", "hub"), email: "mira@example.org",
+     equal: true, corresponding: true, orcid: "0000-0002-1825-0097", note: [Work done at DeltaLab.]),
+    (name: "Sam Rivera", affiliations: ("hub",), email: "sam@example.org",
+     equal: true, corresponding: true, note: [Work done at DeltaLab.]),
+    (name: "Alex Kim", affiliation: "Shared Center, Lima, Peru", email: "alex@example.org"),
+  ),"""
+    source = re.sub(r"  authors: \(.*?\n  \),", authors, source, flags=re.S)
     source = source.replace("#show: paper.with(", "#show: paper.with(" + options)
     bib = (ROOT / "scripts/features.bib").read_text()
     source += (ROOT / "scripts/authoring.typ").read_text()

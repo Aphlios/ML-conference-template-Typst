@@ -1,3 +1,4 @@
+#import "support/authors.typ" as credits
 #import "support/algorithm.typ" as algo
 #import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
@@ -100,17 +101,18 @@
 )
 
 #let paper(
-  title: [], authors: (), abstract: [], keywords: (),
+  title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   font: families("serif", system: "Times New Roman"),
   year: 2026, volume: auto, editors: auto,
   running-authors: auto, copyright-authors: auto,
   body,
 ) = {
+  let authors = credits.prepare(authors, affiliations)
   let names = authors.map(a => a.name)
   let surnames = names.map(name => name.split().last())
   let short-authors = if running-authors == auto { surnames.join(" ") } else { running-authors }
-  let credits = if copyright-authors == auto {
+  let copyright-line = if copyright-authors == auto {
     authors.map(credit).join(", ", last: " & ")
   } else { copyright-authors }
   let short-title = if running-title == none { title } else { running-title }
@@ -166,7 +168,7 @@
         set text(size: 7.97pt)
         [© #year]
         if not review and names.len() > 0 {
-          let by = if measure([© #year #credits.]).width > 6in { [#credit(authors.first()) _et al._] } else { credits }
+          let by = if measure([© #year #copyright-line.]).width > 6in { [#credit(authors.first()) _et al._] } else { copyright-line }
           [ #by.]
         }
       } else {
@@ -293,15 +295,17 @@
     } else {
       for (i, author) in authors.enumerate() {
         if i > 0 { v(leading + .08in) }
-        strong(author.name)
+        strong(credits.name(author))
         h(1fr)
         text(size: 9.963pt, capitals(author.at("email", default: "")))
         let affiliation = author.at("affiliation", default: "")
-        if affiliation != "" {
+        let shared = i + 1 < authors.len() and author.places == authors.at(i + 1).places
+        if not shared and affiliation != "" {
           v(leading)
           text(size: 9.963pt, style: "italic", affiliation)
         }
       }
+      credits.notes(authors)
     }
     if review or editors != none {
       v(before-editor)

@@ -1,3 +1,4 @@
+#import "support/authors.typ" as credits
 #import "support/algorithm.typ" as algo
 #import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
@@ -53,7 +54,7 @@
 )
 
 #let paper(
-  title: [], authors: (), abstract: [], keywords: (),
+  title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   preprint: false, track: "main", workshop-title: none, anonymous: auto,
   font: families("serif", system: "Times New Roman"),
@@ -61,6 +62,7 @@
   mono: families("mono", system: "Courier New"),
   body,
 ) = {
+  let authors = credits.prepare(authors, affiliations)
   let conference = [40th Conference on Neural Information Processing Systems (NeurIPS 2026).]
   let tracks = (
     main: [], position: [Position Paper Track.],
@@ -201,10 +203,11 @@
       } else if authors.len() > 0 {
         grid(columns: (1fr,) * calc.min(2, authors.len()), gutter: 10pt,
           ..authors.map(a => [
-            *#a.name* \ #a.affiliation
+            *#credits.name(a)* \ #a.affiliation
             #if "address" in a { linebreak() + a.address }
             #if a.email != "" { linebreak() + text(font: mono, a.email) }
           ]))
+        credits.notes(authors)
       }
       if has-abstract {
         v(.3in + .075in + parskip)

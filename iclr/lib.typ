@@ -1,3 +1,4 @@
+#import "support/authors.typ" as credits
 #import "support/algorithm.typ" as algo
 #import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
@@ -64,13 +65,14 @@
 )
 
 #let paper(
-  title: [], authors: (), abstract: [], keywords: (),
+  title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   font: families("serif", system: "Times New Roman"),
   sans: families("sans", system: "Arial"),
   mono: families("mono", system: "Courier New"),
   body,
 ) = {
+  let authors = credits.prepare(authors, affiliations)
   set document(title: title, keywords: keywords, author: if review { () } else { authors.map(a => a.name) })
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
@@ -183,9 +185,10 @@
       } else if authors.len() > 0 {
         grid(columns: (1fr,) * calc.min(2, authors.len()), gutter: 10pt,
           ..authors.map(a => [
-            *#a.name* \ #a.affiliation
+            *#credits.name(a)* \ #a.affiliation
             #if a.email != "" { linebreak() + text(font: mono, size: 8.966pt, a.email) }
           ]))
+        credits.notes(authors)
       })
       if has-abstract {
         v(.3in + .075in + 6 * tex-pt)

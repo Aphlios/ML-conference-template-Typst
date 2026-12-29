@@ -1,3 +1,4 @@
+#import "support/authors.typ" as credits
 #import "support/algorithm.typ" as algo
 #import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
@@ -52,11 +53,12 @@
 )
 
 #let paper(
-  title: [], authors: (), abstract: [], keywords: (),
+  title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
-  stretch-abstract: auto, volume: none, font: families("serif", system: "Times New Roman"), corresponding: 0,
+  stretch-abstract: auto, volume: none, font: families("serif", system: "Times New Roman"), corresponding: auto,
   body,
 ) = {
+  let authors = credits.prepare(authors, affiliations)
   set document(title: title, keywords: keywords, author: if review { () } else { authors.map(a => a.name) })
   set text(font: font, size: 9.963pt, lang: "en", top-edge: .68em, bottom-edge: 0pt, overhang: false)
   show math.equation: set text(font: families("equation"))
@@ -166,7 +168,7 @@
   show cite: set text(fill: rgb("#001473"))
   show link: set text(fill: rgb("#001473"))
 
-  let affiliations = authors.map(a => a.affiliation).dedup()
+  let affiliations = credits.institutions(authors)
   let marker(aff) = super(str(1 + affiliations.position(a => a == aff)))
   // Closing the author list adds partopsep, then .3in before the first column.
   let title-gap = .3in + (1 + 10 - 12 * .68) * tex-pt
@@ -190,7 +192,9 @@
     if review {
       [*Anonymous Authors*#super[1]]
     } else {
-      authors.map(a => [*#a.name*#h(1em / 6)#marker(a.affiliation)]).join(h(10pt))
+      authors.map(a => box[
+        *#credits.name(a, contact: false)*#h(1em / 6)#credits.marks(a, affiliations, always: true, separator: h(.15em))
+      ]).join(h(10pt))
     }
   }))
   // A float reserves space in column one and grows with the list of affiliations.
@@ -205,9 +209,13 @@
       [#super[1]Anonymous Institution, Anonymous City, Anonymous Region, Anonymous Country.
         Correspondence to: Anonymous Author \<anon.email\@domain.com>.]
     } else if authors.len() > 0 {
-      let contact = authors.at(corresponding)
-      affiliations.map(a => [#marker(a)#a]).join([. ])
-      [. Correspondence to: #contact.name \<#contact.email>.]
+      credits.notes(authors, contact: false, inline: true)
+      if affiliations.len() > 0 {
+        affiliations.map(a => [#marker(a)#a]).join([. ])
+        [. ]
+      }
+      let contacts = credits.contacts(authors, corresponding)
+      if contacts.len() > 0 { [Correspondence to: #contacts.join([, ]).] }
     }
     v(9 * tex-pt)
     if review {

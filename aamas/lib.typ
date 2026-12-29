@@ -1,3 +1,4 @@
+#import "support/authors.typ" as credits
 #import "support/algorithm.typ" as algo
 #import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
@@ -86,13 +87,14 @@
 #let balance-short-page(it, top-margin, bottom-margin) = it
 
 #let paper(
-  title: [], authors: (), abstract: [], keywords: (), review: true,
+  title: [], authors: (), affiliations: (:), abstract: [], keywords: (), review: true,
   paper-id: "0000", running-title: none,
   track: [Research Paper Track],
   rights: none, print-reference: true,
   // Kept for existing callers. Typst fills the last page in reading order.
   balance: false, body,
 ) = {
+  let authors = credits.prepare(authors, affiliations)
   let names = authors.map(a => a.name)
   let byline = if review { [Anonymous Author(s)] } else { names.join(", ", last: " and ") }
   set document(title: title, author: if review { () } else { names }, keywords: keywords)
@@ -231,7 +233,7 @@
           columns: (1fr,) * row.len(), column-gutter: author-gap,
           ..row.map(a => {
             set par(leading: 3pt)
-            a.name
+            credits.name(a)
             set text(size: 9.96pt)
             for item in (a.affiliation, a.at("location", default: ""), a.at("email", default: "")) {
               if item != "" { linebreak(); item }
@@ -239,6 +241,7 @@
           }),
         ))
       }
+      credits.notes(authors)
     }
   })
 

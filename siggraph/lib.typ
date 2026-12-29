@@ -1,3 +1,4 @@
+#import "support/authors.typ" as credits
 #import "support/algorithm.typ" as algo
 #import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
@@ -104,14 +105,15 @@
 #let balance-short-page(it, top-margin, bottom-margin) = it
 
 #let paper(
-  title: [], authors: (), abstract: [], keywords: (), review: true,
+  title: [], authors: (), affiliations: (:), abstract: [], keywords: (), review: true,
   paper-id: "0000", running-title: none,
-  concepts: none, doi: none,
+  concepts: none, doi: none, running-authors: auto,
   teaser: none, journal: publication,
   rights: none, print-reference: true,
   // Kept for existing callers. Typst fills the last page in reading order.
   balance: false, body,
 ) = {
+  let authors = credits.prepare(authors, affiliations)
   let journal = if review { publication } else { journal }
   let names = authors.map(a => a.name)
   let byline = if review { [Anonymous Author(s)] } else { names.join(", ", last: " and ") }
@@ -126,6 +128,7 @@
   set columns(gutter: 23.91pt)
 
   let short-authors = if review { [Anon. Submission Id: #paper-id] }
+    else if running-authors != auto { running-authors }
     else if names.len() > 2 { [#names.first() et al.] }
     else { byline }
   set page(
@@ -263,8 +266,11 @@
       [ANONYMOUS AUTHOR(S) #linebreak() SUBMISSION ID: #paper-id]
     } else {
       for a in authors {
-        par[#upper(a.name), #text(size: 9.96pt, a.affiliation)]
+        par[#credits.name(a, uppercase: true)#if a.affiliation != "" {
+          [, #text(size: 9.96pt, a.places.join([, ]))]
+        }]
       }
+      credits.notes(authors)
     }
     if teaser != none {
       v(.7 * baseline)

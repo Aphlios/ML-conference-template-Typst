@@ -1,3 +1,4 @@
+#import "support/authors.typ" as credits
 #import "support/algorithm.typ" as algo
 #import algo: algorithm, input, output, step, for-loop, while-loop, if-else, repeat-until, return-value, comment
 #import "support/bibliography.typ": bib-data
@@ -53,13 +54,14 @@
 )
 
 #let paper(
-  title: [], authors: (), abstract: [], keywords: (),
+  title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
   review: true, paper-id: "0000", running-title: none,
   publication-date: none, openreview: none, preprint: false,
   font: families("serif"),
   sans: families("sans"),
   body,
 ) = {
+  let authors = credits.prepare(authors, affiliations)
   let anonymous = review and not preprint
   // A named proof alone does not establish publication.
   let date = if type(publication-date) == str { publication-date.trim() } else { publication-date }
@@ -169,9 +171,10 @@
       } else {
         for (i, a) in authors.enumerate() {
           if i > 0 { v(leading + .08in) }
-          [*#a.name*#h(1fr)#text(size: 9pt, style: "italic", a.email)\
+          [*#credits.name(a)*#h(1fr)#text(size: 9pt, style: "italic", a.email)\
             #text(size: 9pt, style: "italic", a.affiliation)]
         }
+        credits.notes(authors)
         if published and openreview != none {
           v(leading + 12 * tex-pt)
           [*Reviewed on OpenReview:* #link(openreview)]
