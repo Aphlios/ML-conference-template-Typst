@@ -200,7 +200,7 @@
     "topic": "reinforcement learning",
     "zh": "既是强化学习的奖励信号，也是做完研究的成就感。",
     "name_note": "Rewarding is both a reinforcement learning signal and the feeling of a productive experiment.",
-    "options": "The first sheet is a cover. Edit `summary` and the `contributions` records in the starter. Each record pairs a claim with context. Manuscript page numbering restarts after the cover.",
+    "options": "Review and final copies start with a cover. Edit `summary` and the `contributions` records in the starter. Each record pairs a claim with context. Use `--input mode=preprint` or set `preprint: true` in `paper.with` for a named paper without a cover. Every preprint page has a running title and a centered page number starting at 1.",
     "caveat": "Keep the cover to one sheet. This package serves RLC and RLJ using the August 2026 rolling style. Check the current journal kit before submission."
   },
   {

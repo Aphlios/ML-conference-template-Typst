@@ -1,12 +1,13 @@
 #import "lib.typ": *
 
-// Compile with --input mode=final to check the author block.
+// Use mode=final for the named proof or mode=preprint for a paper without a cover.
 #let mode = sys.inputs.at("mode", default: "review")
-#assert(mode in ("review", "final"), message: "Invalid mode for this template.")
-#let review = mode != "final"
+#assert(mode in ("review", "final", "preprint"), message: "Invalid mode for this template.")
+#let review = mode == "review"
 
 #show: paper.with(
   review: review,
+  preprint: mode == "preprint",
   title: [When Attention Sees Double],
   running-title: [When Attention Sees Double],
   authors: (

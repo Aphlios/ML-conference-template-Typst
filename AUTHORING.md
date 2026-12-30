@@ -99,6 +99,7 @@ All starters default to `mode=review`. Use `mode=final` for a named proof. Pass 
 | Templates | Additional options |
 | --- | --- |
 | ICML, JMLR, NeurIPS, TMLR | `mode=preprint`. ICML accepts `preprint-date`. JMLR also supports `bib=short`. |
+| RLC / RLJ | `mode=preprint` skips the cover and shows the authors, running title and page numbers starting at 1. |
 | AAAI, ICAPS | `mode=preprint` or `mode=draft` for a named paper without the copyright block |
 | CVPR, ICCV | `mode=rebuttal` reads `response.typ`. Use `page-numbers=on` to show folios. |
 | AAAI, ICAPS, AAMAS, IJCAI, KR | `mode=supplement` builds a separate anonymous PDF. Edit `supplementary.typ`. The existing `supplement.typ` applies the appendix rule and includes it. |

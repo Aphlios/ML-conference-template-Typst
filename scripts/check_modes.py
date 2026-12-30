@@ -9,14 +9,14 @@ from tempfile import TemporaryDirectory
 
 import pymupdf
 
-from check import BASELINES, ROOT, require
+from check import BASELINES, ROOT, require, validate
 import preflight as check
 
 FONTS = ["--ignore-system-fonts", "--input", "fonts=builtin"]
 MODES = {
     "review": sorted(BASELINES),
     "final": sorted(BASELINES),
-    "preprint": ["aaai", "icaps", "icml", "jmlr", "neurips", "tmlr"],
+    "preprint": ["aaai", "icaps", "icml", "jmlr", "neurips", "rlj", "tmlr"],
     "draft": ["aaai", "icaps"],
     "rebuttal": ["cvpr", "iccv"],
     "supplement": ["aaai", "aamas", "icaps", "ijcai", "kr"],
@@ -28,6 +28,10 @@ def inspect(path, mode="review", *options):
     info, facts, pdf = check.typeset(path, mode, args.input, FONTS)
     result = check.assess(info, facts, pdf, args)
     with pymupdf.open(stream=pdf, filetype="pdf") as doc:
+        if info["venue"] == "rlj" and mode == "preprint":
+            validate(doc, "rlj", mode)
+            end = next(r["page"] for r in facts if r["paper-check"] == "end")
+            require(result["main_pages"] == end, "RLJ preprint lost a page to the cover count")
         text = check.normalize(" ".join(page.get_text() for page in doc))
         metadata = str(doc.metadata) + doc.get_xml_metadata()
         links = "".join(link.get("uri", "") for page in doc for link in page.get_links())
@@ -92,6 +96,15 @@ def reject(path, marker, *inputs):
 
 
 def check_mistakes(parent):
+    path = copy_project(parent, "rlj")
+    source = path.read_text().replace("  contributions: (", "  summary: lorem(1200),\n  contributions: (")
+    path.write_text(source.replace("running-title: [When Attention Sees Double]", r"running-title: [Two \ lines]"))
+    for mode in ("review", "final"):
+        reject(path, "RLJ cover exceeds one page", f"mode={mode}")
+    _, report, text, data = inspect(path, "preprint")
+    require(text.count("twolines") == report["pages"], "RLJ preprint running title")
+    require("mirachen" in data and "mira@example.org" in text, "RLJ preprint author details")
+
     path = copy_project(parent, "icml")
     original = path.read_text()
     for old, new, message in [

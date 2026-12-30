@@ -95,12 +95,13 @@
 
 #let paper(
   title: [], authors: (), affiliations: (:), abstract: [], keywords: (),
-  review: true, paper-id: "0000", running-title: none,
+  review: true, preprint: false, paper-id: "0000", running-title: none,
   summary: auto, contributions: (), font: families("serif", system: "Times New Roman"),
   sans: families("sans", system: "Arial"),
   mono: families("mono", system: "Courier New"),
   body,
 ) = {
+  let review = review and not preprint
   let authors = credits.prepare(authors, affiliations)
   let names = authors.map(a => a.name)
   set document(title: title, keywords: keywords, author: if review { () } else { names })
@@ -113,7 +114,12 @@
   let short = if running-title == none { title } else { running-title }
   let warning = [In submission – Do not distribute]
   let header(content) = {
-    place(top + left, dy: 37.7pt, block(width: 100%, content))
+    if preprint {
+      // Anchor the last line above the rule when the running title wraps.
+      place(top + left, block(width: 100%, height: 37.7pt + .68em, align(bottom, content)))
+    } else {
+      place(top + left, dy: 37.7pt, block(width: 100%, content))
+    }
     place(top + left, dy: 48.3pt, line(length: 100%, stroke: .4pt))
   }
   set page(
@@ -122,34 +128,40 @@
     header: if review { header([#warning#h(1fr)*| Cover Page*]) },
   )
   paper-settings.update((venue: "rlj", private: review))
-  let cover = block(width: 100%, breakable: false, {
-    set par(justify: false, spacing: 0pt, leading: 8.2pt)
-    align(center, text(size: 17.215pt, weight: "bold", hyphenate: false, title))
-    v(15.8pt)
-    set par(leading: 5.18pt)
-    align(center, text(size: 11.955pt, if review {
-      set par(leading: 3.82pt)
-      [*Anonymous authors* \ Paper under double-blind review]
-    } else { strong(names.join(", ")) }))
-    v(15.1pt)
-    align(center)[*Keywords:* #keywords.join(", ")]
-    v(22.2pt)
-    panel([Summary], if summary == auto { abstract } else { summary })
-    v(20.4pt)
-    panel([Contribution(s)], {
-      set enum(body-indent: 5pt, spacing: 5pt)
-      enum(..contributions.map(c => [#c.claim \ *Context:* #c.contextualization]))
+  if not preprint {
+    let cover = block(width: 100%, breakable: false, {
+      set par(justify: false, spacing: 0pt, leading: 8.2pt)
+      align(center, text(size: 17.215pt, weight: "bold", hyphenate: false, title))
+      v(15.8pt)
+      set par(leading: 5.18pt)
+      align(center, text(size: 11.955pt, if review {
+        set par(leading: 3.82pt)
+        [*Anonymous authors* \ Paper under double-blind review]
+      } else { strong(names.join(", ")) }))
+      v(15.1pt)
+      align(center)[*Keywords:* #keywords.join(", ")]
+      v(22.2pt)
+      panel([Summary], if summary == auto { abstract } else { summary })
+      v(20.4pt)
+      panel([Contribution(s)], {
+        set enum(body-indent: 5pt, spacing: 5pt)
+        enum(..contributions.map(c => [#c.claim \ *Context:* #c.contextualization]))
+      })
     })
-  })
-  context {
-    assert(measure(cover, width: 5.5in).height <= 9in,
-      message: "RLJ cover exceeds one page. Shorten the summary or contributions.")
-    cover
+    context {
+      assert(measure(cover, width: 5.5in).height <= 9in,
+        message: "RLJ cover exceeds one page. Shorten the summary or contributions.")
+      cover
+    }
+    pagebreak()
   }
-  pagebreak()
   set page(
-    header: if review { context header(if calc.even(here().page()) { short } else { warning }) },
-    footer: if review { context place(top + center, dy: 23pt, counter(page).display()) },
+    header: if preprint {
+      header(short)
+    } else if review {
+      context header(if calc.even(here().page()) { short } else { warning })
+    },
+    footer: if review or preprint { context place(top + center, dy: 23pt, counter(page).display()) },
   )
   counter(page).update(1)
   show cite: set text(fill: rgb("#0000b3"))
@@ -251,10 +263,17 @@
         let institutions = credits.institutions(authors)
         let mark(a) = super(str(1 + institutions.position(i => i == a)))
         text(size: 11.955pt, authors.map(a => [*#credits.name(a)*#credits.marks(a, institutions, always: true)]).join([, ]))
-        v(paragraph-gap - .06in)
-        text(font: mono, size: 9.963pt, authors.map(a => a.email).join(", "))
-        v(leading + .1in)
-        institutions.map(a => [#mark(a)#a]).join(linebreak())
+        // Preprints can have a names-only byline. Preserve the final layout.
+        let emails = authors.map(a => a.email)
+        if preprint { emails = emails.filter(email => email not in (none, "", [])) }
+        if not preprint or emails.len() > 0 {
+          v(paragraph-gap - .06in)
+          text(font: mono, size: 9.963pt, emails.join(", "))
+        }
+        if not preprint or institutions.len() > 0 {
+          v(leading + .1in)
+          institutions.map(a => [#mark(a)#a]).join(linebreak())
+        }
         credits.notes(authors)
       }
       if has-abstract {
@@ -278,7 +297,7 @@
       front
     }
   }
-  report("rlj", authors, review, paper-id)
+  report("rlj", authors, review, paper-id, features: (cover: not preprint,))
   show: algo.styles.with(separator: [ ], clearance: 20 * tex-pt)
   statements(body)
 }

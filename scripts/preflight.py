@@ -175,7 +175,9 @@ def assess(info, records, pdf, args):
     if args.mode in {"review", "final"}:
         inspect_sections(info, text, args, warnings, errors)
     ends = [r["page"] for r in records if r["paper-check"] == "end"]
-    main_pages = ends[0] - int(venue == "rlj") if len(ends) == 1 else None
+    # Older RLJ layouts always included a cover and did not report this flag.
+    has_cover = info["features"].get("cover", venue == "rlj")
+    main_pages = ends[0] - int(has_cover) if len(ends) == 1 else None
     if main_limit is not None:
         if main_pages is None:
             warnings.append("Add exactly one #end-main() after the counted text to check its length.")

@@ -99,6 +99,7 @@ Compare #refs(<bar:a>, <bar:b>) in @bars.
 | 模板 | 其他入口 |
 | --- | --- |
 | ICML、JMLR、NeurIPS、TMLR | `mode=preprint`。ICML 可设 `preprint-date`，JMLR 另支持 `bib=short` |
+| RLC / RLJ | `mode=preprint` 跳过封面，保留作者信息。每页显示 `running-title` 页眉和居中页码，正文从第 1 页开始。 |
 | AAAI、ICAPS | `mode=preprint` 或 `mode=draft` 生成无版权栏的署名稿 |
 | CVPR、ICCV | `mode=rebuttal` 读取 `response.typ`，`page-numbers=on` 可显示页码 |
 | AAAI、ICAPS、AAMAS、IJCAI、KR | 在 `supplementary.typ` 中写内容。`mode=supplement` 仍通过 `supplement.typ` 应用附录规则并生成独立匿名稿 |

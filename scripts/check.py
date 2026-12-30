@@ -89,12 +89,20 @@ def validate(doc, venue, mode):
         y = spans[0]["origin"][1]
         require(abs(y - BASELINES[venue]) < 1, f"title baseline {y:.2f} vs {BASELINES[venue]}")
     if venue == "rlj":
-        require("Contribution(s)" in text[0] and "Abstract" in text[1], "cover spilled")
-        for page_no, page in enumerate(doc):
-            # Text can reach y=721 pt. The review page number is centered near y=751 pt.
+        has_cover = mode != "preprint"
+        require(("Contribution(s)" in text[0]) == has_cover, f"RLJ {mode} cover")
+        require("Abstract" in text[int(has_cover)], f"RLJ {mode} first manuscript page")
+        for page in doc:
+            if mode == "preprint":
+                header = page.get_text(clip=pymupdf.Rect(107, 0, 505, 48.3)).strip()
+                require(header and "In submission" not in header, f"RLJ preprint header on page {page.number + 1}")
+                require(not page.get_text(clip=pymupdf.Rect(107, 48.3, 505, 70)).strip(),
+                        f"RLJ preprint title below the header rule on page {page.number + 1}")
+            # Text can reach y=721 pt. The page number is centered near y=751 pt.
             footer = page.get_text(clip=pymupdf.Rect(245, 735, 367, 770)).strip()
-            expected = str(page_no) if page_no and mode == "review" else ""
-            require(footer == expected, f"RLJ footer after cover: {footer!r}, expected {expected!r}")
+            page_no = page.number + 1 - int(has_cover)
+            expected = str(page_no) if page_no and mode != "final" else ""
+            require(footer == expected, f"RLJ {mode} footer: {footer!r}, expected {expected!r}")
     if venue in ("icml", "iclr"):
         count = 55 if venue == "icml" else 54
         for idx, page_text in enumerate(text):
