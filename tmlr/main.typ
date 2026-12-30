@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix, end-main, author-contributions, acknowledgments, impact
+#import "lib.typ": *
 
 // Compile with --input mode=final for a named preprint.
 #let mode = sys.inputs.at("mode", default: "review")
@@ -40,6 +40,4 @@
 
 // Optional appendices. Switch numbering once before the first appendix.
 // #show: appendix
-// = Proofs <app:proofs>
-// == Lemmas
-// = Additional experiments
+// #include "supplementary.typ"

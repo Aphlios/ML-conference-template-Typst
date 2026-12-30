@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix, acknowledgments, end-main
+#import "lib.typ": *
 
 // Compile with --input mode=final to check the author block.
 #let mode = sys.inputs.at("mode", default: "review")
@@ -38,9 +38,7 @@
 
 // Optional appendices. Switch numbering once before the first appendix.
 // #show: appendix
-// = Proofs <app:proofs>
-// == Lemmas
-// = Additional experiments
+// #include "supplementary.typ"
 
 // The 2026 submission checklist is required. See NOTES.md to load the official
 // text. Each entry is a pair, for example ("Yes", [See Section 2.]).

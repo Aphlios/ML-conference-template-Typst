@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix, end-main, acknowledgments
+#import "lib.typ": *
 
 // Compile with --input mode=final to check the author block.
 #let mode = sys.inputs.at("mode", default: "review")
@@ -30,8 +30,7 @@
 
 // Optional in-paper appendix within the main page limit.
 // #show: appendix
-// = Proofs <app:proofs>
-// == Additional lemmas
+// #include "supplementary.typ"
 
 #end-main()
 

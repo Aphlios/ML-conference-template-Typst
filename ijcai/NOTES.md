@@ -12,7 +12,7 @@ Run `typst compile main.typ` for an anonymous draft or `typst compile --input mo
 
 ## Manuscript tools
 
-Use the starter's order for `ethics`, `acknowledgments`, `author-contributions`, `ai-disclosure` and the bibliography. Only include applicable sections. Author credits are hidden in blind review. A required AI statement stays visible. Edit `supplement.typ` and use `--input mode=supplement` to generate an independent anonymous document.
+Use the starter's order for `ethics`, `acknowledgments`, `author-contributions`, `ai-disclosure` and the bibliography. Only include applicable sections. Author credits are hidden in blind review. A required AI statement stays visible. Edit `supplementary.typ` and use `--input mode=supplement` to generate an independent anonymous document.
 
 Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
 

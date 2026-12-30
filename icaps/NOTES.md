@@ -14,7 +14,7 @@ The named preview reserves space for a rights statement without claiming a parti
 
 ## Manuscript tools
 
-Use `--input mode=preprint` or `mode=draft` for a named draft without the first-column notice. Edit `supplement.typ` and compile `main.typ` with `mode=supplement` for a separate anonymous appendix. Review the AAAI kit's source and version requirements before publication.
+Use `--input mode=preprint` or `mode=draft` for a named draft without the first-column notice. Edit `supplementary.typ` and compile `main.typ` with `mode=supplement` for a separate anonymous appendix. Review the AAAI kit's source and version requirements before publication.
 
 The optional checklist uses the original AAAI `ReproducibilityChecklist.tex` beside `checklist.typ`. Edit the answers in `checklist.typ` and run `typst compile --input checklist=strict checklist.typ answers.pdf` to check applicable items.
 

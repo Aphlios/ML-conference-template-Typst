@@ -2,14 +2,14 @@
 
 [English](AUTHORING.md) · [模板列表](README.zh-CN.md#模板与版本) · [长文审稿版](previews/papers-review.pdf) · [长文署名版](previews/papers-final.pdf)
 
-复制任意一套模板的**完整目录**，保留 `support/`、`amsthmst/` 和 CSL 文件。`main.typ` 管理版本、作者和论文结构，`paper.typ` 放正文。Typst 的 `#include` 不会把主文件的导入传给子文件，正文需要的函数要在 `paper.typ` 中导入。长文合集的首页可直接跳到各模板的算法、代码和三联图。
+复制任意一套模板的**完整目录**，保留 `support/`、`amsthmst/` 和 CSL 文件。`main.typ` 管理版本、作者和论文结构，`paper.typ` 放正文。保留 `main.typ`、`paper.typ`、`supplementary.typ` 首行的 `#import "lib.typ": *`，即可在各文件中直接使用模板函数。用 `#include` 引入同目录的新章节时，在新文件中也加上这一行。每份文档只需应用一次 `paper.with`。长文合集的首页可直接跳到各模板的算法、代码和三联图。
 
 ## 作者与机构
 
 在现有 `paper.with` 里替换作者和机构。下面是可单独编译的 ICML 示例。已有稿件请保留原来的 `review` 变量和会场专用参数。
 
 ```typst
-#import "lib.typ": paper
+#import "lib.typ": *
 
 #show: paper.with(
   title: [Counting repeated patches],
@@ -40,8 +40,6 @@ How much attention goes to a repeated patch?
 把下例放在 `paper.typ`。算法和代码清单分开计数，每段的行号独立。`listing` 和直接使用 `figure(raw(...))` 的清单共享编号。
 
 ```typst
-#import "lib.typ": algorithm, input, step, while-loop, return-value, listing
-
 #algorithm(caption: [First count to reach half], line-numbers: true)[
   #input[Positive integer weights $a$ and $b$]
   #step[$m <- 1$]
@@ -55,13 +53,11 @@ How much attention goes to a repeated patch?
 Compare @count with @code.
 ```
 
-还可从 `lib.typ` 导入 `output`、`for-loop`、`if-else`、`repeat-until` 和 `comment`。例如 `#if-else([$a > b$], [#step[Use $a$]], otherwise: [#step[Use $b$]])`。行尾注释用 `#step(comment: [Initialize])[$m <- 1$]`。`algo.state` 是 `step` 的别名。清单可用 `start: 40` 指定起始行。长代码要按栏宽断行，超长算法可以拆成多个有标题的步骤。
+还可直接使用 `output`、`for-loop`、`if-else`、`repeat-until` 和 `comment`。例如 `#if-else([$a > b$], [#step[Use $a$]], otherwise: [#step[Use $b$]])`。行尾注释用 `#step(comment: [Initialize])[$m <- 1$]`。`algo.state` 是 `step` 的别名。清单可用 `start: 40` 指定起始行。长代码要按栏宽断行，超长算法可以拆成多个有标题的步骤。
 
 ## 子图、子表和引用
 
 ```typst
-#import "lib.typ": subfigures, subfigure, refs
-
 #subfigures(
   subfigure(label: <bar:a>, caption: [Original], alt: "A bar at 40 percent.")[
     #rect(width: 40%, height: 8pt, fill: teal)
@@ -84,8 +80,6 @@ Compare #refs(<bar:a>, <bar:b>) in @bars.
 请在主文件中按会场要求安排致谢、作者贡献、经费和各类声明。下面的署名内容只作示例，按需要选用。
 
 ```typst
-#import "lib.typ": named-only, acknowledgments, funding, author-contributions
-
 #named-only[Project contact: mira\@example.org.]
 #acknowledgments[We thank the lab for access to its computers.]
 #funding[Example University funded the visit.]
@@ -107,9 +101,13 @@ Compare #refs(<bar:a>, <bar:b>) in @bars.
 | ICML、JMLR、NeurIPS、TMLR | `mode=preprint`。ICML 可设 `preprint-date`，JMLR 另支持 `bib=short` |
 | AAAI、ICAPS | `mode=preprint` 或 `mode=draft` 生成无版权栏的署名稿 |
 | CVPR、ICCV | `mode=rebuttal` 读取 `response.typ`，`page-numbers=on` 可显示页码 |
-| AAAI、ICAPS、AAMAS、IJCAI、KR | `mode=supplement` 读取 `supplement.typ`，生成独立匿名稿 |
-| CVPR、ICCV、RLJ | 原有的 `#show: supplementary` 在同一份校样中追加补充页 |
+| AAAI、ICAPS、AAMAS、IJCAI、KR | 在 `supplementary.typ` 中写内容。`mode=supplement` 仍通过 `supplement.typ` 应用附录规则并生成独立匿名稿 |
+| CVPR、ICCV、RLJ | 在参考文献后同时取消 `#show: supplementary` 和 `#include "supplementary.typ"` 的注释，生成合并校样 |
+| SIGGRAPH | 在 `supplementary.typ` 中填写投稿编号并单独编译该文件 |
+| COLT、ECCV、ICLR、ICML、JMLR、KDD、NeurIPS、TMLR、WWW | 在 `main.typ` 标出的位置同时取消 `#show: appendix` 和 `#include "supplementary.typ"` 的注释 |
 | KDD、WWW、IJCAI | 具名审稿赛道可在 `paper.with` 中设 `anonymous: false` 并保留审稿行号 |
+
+RLJ 的 `supplementary.typ` 从 A 开始，若参考文献前已有附录 A 和 B，则从 C 继续。CVPR 和 ICCV 沿用参考文献前的章节编号。AAAI 和 ICAPS 默认不显示章节号。
 
 单独生成的答辩和补充稿有自己的计数器和文献表。用这些入口时不能直接引用另一份文档中的标签。
 

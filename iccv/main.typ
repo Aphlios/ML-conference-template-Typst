@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix, supplementary, end-main, acknowledgments
+#import "lib.typ": *
 
 // Compile with --input mode=final to check the author block.
 #let mode = sys.inputs.at("mode", default: "review")
@@ -43,4 +43,4 @@
 
 // Optional combined proof. Separate these pages from the main submission.
 // #show: supplementary
-// = Additional experiments
+// #include "supplementary.typ"

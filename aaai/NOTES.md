@@ -14,7 +14,7 @@ The named preview reserves space for a rights statement without claiming a parti
 
 ## Manuscript tools
 
-For a named draft without a copyright block use `--input mode=preprint` or `mode=draft`. For an anonymous companion document edit `supplement.typ` and use `mode=supplement`. An assigned `notice` is only printed in the named final proof. The submission style ignores the PDF version tag. Use the official kit for the camera-ready tag.
+For a named draft without a copyright block use `--input mode=preprint` or `mode=draft`. For an anonymous companion document edit `supplementary.typ` and use `mode=supplement`. An assigned `notice` is only printed in the named final proof. The submission style ignores the PDF version tag. Use the official kit for the camera-ready tag.
 
 For the 31-item reproducibility form, place the original `ReproducibilityChecklist.tex` beside `checklist.typ` and edit the latter. Run `typst compile --input checklist=strict checklist.typ answers.pdf`. Replace only the permitted response fields when transferring your answers to the official form.
 

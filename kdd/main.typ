@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix, end-main, acknowledgments
+#import "lib.typ": *
 
 // Compile with --input mode=final to check the author block.
 #let mode = sys.inputs.at("mode", default: "review")
@@ -36,5 +36,4 @@
 
 // Optional appendices.
 // #show: appendix
-// = Further details
-// == Proof of the main result
+// #include "supplementary.typ"

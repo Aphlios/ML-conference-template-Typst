@@ -23,7 +23,7 @@ copyright block unchanged in the required LaTeX source.
 
 ## Manuscript tools
 
-For a separate anonymous appendix, edit `supplement.typ` and compile `main.typ` with `--input mode=supplement`. Keep the submission ID current. Use `rights` for an assigned publication notice in the named proof. The local `acm.csl` uses numeric references.
+For a separate anonymous appendix, edit `supplementary.typ` and compile `main.typ` with `--input mode=supplement`. Keep the submission ID current. Use `rights` for an assigned publication notice in the named proof. The local `acm.csl` uses numeric references.
 
 Keep the complete `support/` directory when copying a standalone template. See the [writing guide](../AUTHORING.md) for shared author records, pseudocode, listings, panels and local checks.
 

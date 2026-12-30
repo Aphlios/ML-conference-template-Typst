@@ -13,7 +13,7 @@ Typst templates for **15 conferences and 3 journals**. Copy a single folder to s
 ## Start a paper
 
 1. Copy a template folder or upload its contents to the Typst web app.
-2. Edit the title, authors and abstract in `main.typ`. Replace `paper.typ` and `references.bib` with your manuscript and references.
+2. Edit the title, authors and abstract in `main.typ`, the manuscript in `paper.typ` and the references in `references.bib`. Keep `#import "lib.typ": *` at the top of `main.typ`, `paper.typ` and `supplementary.typ` to use theorems, proofs and algorithms in each file.
 3. Open `main.typ` in the web app or compile from the repository root. Build review and named versions of the [NeurIPS example](neurips/main.typ) with Typst 0.15.1.
 
 ```sh
@@ -23,7 +23,7 @@ typst compile --input mode=final neurips/main.typ final.pdf
 
 For NeurIPS, [add the required checklist](neurips/NOTES.md#required-checklist) separately. JMLR shows author names by default.
 
-Use `#show: appendix` before your first appendix, then write headings with `=` and `==`. See each starter for placement. [RLJ](rlj/NOTES.md#appendices), CVPR and ICCV also support `#show: supplementary`.
+Write optional appendices or supporting material in `supplementary.typ`. Follow the comments in `main.typ` and the [edition guide](AUTHORING.md#editions) for placement or separate compilation. The [RLJ starter](rlj/NOTES.md#appendices) starts at A or continues any appendices before the references.
 
 ## Writing tools
 
@@ -53,8 +53,6 @@ Keep the `amsthmst/` folder when copying the template. The `paper` rule in
 `lib.typ` applies the settings. Add this example to `paper.typ` after a section heading.
 
 ```typst
-#import "lib.typ": theorem, proof, qedhere
-
 #theorem[Parity][The sum of two even integers is even.] <thm:sum>
 #proof[For integers $a$ and $b$, we have
   $ 2a + 2b = 2(a + b). #qedhere $
@@ -62,7 +60,7 @@ Keep the `amsthmst/` folder when copying the template. The `paper` rule in
 By @thm:sum, adding an even integer preserves evenness.
 ```
 
-You can also import `lemma`, `proposition`, `corollary`, `definition`, `assumption`,
+You can also use `lemma`, `proposition`, `corollary`, `definition`, `assumption`,
 `example`, `remark`, `new-theorem` and `qed-square`. Use `#lemma[body]` or
 `#lemma[title][body]`. A proof ends with a square by default except in ECCV.
 For a short proof, `#proof(breakable: false)[...]` keeps it on one page or column.

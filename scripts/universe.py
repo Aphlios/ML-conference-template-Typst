@@ -143,7 +143,7 @@ typst compile main.typ review.pdf
 typst compile --input mode=final main.typ named.pdf
 ```
 
-Edit {fields} in `main.typ`. Replace `paper.typ` and `references.bib` with your text and references. In the web editor, set `review: false` in `paper.with` to inspect a named proof. Check acknowledgments, metadata, links and supplemental files for identifying information.
+Edit {fields} in `main.typ`. Write your manuscript in `paper.typ` and replace the entries in `references.bib`. Keep the first import in each Typst file. In the web editor, set `review: false` in `paper.with` to inspect a named proof. Check acknowledgments, metadata, links and supplemental files for identifying information.
 
 ## Use the layout in an existing document
 
@@ -179,7 +179,7 @@ By @thm:duplicate, duplicating the whole image leaves the kite's share unchanged
 {extra}
 ## Writing tools
 
-Keep the `paper.with` rule in `main.typ`. In `paper.typ` import the functions you use.
+Keep `paper.with` in `main.typ`. The starter imports the package in `main.typ`, `paper.typ` and `supplementary.typ`. Each file can call the helpers directly.
 
 ```typst
 #import "{spec}": paper, algorithm, input, step, return-value, listing
@@ -204,7 +204,7 @@ Use `subfigures` with labeled `subfigure` entries, or `subtables` with `subtable
 
 ## Theorems and proofs
 
-`paper` applies the venue's theorem settings automatically. To use the example in the starter, put its import and statements in `paper.typ` and keep the existing `paper.with` in `main.typ`. Imports in `main.typ` are local to that file.
+`paper` applies the venue's theorem settings automatically. To use the example in the starter, copy the theorem, proof and reference into `paper.typ`.
 
 The package exports {", ".join(f"`{item}`" for item in THEOREM_API)}. Use `#lemma[body]` or `#lemma[title][body]`. Add a label after the statement to cite it with `@`. In a proof ending with a displayed equation, place `#qedhere` before the closing dollar sign to move the proof mark onto that equation when space permits. Use `#proof(qed: qed-square)[body]` to request an open square explicitly.
 {legacy}
@@ -246,12 +246,12 @@ def licenses():
 
 
 def starter_api(venue):
-    """Use the same layout helpers in the local starter and the published package."""
-    first = (ROOT / venue / "main.typ").read_text().splitlines()[0]
-    prefix = '#import "lib.typ": '
-    require(first.startswith(prefix), f"Missing standalone import for {venue}")
-    names = first.removeprefix(prefix).split(", ")
-    require("appendix" in names, f"Missing appendix in {venue}")
+    """Export the public layout helpers independently of the starter's wildcard import."""
+    names = ["paper", "bib-style", "bib-data", "appendix", "end-main"]
+    if venue == "jmlr":
+        names.append("bib-short")
+    if venue in {"rlj", "cvpr", "iccv"}:
+        names.append("supplementary")
     return names
 
 
@@ -292,7 +292,6 @@ def stage(row, destination):
     main = (source / "main.typ").read_text()
     main = main.replace('#import "lib.typ": ', f'#import "{row["spec"]}": ', 1)
     if v == "neurips":
-        main = main.replace("\n", ", checklist\n", 1)
         main = main.replace('  import "checklist.typ": checklist\n', "")
         main = main.replace("See NOTES.md to load the official\n// text.",
                             "Place the official checklist.tex beside main.typ.\n//")
@@ -301,11 +300,10 @@ def stage(row, destination):
                             'editor: "Assigned name", volume: 27, year: 2026, history: [Submitted May 2026]')
     (tpl / "main.typ").write_text(main)
     require("NOTES.md" not in main, f"{v} starter refers to an unpackaged file")
-    for extra in ("response.typ", "supplement.typ"):
+    for extra in ("paper.typ", "supplementary.typ", "response.typ", "supplement.typ"):
         if (source / extra).exists():
             data = (source / extra).read_text().replace('#import "lib.typ": ', f'#import "{row["spec"]}": ')
             (tpl / extra).write_text(data)
-    shutil.copyfile(source / "paper.typ", tpl / "paper.typ")
     shutil.copyfile(source / "references.bib", tpl / "references.bib")
 
 
@@ -349,10 +347,10 @@ def build_one(row, out, compiler, font_paths):
         project = tmp / "project"
         flags = ["--package-path", packages, "--package-cache-path", tmp / "cache"]
         init_project([compiler, "init", *flags, row["spec"], project], tmp)
-        expected = {"main.typ", "paper.typ", "references.bib"}
+        expected = {"main.typ", "paper.typ", "supplementary.typ", "references.bib"}
         if v in {"cvpr", "iccv"}:
             expected.add("response.typ")
-        if v in {"aaai", "icaps", "aamas", "kr", "ijcai"}:
+        if v in MODES["supplement"]:
             expected.add("supplement.typ")
         if v in {"aaai", "icaps"}:
             expected.add("checklist.typ")
@@ -367,7 +365,8 @@ def build_one(row, out, compiler, font_paths):
             opts = [] if mode == "review" else ["--input", "mode=final"]
             missing.update(compile_checked(
                 [*compile_cmd, *font_paths, *opts, "main.typ", pdf_path], project, v))
-            check_appendix([*compile_cmd, *font_paths, *opts], project, v, mode, tmp / "appendix.pdf")
+            check_appendix([*compile_cmd, *font_paths, *opts], project, v, mode,
+                           tmp / "appendix.pdf", module=row["spec"])
             # The automatic list must fall back without any user configuration.
             portable = tmp / f"portable-{mode}.pdf"
             compile_checked([*compile_cmd, "--ignore-system-fonts", *opts, "main.typ", portable], project, v)

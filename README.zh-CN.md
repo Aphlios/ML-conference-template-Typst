@@ -13,7 +13,7 @@
 ## 快速开始
 
 1. 复制所需模板的完整目录，或将目录内的所有文件上传到 Typst 网页版。
-2. 在 `main.typ` 中修改标题、作者和摘要，用自己的正文和参考文献替换 `paper.typ` 和 `references.bib`。
+2. 在 `main.typ` 中填写标题、作者和摘要，在 `paper.typ` 中写正文，在 `references.bib` 中维护参考文献。保留 `main.typ`、`paper.typ` 和 `supplementary.typ` 首行的 `#import "lib.typ": *`，三个文件都可直接使用定理、证明和算法。
 3. 在网页版打开 `main.typ`，或在仓库根目录编译。以下用 Typst 0.15.1 生成 [NeurIPS 示例](neurips/main.typ)的审稿版和署名版。
 
 ```sh
@@ -23,7 +23,7 @@ typst compile --input mode=final neurips/main.typ final.pdf
 
 NeurIPS 需另行[添加投稿检查清单](neurips/NOTES.md#required-checklist)。JMLR 默认显示作者姓名。
 
-在附录前加 `#show: appendix`，再用 `=` 和 `==` 分节，具体位置见各模板的 `main.typ`。[RLJ](rlj/NOTES.md#appendices)、CVPR 和 ICCV 还支持 `#show: supplementary`。
+在 `supplementary.typ` 中写附录或补充材料，按各模板 `main.typ` 中的说明启用。[写作指南](AUTHORING.zh-CN.md#编译其他版本)列出了合并和单独编译的方式。[RLJ](rlj/NOTES.md#appendices) 的示例会从 A 开始，或接续参考文献前已有的附录编号。
 
 ## 写作功能
 
@@ -51,8 +51,6 @@ NeurIPS 需另行[添加投稿检查清单](neurips/NOTES.md#required-checklist)
 各模板随附 [amsthmst](https://github.com/Aphlios/amsthmst) 0.1.0。复制模板时保留 `amsthmst/` 子目录即可，无需另行安装。模板的 `paper` 规则会自动启用排版。在 `paper.typ` 的章节标题后加入以下示例。
 
 ```typst
-#import "lib.typ": theorem, proof, qedhere
-
 #theorem[Parity][The sum of two even integers is even.] <thm:sum>
 #proof[For integers $a$ and $b$, we have
   $ 2a + 2b = 2(a + b). #qedhere $
@@ -60,7 +58,7 @@ NeurIPS 需另行[添加投稿检查清单](neurips/NOTES.md#required-checklist)
 By @thm:sum, adding an even integer preserves evenness.
 ```
 
-还可导入 `lemma`、`proposition`、`corollary`、`definition`、`assumption`、`example`、`remark`、`new-theorem` 和 `qed-square`。正文可写成 `#lemma[正文]` 或 `#lemma[附加标题][正文]`。除 ECCV 外，证明末尾默认带方块。短证明可用 `#proof(breakable: false)[...]` 保持在同一栏或同一页。
+还可直接使用 `lemma`、`proposition`、`corollary`、`definition`、`assumption`、`example`、`remark`、`new-theorem` 和 `qed-square`。正文可写成 `#lemma[正文]` 或 `#lemma[附加标题][正文]`。除 ECCV 外，证明末尾默认带方块。短证明可用 `#proof(breakable: false)[...]` 保持在同一栏或同一页。
 
 | 示例编号方式 | 模板 |
 | --- | --- |

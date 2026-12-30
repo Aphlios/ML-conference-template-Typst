@@ -53,7 +53,7 @@ deliberate column break.
 
 ## Appendices
 
-To remain eligible for the Conference Paper track, keep appendices out of the main PDF. Use a separate anonymous document for supplemental material.
+To remain eligible for the Conference Paper track, keep appendices out of the main PDF. Set the same submission ID in `supplementary.typ` and compile it separately for an anonymous supplement.
 
 ```typst
 #show: appendix

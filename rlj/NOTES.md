@@ -49,9 +49,12 @@ We report the parameters used in each run.
 The headings use A, A.1 and B. Cite the first with `@app:proofs` for “Appendix A”.
 For one unnumbered appendix, use `#heading(numbering: none)[Appendix]` instead.
 
-The supplement starts a new page with the RLJ title, peer review notice and rule. Page, line
-and section numbers continue. Either rule can also wrap a block of content,
-for example `#supplementary[Additional results.]`.
+After the bibliography, uncomment both `#show: supplementary` and
+`#include "supplementary.typ"` in `main.typ`. The supplementary rule starts a new
+page with the title, review notice and horizontal line. It preserves the counters.
+The supplied `supplementary.typ` starts lettered headings at A when there
+are no earlier appendices, or continues at C after appendices A and B.
+Use the show rule alone for ordinary continuing sections.
 
 ## Automatic font selection
 

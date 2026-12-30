@@ -193,9 +193,58 @@ def compile_checked(cmd, cwd, venue, *, strict=False, source=None):
     return sorted(missing)
 
 
-def check_appendix(cmd, project, venue, mode, dest, *, strict=False):
+def check_supplementary(cmd, project, venue, mode, dest, *, strict, module):
+    """Exercise the actual starter files, including the isolated typst init project."""
+    separate = (project / "supplement.typ").is_file()
+    standalone = separate or venue == "siggraph"
+    if standalone and mode != "review":
+        return  # A separate supplement always uses the anonymous layout.
+    files = ["main.typ", "paper.typ", "supplementary.typ"]
+    if separate:
+        files.append("supplement.typ")
+    for filename in files:
+        first = (project / filename).read_text().splitlines()[0]
+        require(first == f'#import "{module}": *', f"{venue}/{filename} needs its own wildcard import")
+
+    source = (project / "main.typ").read_text()
+    expected = "A Additional experiments"
+    if separate:
+        cmd = [*cmd, "--input", "mode=supplement"]
+        if venue in {"aaai", "icaps"}:
+            expected = "Additional experiments"
+    elif venue == "siggraph":
+        source = (project / "supplementary.typ").read_text()
+    else:
+        combined = venue in {"cvpr", "iccv", "rlj"}
+        rule = "supplementary" if combined else "appendix"
+        block = f'// #show: {rule}\n// #include "supplementary.typ"'
+        require(source.count(block) == 1, f"{venue} missing {rule} instructions")
+        source = source.replace(block, block.replace("// ", ""))
+        if not combined:
+            expected = "A. Proofs" if venue in {"icml", "colt"} else "A Proofs"
+        if venue == "rlj":
+            source = source.replace('#include "paper.typ"', '#include "paper.typ"\nSee @app:experiments.')
+
+    compile_checked([*cmd, "-", dest], project, venue, strict=strict, source=source)
+    with pymupdf.open(dest) as doc:
+        titles = [title for level, title, _ in doc.get_toc() if level == 1]
+        if venue in {"cvpr", "iccv"}:
+            # The CVF supplementary title continues the main section sequence.
+            last = next(title for title in titles if title.endswith(" Conclusion"))
+            expected = f"{int(last.split('.')[0]) + 1}. Additional experiments"
+        require(expected in titles, f"{venue} expected {expected!r} in {titles}")
+        if standalone:
+            require(len(doc) == 1 and titles == [expected], f"{venue} supplement contains the paper")
+        if venue == "rlj":
+            text = " ".join(" ".join(page.get_text().split()) for page in doc)
+            require("Appendix A" in text, "RLJ supplement reference without a prior appendix")
+
+
+def check_appendix(cmd, project, venue, mode, dest, *, strict=False, module="lib.typ"):
     """Exercise the actual starter and imports without changing the user's sample."""
     source = (project / "main.typ").read_text()
+    check_supplementary(cmd, project, venue, mode, dest.with_stem(dest.stem + "-supplement"),
+                        strict=strict, module=module)
     numbered = venue not in {"aaai", "icaps"}
     appendix = """#show: appendix
 = Proofs <app:proofs>
@@ -217,7 +266,8 @@ We repeat each run twice.
         source = source.replace('#include "paper.typ"', '#include "paper.typ"\n\nSee @app:proofs and @app:lemmas.')
     supplement = venue in {"rlj", "cvpr", "iccv"}
     if supplement:
-        source = source.replace("// #show: supplementary", "#show: supplementary\nExtra results follow.")
+        source = source.replace("// #show: supplementary", "#show: supplementary")
+        source = source.replace('// #include "supplementary.typ"', '#include "supplementary.typ"')
     compile_checked([*cmd, "-", dest], project, venue, strict=strict, source=source)
     with pymupdf.open(dest) as doc:
         validate(doc, venue, mode)
@@ -238,7 +288,9 @@ We repeat each run twice.
         if supplement:
             page = doc[-1].get_text()
             title = "Supplementary Materials" if venue == "rlj" else "Supplementary Material"
-            require(title in page and "Extra results follow." in page and toc["References"] < len(doc),
+            require(toc.get(f"C{dot} Additional experiments") == len(doc),
+                    f"{venue} supplement must continue the two existing appendices")
+            require(title in page and toc["References"] < len(doc),
                     f"{venue} supplementary page")
             if venue == "rlj":
                 require("not necessarily subject to peer review" in page, "RLJ review notice")

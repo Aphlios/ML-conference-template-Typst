@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix, end-main, ai-disclosure, ethics, author-contributions, acknowledgments
+#import "lib.typ": *
 
 // Compile with --input mode=final to check the author block.
 #let mode = sys.inputs.at("mode", default: "review")
@@ -7,6 +7,7 @@
 
 #show: paper.with(
   review: review,
+  // Edit supplementary.typ for the separate anonymous PDF.
   supplement: if mode == "supplement" { include "supplement.typ" },
   paper-id: "0042",
   title: [When Attention Sees Double],

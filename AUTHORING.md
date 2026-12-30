@@ -2,14 +2,14 @@
 
 [中文说明](AUTHORING.zh-CN.md) · [Template index](README.md#template-index) · [Review collection](previews/papers-review.pdf) · [Named collection](previews/papers-final.pdf)
 
-Copy a complete template directory, including `support/`, `amsthmst/` and its CSL files. Use `main.typ` for the edition, authors and section order. Write the manuscript in `paper.typ`. An included Typst file needs its own imports. The first page of each collection links to examples of pseudocode, listings and a three-panel chart for all 18 layouts.
+Copy a complete template directory, including `support/`, `amsthmst/` and its CSL files. Use `main.typ` for the edition, authors and section order. Write the manuscript in `paper.typ`. Keep `#import "lib.typ": *` at the top of `main.typ`, `paper.typ` and `supplementary.typ`. These files can call all template helpers directly. Add the same import to any new chapter file in that directory. Apply `paper.with` once per document. The first page of each collection links to examples of pseudocode, listings and a three-panel chart for all 18 layouts.
 
 ## Authors and affiliations
 
 Here is a complete ICML example. In an existing paper, replace just the author and affiliation fields. Keep the starter's `review` variable and venue-specific settings.
 
 ```typst
-#import "lib.typ": paper
+#import "lib.typ": *
 
 #show: paper.with(
   title: [Counting repeated patches],
@@ -40,8 +40,6 @@ How much attention goes to a repeated patch?
 Put this in `paper.typ`. Algorithms and listings use separate counters. Line numbers restart for each block. Listings share the native `figure(raw(...))` counter.
 
 ```typst
-#import "lib.typ": algorithm, input, step, while-loop, return-value, listing
-
 #algorithm(caption: [First count to reach half], line-numbers: true)[
   #input[Positive integer weights $a$ and $b$]
   #step[$m <- 1$]
@@ -55,13 +53,11 @@ Put this in `paper.typ`. Algorithms and listings use separate counters. Line num
 Compare @count with @code.
 ```
 
-You can also import `output`, `for-loop`, `if-else`, `repeat-until` and `comment`. Write a conditional as `#if-else([$a > b$], [#step[Use $a$]], otherwise: [#step[Use $b$]])`. Put a comment on the same line with `#step(comment: [Initialize])[$m <- 1$]`. The `algo` module exposes `algo.state` as an alias for `step`. Pass `start: 40` to a numbered listing to continue a sequence. Break long source lines at the column width and split oversized algorithms into shorter figures.
+You can also use `output`, `for-loop`, `if-else`, `repeat-until` and `comment`. Write a conditional as `#if-else([$a > b$], [#step[Use $a$]], otherwise: [#step[Use $b$]])`. Put a comment on the same line with `#step(comment: [Initialize])[$m <- 1$]`. The `algo` module exposes `algo.state` as an alias for `step`. Pass `start: 40` to a numbered listing to continue a sequence. Break long source lines at the column width and split oversized algorithms into shorter figures.
 
 ## Panels and cross-references
 
 ```typst
-#import "lib.typ": subfigures, subfigure, refs
-
 #subfigures(
   subfigure(label: <bar:a>, caption: [Original], alt: "A bar at 40 percent.")[
     #rect(width: 40%, height: 8pt, fill: teal)
@@ -84,8 +80,6 @@ These helpers use native Typst figures. They stay in the text until you set `pla
 Use only the sections your paper needs. Put them in the order specified by the venue. Replace the example text with your own.
 
 ```typst
-#import "lib.typ": named-only, acknowledgments, funding, author-contributions
-
 #named-only[Project contact: mira\@example.org.]
 #acknowledgments[We thank the lab for access to its computers.]
 #funding[Example University funded the visit.]
@@ -107,9 +101,13 @@ All starters default to `mode=review`. Use `mode=final` for a named proof. Pass 
 | ICML, JMLR, NeurIPS, TMLR | `mode=preprint`. ICML accepts `preprint-date`. JMLR also supports `bib=short`. |
 | AAAI, ICAPS | `mode=preprint` or `mode=draft` for a named paper without the copyright block |
 | CVPR, ICCV | `mode=rebuttal` reads `response.typ`. Use `page-numbers=on` to show folios. |
-| AAAI, ICAPS, AAMAS, IJCAI, KR | `mode=supplement` reads `supplement.typ` for a separate anonymous file |
-| CVPR, ICCV, RLJ | `#show: supplementary` appends supplementary pages to the same proof |
+| AAAI, ICAPS, AAMAS, IJCAI, KR | `mode=supplement` builds a separate anonymous PDF. Edit `supplementary.typ`. The existing `supplement.typ` applies the appendix rule and includes it. |
+| CVPR, ICCV, RLJ | Uncomment `#show: supplementary` and `#include "supplementary.typ"` together after the bibliography. |
+| SIGGRAPH | Set the submission ID in `supplementary.typ` and compile that file separately. |
+| COLT, ECCV, ICLR, ICML, JMLR, KDD, NeurIPS, TMLR, WWW | Uncomment `#show: appendix` and `#include "supplementary.typ"` together at the indicated position in `main.typ`. |
 | KDD, WWW, IJCAI | Set `anonymous: false` in `paper.with` when a track requires names with review rulers. |
+
+RLJ’s `supplementary.typ` starts at A or continues an earlier appendix sequence. CVPR and ICCV continue the section sequence in effect at the bibliography. AAAI and ICAPS omit heading numbers by default.
 
 A separate response or supplement has its own counters and bibliography. Labels in another document are unavailable.
 

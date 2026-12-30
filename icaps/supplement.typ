@@ -1,9 +1,7 @@
-// Compile main.typ with --input mode=supplement for a separate anonymous file.
-// This document has its own counters and references.
-#import "lib.typ": appendix, bib-style, bib-data
+#import "lib.typ": *
 
+// Keep mode=supplement as a separate anonymous document with its own counters.
 #show: appendix
-= Additional experiments
-Replace this paragraph with the supplemental details.
+#include "supplementary.typ"
 
 // #bibliography(bib-data(read("references.bib")), style: bib-style)

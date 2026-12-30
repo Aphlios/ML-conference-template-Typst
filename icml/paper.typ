@@ -1,3 +1,5 @@
+#import "lib.typ": *
+
 // A worked example for one attention head. The bar chart and table share the
 // same unnormalized weights. If you change them, also update the prose.
 #let weights = (2, 1, 1, 1)

@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix, supplementary, end-main, acknowledgments, impact
+#import "lib.typ": *
 
 // Compile with --input mode=final to check the author block.
 #let mode = sys.inputs.at("mode", default: "review")
@@ -53,4 +53,4 @@
 
 // Optional, after the references. The heading and disclaimer are automatic.
 // #show: supplementary
-// We report the parameters used in each run.
+// #include "supplementary.typ"

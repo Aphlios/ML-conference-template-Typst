@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix, end-main, ai-disclosure, impact, acknowledgments
+#import "lib.typ": *
 
 // Compile with --input mode=final to check the author block.
 #let mode = sys.inputs.at("mode", default: "review")
@@ -47,5 +47,4 @@
 
 // Optional single-column appendix. Use appendix.with(columns: 2) for two columns.
 // #show: appendix
-// = Proofs <app:proofs>
-// == Additional lemmas
+// #include "supplementary.typ"

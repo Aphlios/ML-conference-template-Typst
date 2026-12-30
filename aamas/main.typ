@@ -1,4 +1,4 @@
-#import "lib.typ": paper, bib-style, bib-data, appendix, end-main, acknowledgments
+#import "lib.typ": *
 
 // Compile with --input mode=final to check the author block.
 #let mode = sys.inputs.at("mode", default: "review")
@@ -7,6 +7,7 @@
 
 #show: paper.with(
   review: review,
+  // Edit supplementary.typ for the separate anonymous PDF.
   supplement: if mode == "supplement" { include "supplement.typ" },
   paper-id: "0042",
   title: [When Attention Sees Double],
@@ -35,7 +36,8 @@
 
 #bibliography(bib-data(read("references.bib")), style: bib-style, title: [References])
 
-// For a separate anonymous supplement, use the following in its own document.
+// For a separate anonymous PDF, compile with --input mode=supplement.
+// The following rule is already applied in supplement.typ.
 // #show: appendix
 // = Further details
 // == Proof of the main result
